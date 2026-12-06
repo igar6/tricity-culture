@@ -1,0 +1,691 @@
+{
+ "page": 1,
+ "totalPages": 1,
+ "totalResults": 14,
+ "productGroups": [
+  {
+   "categories": [
+    {
+     "name": "Koncerty"
+    },
+    {
+     "name": "Rock Pop",
+     "parentCategory": {
+      "name": "Koncerty"
+     }
+    }
+   ],
+   "cities": [
+    {
+     "name": "Gdynia"
+    }
+   ],
+   "currency": "PLN",
+   "description": "Magic Christmas Concert – świąteczny koncert hitów w orkiestrowych aranżacjach. ",
+   "endDate": "2026-12-27T18:00:00+01:00",
+   "imageUrl": "https://www.eventim.pl/obj/media/PL-eventim/teaser/222x222/2026/4150782-b-222.jpg",
+   "link": "https://www.eventim.pl/artist/magic-christmas-concert/",
+   "mainAttraction": {
+    "name": "Magic Christmas Concert "
+   },
+   "name": "MAGIC CHRISTMAS CONCERT 2026",
+   "productCount": 8,
+   "productGroupId": "4150782",
+   "products": [
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/magic-christmas-concert-2026-polsat-plus-arena-gdynia-21637990/",
+     "name": "MAGIC CHRISTMAS CONCERT 2026",
+     "productId": "21637990",
+     "promoter": {
+      "id": "1056777",
+      "name": "80:VISUAL PRODUCTION Sp. z o.o."
+     },
+     "rating": {
+      "average": 0,
+      "count": 0
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "FANTICKET",
+      "MOBILE_TICKET",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "location": {
+        "city": "Gdynia",
+        "geoLocation": {
+         "latitude": 54.50053395381558,
+         "longitude": 18.532312624838553
+        },
+        "name": "Polsat Plus Arena Gdynia",
+        "postalCode": "81-302"
+       },
+       "startDate": "2026-12-06T18:00:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/magic-christmas-concert-2026-polsat-plus-arena-gdynia-21637990/"
+     }
+    }
+   ],
+   "rankingStatistic": {
+    "recommendationPriority": 0
+   },
+   "rating": {
+    "average": 0,
+    "count": 0
+   },
+   "startDate": "2026-12-06T18:00:00+01:00",
+   "status": "Available",
+   "tags": [
+    "TICKETDIRECT",
+    "FANTICKET",
+    "MOBILE_TICKET",
+    "HIDDEN_FOR_RESALE"
+   ],
+   "url": {
+    "domain": "https://www.eventim.pl",
+    "path": "/artist/magic-christmas-concert/"
+   }
+  },
+  {
+   "categories": [
+    {
+     "name": "Koncerty"
+    },
+    {
+     "name": "Jazz",
+     "parentCategory": {
+      "name": "Koncerty"
+     }
+    }
+   ],
+   "cities": [
+    {
+     "name": "Gdynia"
+    }
+   ],
+   "currency": "PLN",
+   "description": "Kuba Badach: Jazzy Christmas 2026/2027 – świąteczna trasa koncertowa w Warszawie",
+   "endDate": "2027-01-20T20:30:00+01:00",
+   "imageUrl": "https://www.eventim.pl/obj/media/PL-eventim/teaser/222x222/2026/4098812-222.jpg",
+   "link": "https://www.eventim.pl/artist/kuba-badach/",
+   "mainAttraction": {
+    "name": "Kuba Badach"
+   },
+   "name": "Kuba Badach: Jazzy Christmas",
+   "productCount": 12,
+   "productGroupId": "4098812",
+   "products": [
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/kuba-badach-jazzy-christmas-polsat-plus-arena-gdynia-21363035/",
+     "name": "Kuba Badach: Jazzy Christmas",
+     "productId": "21363035",
+     "promoter": {
+      "id": "1091278",
+      "name": "80:GOOD TASTE PRODUCTION sp. z .o .o"
+     },
+     "rating": {
+      "average": 5,
+      "count": 20
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "FANTICKET",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "location": {
+        "city": "Gdynia",
+        "geoLocation": {
+         "latitude": 54.50053395381558,
+         "longitude": 18.532312624838553
+        },
+        "name": "Polsat Plus Arena Gdynia",
+        "postalCode": "81-302"
+       },
+       "startDate": "2027-01-06T20:00:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/kuba-badach-jazzy-christmas-polsat-plus-arena-gdynia-21363035/"
+     }
+    }
+   ],
+   "rankingStatistic": {
+    "recommendationPriority": 0
+   },
+   "rating": {
+    "average": 5,
+    "count": 20
+   },
+   "startDate": "2026-12-18T20:30:00+01:00",
+   "status": "Available",
+   "tags": [
+    "TICKETDIRECT",
+    "FANTICKET",
+    "HIDDEN_FOR_RESALE"
+   ],
+   "url": {
+    "domain": "https://www.eventim.pl",
+    "path": "/artist/kuba-badach/"
+   }
+  },
+  {
+   "categories": [
+    {
+     "name": "Koncerty"
+    },
+    {
+     "name": "Hard & Heavy / Metal / Punk",
+     "parentCategory": {
+      "name": "Koncerty"
+     }
+    }
+   ],
+   "cities": [
+    {
+     "cityId": "597d",
+     "name": "Gdynia"
+    }
+   ],
+   "currency": "PLN",
+   "description": "Terrestrial Hospice rusza w trasę po Polsce! Sprawdź koncerty z Totenmesse i Kró",
+   "endDate": "2027-01-16T19:30:00+01:00",
+   "imageUrl": "https://www.eventim.pl/obj/media/PL-eventim/teaser/222x222/2026/4265663-222.jpg",
+   "link": "https://www.eventim.pl/artist/terrestrial-hospice/",
+   "mainAttraction": {
+    "name": "Terrestrial Hospice"
+   },
+   "name": "Terrestrial Hospice",
+   "productCount": 5,
+   "productGroupId": "4265663",
+   "products": [
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/terrestrial-hospice-podworko-art-22294575/",
+     "name": "Terrestrial Hospice - OMNICIDE: FIVE NIGHTS OF RUIN",
+     "productId": "22294575",
+     "promoter": {
+      "id": "995764",
+      "name": "80:WINIARY BOOKINGS Sp. z o. o."
+     },
+     "rating": {
+      "average": 0,
+      "count": 0
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "MOBILE_TICKET",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "location": {
+        "city": "Gdynia",
+        "name": "Podwórko Art",
+        "postalCode": "81-347"
+       },
+       "startDate": "2027-01-12T19:30:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/terrestrial-hospice-podworko-art-22294575/"
+     }
+    }
+   ],
+   "rankingStatistic": {
+    "recommendationPriority": 0
+   },
+   "rating": {
+    "average": 0,
+    "count": 0
+   },
+   "startDate": "2027-01-12T19:30:00+01:00",
+   "status": "Available",
+   "tags": [
+    "TICKETDIRECT",
+    "MOBILE_TICKET",
+    "HIDDEN_FOR_RESALE"
+   ],
+   "url": {
+    "domain": "https://www.eventim.pl",
+    "path": "/artist/terrestrial-hospice/"
+   }
+  },
+  {
+   "categories": [
+    {
+     "name": "Koncerty"
+    },
+    {
+     "name": "Rock Pop",
+     "parentCategory": {
+      "name": "Koncerty"
+     }
+    }
+   ],
+   "cities": [
+    {
+     "name": "Gdynia"
+    }
+   ],
+   "currency": "PLN",
+   "description": "Koncert Karnawałowy: Od Straussów po Broadway i Rio! Walce, operetka, musicale i",
+   "endDate": "2029-01-07T18:30:00+01:00",
+   "imageUrl": "https://www.eventim.pl/obj/media/PL-eventim/teaser/222x222/2026/2106548-222.png",
+   "link": "https://www.eventim.pl/artist/krzysztof-knapczyk/koncert-karnawalowy-od-straussow-po-broadway-i-rio-2106548/",
+   "mainAttraction": {
+    "name": "Krzysztof Knapczyk"
+   },
+   "name": "Koncert Karnawałowy – Od Straussów po Broadway i Rio",
+   "productCount": 13,
+   "productGroupId": "2106548",
+   "products": [
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/krzysztof-knapczyk-koncert-karnawalowy-od-straussow-po-broadway-i-rio-sala-koncertowa-zarzadu-morskiego-portu-gdynia-21358173/",
+     "name": "Koncert Karnawałowy - od Straussów po Broadway i Rio",
+     "productId": "21358173",
+     "promoter": {
+      "id": "1407942",
+      "name": "80:Agencja kreatywna Barbara Knapczyk"
+     },
+     "rating": {
+      "average": 0,
+      "count": 0
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "FANTICKET",
+      "MOBILE_TICKET",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "location": {
+        "city": "Gdynia",
+        "name": "Sala Koncertowa Zarządu Morskiego Portu Gdynia",
+        "postalCode": "81-337"
+       },
+       "startDate": "2027-01-17T16:00:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/krzysztof-knapczyk-koncert-karnawalowy-od-straussow-po-broadway-i-rio-sala-koncertowa-zarzadu-morskiego-portu-gdynia-21358173/"
+     }
+    }
+   ],
+   "rankingStatistic": {
+    "recommendationPriority": 0
+   },
+   "rating": {
+    "average": 0,
+    "count": 0
+   },
+   "startDate": "2027-01-17T16:00:00+01:00",
+   "status": "Available",
+   "tags": [
+    "TICKETDIRECT",
+    "FANTICKET",
+    "MOBILE_TICKET",
+    "HIDDEN_FOR_RESALE",
+    "SPECIAL"
+   ],
+   "url": {
+    "domain": "https://www.eventim.pl",
+    "path": "/artist/krzysztof-knapczyk/koncert-karnawalowy-od-straussow-po-broadway-i-rio-2106548/"
+   }
+  },
+  {
+   "categories": [
+    {
+     "name": "Kultura"
+    },
+    {
+     "name": "Opera i operetka",
+     "parentCategory": {
+      "name": "Kultura"
+     }
+    }
+   ],
+   "cities": [
+    {
+     "name": "Gdynia"
+    }
+   ],
+   "currency": "PLN",
+   "description": "Broadway i West End przy świecach – Mistrzowie Musicalu! Hity z The Phantom of t",
+   "endDate": "2028-12-09T18:30:00+01:00",
+   "imageUrl": "https://www.eventim.pl/obj/media/PL-eventim/teaser/222x222/2026/3904608-222.png",
+   "link": "https://www.eventim.pl/artist/krzysztof-knapczyk/broadway-i-west-end-przy-swiecach-mistrzowie-musicalu-3904608/",
+   "mainAttraction": {
+    "name": "Krzysztof Knapczyk"
+   },
+   "name": "Broadway i West End przy świecach - Mistrzowie Musicalu",
+   "productCount": 15,
+   "productGroupId": "3904608",
+   "products": [
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/krzysztof-knapczyk-broadway-i-west-end-przy-swiecach-mistrzowie-musicalu-sala-koncertowa-zarzadu-morskiego-portu-gdynia-21502427/",
+     "name": "Broadway i West End przy świecach - Mistrzowie Musicalu",
+     "productId": "21502427",
+     "promoter": {
+      "id": "1407942",
+      "name": "80:Agencja kreatywna Barbara Knapczyk"
+     },
+     "rating": {
+      "average": 0,
+      "count": 0
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "FANTICKET",
+      "MOBILE_TICKET",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "location": {
+        "city": "Gdynia",
+        "name": "Sala Koncertowa Zarządu Morskiego Portu Gdynia",
+        "postalCode": "81-337"
+       },
+       "startDate": "2027-01-17T18:30:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/krzysztof-knapczyk-broadway-i-west-end-przy-swiecach-mistrzowie-musicalu-sala-koncertowa-zarzadu-morskiego-portu-gdynia-21502427/"
+     }
+    }
+   ],
+   "rankingStatistic": {
+    "recommendationPriority": 0
+   },
+   "rating": {
+    "average": 0,
+    "count": 0
+   },
+   "startDate": "2026-12-19T19:30:00+01:00",
+   "status": "Available",
+   "tags": [
+    "TICKETDIRECT",
+    "FANTICKET",
+    "MOBILE_TICKET",
+    "HIDDEN_FOR_RESALE",
+    "SPECIAL"
+   ],
+   "url": {
+    "domain": "https://www.eventim.pl",
+    "path": "/artist/krzysztof-knapczyk/broadway-i-west-end-przy-swiecach-mistrzowie-musicalu-3904608/"
+   }
+  },
+  {
+   "categories": [
+    {
+     "name": "Kultura"
+    },
+    {
+     "name": "Teatr",
+     "parentCategory": {
+      "name": "Kultura"
+     }
+    }
+   ],
+   "cities": [
+    {
+     "name": "Gdynia"
+    }
+   ],
+   "currency": "PLN",
+   "description": "Elżbieta Jodłowska – „Klimakterium 2, czyli menopauzy szał” w Warszawie! Klub St",
+   "endDate": "2027-02-16T20:15:00+01:00",
+   "imageUrl": "https://www.eventim.pl/obj/media/PL-eventim/teaser/222x222/2026/4129463-222.png",
+   "link": "https://www.eventim.pl/artist/klimakterium-2-czyli-menopauzy-szal/",
+   "mainAttraction": {
+    "name": "Klimakterium 2 czyli Menopauzy Szał"
+   },
+   "name": "Klimakterium 2, czyli menopauzy szał",
+   "productCount": 3,
+   "productGroupId": "4129463",
+   "products": [
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/klimakterium-2-czyli-menopauzy-szal-klimakterium-2-czyli-menopauzy-szal-teatr-muzyczny-im-danuty-baduszkowej-22486559/",
+     "name": "Klimakterium 2 czyli Menopauzy Szał",
+     "productId": "22486559",
+     "promoter": {
+      "id": "980103",
+      "name": "80:Agencja Artystyczno-Usługowa BOGART s.c."
+     },
+     "rating": {
+      "average": 0,
+      "count": 0
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "location": {
+        "city": "Gdynia",
+        "geoLocation": {
+         "latitude": 54.516354130475946,
+         "longitude": 18.54564416563038
+        },
+        "name": "Teatr Muzyczny im. Danuty Baduszkowej",
+        "postalCode": "81-372"
+       },
+       "startDate": "2027-02-16T17:00:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/klimakterium-2-czyli-menopauzy-szal-klimakterium-2-czyli-menopauzy-szal-teatr-muzyczny-im-danuty-baduszkowej-22486559/"
+     }
+    },
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/klimakterium-2-czyli-menopauzy-szal-klimakterium-2-czyli-menopauzy-szal-teatr-muzyczny-im-danuty-baduszkowej-22486560/",
+     "name": "Klimakterium 2 czyli Menopauzy Szał",
+     "productId": "22486560",
+     "promoter": {
+      "id": "980103",
+      "name": "80:Agencja Artystyczno-Usługowa BOGART s.c."
+     },
+     "rating": {
+      "average": 0,
+      "count": 0
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "location": {
+        "city": "Gdynia",
+        "geoLocation": {
+         "latitude": 54.516354130475946,
+         "longitude": 18.54564416563038
+        },
+        "name": "Teatr Muzyczny im. Danuty Baduszkowej",
+        "postalCode": "81-372"
+       },
+       "startDate": "2027-02-16T20:15:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/klimakterium-2-czyli-menopauzy-szal-klimakterium-2-czyli-menopauzy-szal-teatr-muzyczny-im-danuty-baduszkowej-22486560/"
+     }
+    }
+   ],
+   "rankingStatistic": {
+    "recommendationPriority": 0
+   },
+   "rating": {
+    "average": 0,
+    "count": 0
+   },
+   "startDate": "2027-02-06T18:00:00+01:00",
+   "status": "Available",
+   "tags": [
+    "TICKETDIRECT",
+    "HIDDEN_FOR_RESALE"
+   ],
+   "url": {
+    "domain": "https://www.eventim.pl",
+    "path": "/artist/klimakterium-2-czyli-menopauzy-szal/"
+   }
+  },
+  {
+   "categories": [
+    {
+     "name": "Kultura"
+    },
+    {
+     "name": "Wystawy",
+     "parentCategory": {
+      "name": "Kultura"
+     }
+    }
+   ],
+   "cities": [
+    {
+     "cityId": "243",
+     "name": "Warszawa"
+    }
+   ],
+   "currency": "PLN",
+   "description": "Tilda Swinton – Ongoing w Warszawie! Zobacz wyjątkową wystawę w Instytucie Przem",
+   "endDate": "2027-01-17T19:00:00+01:00",
+   "imageUrl": "https://www.eventim.pl/obj/media/PL-eventim/teaser/222x222/2026/4218516-222.jpg",
+   "link": "https://www.eventim.pl/artist/malta-festival/",
+   "mainAttraction": {
+    "name": "Malta Festival"
+   },
+   "name": "Malta Festival presents: Tilda Swinton",
+   "productCount": 44,
+   "productGroupId": "4218516",
+   "products": [
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/malta-festival-presents-brtilda-swinton-instytut-przemyslow-kreatywnych-22018748/",
+     "name": "Tilda Swinton – Ongoing / Bilet otwarty GRUDZIEŃ + plakat",
+     "productId": "22018748",
+     "promoter": {
+      "id": "1608521",
+      "name": "80:DFLIGHTS sp. z o.o."
+     },
+     "rating": {
+      "average": 0,
+      "count": 1
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "FANTICKET",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "endDate": "2026-12-30T19:00:00+01:00",
+       "location": {
+        "city": "Warszawa",
+        "name": "Instytut Przemysłów Kreatywnych",
+        "postalCode": "03-828"
+       },
+       "startDate": "2026-12-01T10:00:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/malta-festival-presents-brtilda-swinton-instytut-przemyslow-kreatywnych-22018748/"
+     }
+    },
+    {
+     "hasRecommendation": false,
+     "link": "https://www.eventim.pl/event/malta-festival-presents-brtilda-swinton-instytut-przemyslow-kreatywnych-22018587/",
+     "name": "Tilda Swinton – Ongoing / Bilet otwarty GRUDZIEŃ",
+     "productId": "22018587",
+     "promoter": {
+      "id": "1608521",
+      "name": "80:DFLIGHTS sp. z o.o."
+     },
+     "rating": {
+      "average": 0,
+      "count": 1
+     },
+     "status": "Available",
+     "tags": [
+      "TICKETDIRECT",
+      "FANTICKET",
+      "HIDDEN_FOR_RESALE"
+     ],
+     "type": "LiveEntertainment",
+     "typeAttributes": {
+      "liveEntertainment": {
+       "endDate": "2026-12-30T19:00:00+01:00",
+       "location": {
+        "city": "Warszawa",
+        "name": "Instytut Przemysłów Kreatywnych",
+        "postalCode": "03-828"
+       },
+       "startDate": "2026-12-01T10:00:00+01:00"
+      }
+     },
+     "url": {
+      "domain": "https://www.eventim.pl",
+      "path": "/event/malta-festival-presents-brtilda-swinton-instytut-przemyslow-kreatywnych-22018587/"
+     }
+    }
+   ],
+   "rankingStatistic": {
+    "recommendationPriority": 0
+   },
+   "rating": {
+    "average": 0,
+    "count": 1
+   },
+   "startDate": "2026-12-01T10:00:00+01:00",
+   "status": "Available",
+   "tags": [
+    "TICKETDIRECT",
+    "FANTICKET",
+    "HIDDEN_FOR_RESALE",
+    "TIMESLOT_EVENT"
+   ],
+   "url": {
+    "domain": "https://www.eventim.pl",
+    "path": "/artist/malta-festival/"
+   }
+  }
+ ]
+}

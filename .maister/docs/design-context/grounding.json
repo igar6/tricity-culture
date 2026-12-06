@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "built": "2026-12-06T11:14:13Z",
+  "sources": [
+    {
+      "path": "public/style.css",
+      "hash": "2edbca17bbc62803cc3421cb072c11c9c8f77d51",
+      "kind": "theme"
+    },
+    {
+      "path": "public/index.html",
+      "hash": "ab20846d2b5026d5f93f893e7d6f4e334d2906c3",
+      "kind": "shell"
+    },
+    {
+      "path": "public/app.js",
+      "hash": "9ff07f9190ed69512b0dff666548c51c4f577fb1",
+      "kind": "screen"
+    }
+  ],
+  "images": [],
+  "references": [
+    {
+      "slug": "strona-glowna",
+      "title": "Strona główna",
+      "sources": [
+        "public/index.html",
+        "public/app.js",
+        "public/style.css"
+      ]
+    },
+    {
+      "slug": "karta-wydarzenia",
+      "title": "Karta wydarzenia",
+      "sources": [
+        "public/app.js",
+        "public/style.css"
+      ]
+    },
+    {
+      "slug": "stopka-ze-statusem-zrodel",
+      "title": "Stopka ze statusem źródeł",
+      "sources": [
+        "public/index.html",
+        "public/app.js",
+        "public/style.css"
+      ]
+    }
+  ],
+  "digest": "42991afa3530f7ea2c361fac4006785ef421bd49"
+}

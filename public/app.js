@@ -1,0 +1,386 @@
+'use strict';
+
+const I18N = globalThis.kulturaI18n; // z i18n.js, ładowanego przed app.js
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+const CATS = ['teatr', 'koncert', 'wystawa', 'film', 'dzieci', 'spotkanie', 'warsztaty', 'rozrywka', 'okolicznościowe', 'festiwal', 'kulinaria', 'targi', 'sport', 'inne'];
+const PARTS = { all: ['', ''], morning: ['', '12:00'], afternoon: ['12:00', '17:00'], evening: ['17:00', ''] };
+const GROUPS = ['gdynia', 'gdansk', 'sopot', 'service'];
+const POLL_MS = 2000;
+const POLL_LIMIT_MS = 90_000;
+
+const saved = typeof localStorage === 'undefined' ? {} : JSON.parse(localStorage.getItem('kultura-prefs') || '{}');
+const state = {
+  when: 'today',
+  from: null,
+  to: null,
+  tFrom: '',
+  tTo: '',
+  part: 'all',
+  cities: new Set(saved.cities || ['gdynia']),
+  cats: new Set(saved.cats || []),
+  okolice: saved.okolice === true,
+  lang: saved.lang === 'en' ? 'en' : 'pl',
+  q: '',
+  kids: false,
+  tickets: false,
+  hideClosed: true,
+};
+let data = null;
+let reqId = 0;
+let phase = 'loading'; // 'loading' – czekamy na pierwszą odpowiedź, 'ready', 'error'
+let loadError = '';
+let polling = false; // odpowiedź niepełna, dopytujemy co 2 s
+let pollTimer = null;
+let refreshTimer = null;
+
+const t = (key, params) => I18N.t(state.lang, key, params);
+const plural = (n, forms, params) => I18N.plural(state.lang, n, forms, params);
+
+// ---------- daty ----------
+const todayIso = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
+const nowHM = () => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(new Date());
+function addDays(iso, n) {
+  const d = new Date(iso + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const weekday = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay(); // 0 = niedziela
+const fmtDay = (iso) =>
+  new Date(iso + 'T12:00:00Z').toLocaleDateString(I18N.locale(state.lang), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const fmtShort = (iso) =>
+  new Date(iso + 'T12:00:00Z').toLocaleDateString(I18N.locale(state.lang), { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const fmtHM = (isoDateTime, lang) =>
+  new Intl.DateTimeFormat(I18N.locale(lang), { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(isoDateTime));
+
+function rangeFor(when) {
+  const t = todayIso();
+  switch (when) {
+    case 'now':
+    case 'today': return [t, t];
+    case 'tomorrow': return [addDays(t, 1), addDays(t, 1)];
+    case 'weekend': {
+      const wd = weekday(t); // pt–nd; w weekend: od dziś do niedzieli
+      if (wd === 0) return [t, t];
+      if (wd >= 5) return [t, addDays(t, 7 - wd)];
+      return [addDays(t, 5 - wd), addDays(t, 7 - wd)];
+    }
+    case 'week': return [t, addDays(t, 6)];
+    default: return [state.from || t, state.to || addDays(t, 6)];
+  }
+}
+
+function minusMinutes(hm, m) {
+  const [h, mm] = hm.split(':').map(Number);
+  const tot = Math.max(0, h * 60 + mm - m);
+  return `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
+}
+
+// ---------- czyste pomocnicze (testowane w test/client.test.js) ----------
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** filtry poza porą dnia; st – stan filtrów */
+function matches(e, st) {
+  if (e.nearby && !st.okolice) return false;
+  if (st.cats.size && !st.cats.has(e.category) && !(st.cats.has('dzieci') && e.kids)) return false;
+  if (st.kids && !e.kids && e.category !== 'dzieci') return false;
+  if (st.tickets && !e.ticketUrl) return false;
+  if (st.hideClosed && e.closed) return false;
+  const cityName = { gdynia: 'Gdynia', sopot: 'Sopot', gdansk: 'Gdańsk' };
+  const wanted = [...st.cities].map((c) => cityName[c]);
+  if (e.city && ['Gdynia', 'Sopot', 'Gdańsk'].includes(e.city) && !wanted.includes(e.city)) return false;
+  if (st.q) {
+    const hay = `${e.title} ${e.venue} ${e.city} ${e.note || ''} ${e.stage || ''}`.toLowerCase();
+    if (!st.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
+  }
+  return true;
+}
+
+/** link do /api/ics z polami wydarzenia (puste pomijane) */
+function calendarHref(e) {
+  const fields = {
+    title: e.title,
+    date: e.date,
+    time: e.time,
+    endTime: e.endTime,
+    endDate: e.multiDay && e.endDate && e.endDate > e.date ? e.endDate : '',
+    venue: [e.venue, e.stage].filter(Boolean).join(', '),
+    address: e.address,
+    city: e.city,
+    url: e.url || e.links?.[0]?.url,
+  };
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(fields)) if (v) params.set(k, v);
+  return '/api/ics?' + params;
+}
+
+/** znaczek stanu źródła w stopce: { cls, text, title } */
+function sourceStatus(s, lang) {
+  if (s.pending) return { cls: '', text: '…', title: '' };
+  if (s.ok === false) return { cls: 'err', text: I18N.t(lang, 'status.err'), title: s.error || '' };
+  if (s.count === 0) return { cls: 'warn', text: I18N.t(lang, 'status.empty'), title: I18N.t(lang, 'status.emptyTitle') };
+  return { cls: 'ok', text: '✓', title: '' };
+}
+
+/** stopka: grupy źródeł (Gdynia, Gdańsk, Sopot, serwisy); grupa bez źródeł w odpowiedzi znika */
+function footerHtml(sources, lang) {
+  return GROUPS.map((g) => {
+    const list = sources.filter((s) => s.group === g);
+    if (!list.length) return '';
+    const items = list.map((s) => {
+      const st = sourceStatus(s, lang);
+      const link = `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`;
+      if (!st.cls) return `${link} ${st.text}`;
+      return `${link} <span class="${st.cls}"${st.title ? ` title="${esc(st.title)}"` : ''}>${esc(st.text)}</span>`;
+    });
+    return `<span class="grp"><b>${esc(I18N.t(lang, 'grp.' + g))}</b> ${items.join(' · ')}</span>`;
+  }).join('');
+}
+
+/** przycisk odświeżania: zablokowany w trakcie wczytywania i do refresh.nextAt */
+function refreshLabel({ loading, refresh, dataAt }, lang, now = Date.now()) {
+  if (loading) return { disabled: true, text: I18N.t(lang, 'refresh.loading') };
+  const next = Date.parse(refresh?.nextAt || '');
+  if (next > now) return { disabled: true, text: I18N.t(lang, 'refresh.throttled', { n: Math.ceil((next - now) / 60_000) }) };
+  return { disabled: false, text: dataAt ? I18N.t(lang, 'refresh.dataAt', { time: fmtHM(dataAt, lang) }) : '' };
+}
+
+globalThis.kulturaApp = { matches, calendarHref, sourceStatus, footerHtml, refreshLabel };
+
+// ---------- pobieranie ----------
+function load(refresh = false) {
+  const [from, to] = rangeFor(state.when);
+  state.from = from; state.to = to;
+  $('#from').value = from; $('#to').value = to;
+  const id = ++reqId;
+  clearTimeout(pollTimer);
+  phase = 'loading';
+  polling = false;
+  render();
+  const params = new URLSearchParams({ from, to, cities: [...state.cities].join(',') });
+  if (state.okolice) params.set('okolice', '1');
+  fetchEvents(id, params, refresh, Date.now(), false);
+}
+
+// isPoll: kolejne zapytanie o te same dane, póki serwer nie odda wszystkich źródeł
+async function fetchEvents(id, params, refresh, started, isPoll) {
+  const q = new URLSearchParams(params);
+  if (refresh) q.set('refresh', '1');
+  const again = () => { pollTimer = setTimeout(() => fetchEvents(id, params, false, started, true), POLL_MS); };
+  try {
+    const res = await fetch('/api/events?' + q);
+    const json = await res.json();
+    if (id !== reqId) return; // w międzyczasie przyszło nowsze zapytanie
+    if (!res.ok) throw new Error(json.error || res.statusText);
+    data = json;
+    phase = 'ready';
+    loadError = '';
+    polling = !json.complete && Date.now() - started < POLL_LIMIT_MS;
+    if (isPoll) {
+      const y = window.scrollY; // lista się uzupełnia – bez przeskakiwania
+      render();
+      window.scrollTo(0, y);
+    } else render();
+    if (polling) again();
+  } catch (err) {
+    if (id !== reqId) return;
+    if (isPoll && Date.now() - started < POLL_LIMIT_MS) return again(); // dane już są, próbujemy dalej
+    polling = false;
+    if (!isPoll) { phase = 'error'; loadError = err.message; }
+    render();
+  }
+}
+
+// ---------- renderowanie ----------
+const isOngoing = (e) => !e.time || (e.multiDay && e.category === 'wystawa');
+
+function timeOk(e) {
+  if (!e.time) return true;
+  if (state.tFrom && e.time < state.tFrom) return false;
+  if (state.tTo && e.time >= state.tTo) return false;
+  return true;
+}
+
+const catLabel = (c) => (t('cat.' + c) === 'cat.' + c ? c : t('cat.' + c));
+const sourceName = (id) => data?.sources.find((s) => s.id === id)?.name || id;
+
+function card(e, { showTime = true } = {}) {
+  const where = [e.venue, e.stage, e.city].filter(Boolean).join(' · ');
+  const range = e.multiDay && e.endDate ? t('card.until', { date: fmtShort(e.endDate) }) : '';
+  const price = e.price === 0 ? t('price.free') : e.price ? t('price.from', { price: e.price }) : '';
+  const tags = [
+    `<span class="tag">${esc(catLabel(e.category))}</span>`,
+    e.nearby ? `<span class="tag kid">${esc(t('tag.okolice'))}</span>` : '',
+    e.kids && e.category !== 'dzieci' ? `<span class="tag kid">${esc(t('tag.kids'))}</span>` : '',
+    e.closed ? `<span class="tag kid">${esc(t('tag.closed'))}</span>` : '',
+    e.cancelled ? `<span class="tag kid">${esc(t('tag.cancelled'))}</span>` : '',
+    ...e.links.map((l) => `<a class="tag src" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(sourceName(l.source))} ↗</a>`),
+  ].join('');
+  return `<li class="ev${e.cancelled ? ' cancelled' : ''}">
+    ${showTime ? `<div class="time">${esc(e.time || '—')}${e.endTime ? `<small>${esc(t('card.endTime', { time: e.endTime }))}</small>` : ''}</div>` : ''}
+    <div>
+      <a class="title" href="${esc(e.links[0].url)}" target="_blank" rel="noopener">${esc(e.title)}</a>
+      <div class="meta">${esc(where)}${range ? ' · ' + esc(range) : ''}${e.note && !e.closed ? ' · ' + esc(e.note) : ''}</div>
+      <div class="tags">${tags}</div>
+    </div>
+    <div class="side">
+      ${price ? `<span class="price">${esc(price)}</span>` : ''}
+      ${e.ticketUrl ? `<a class="buy" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener">${esc(t('buy'))}</a>` : ''}
+      ${e.cancelled ? '' : `<a class="cal" href="${esc(calendarHref(e))}" title="${esc(t('cal.title'))}">${esc(t('cal'))}</a>`}
+    </div>
+  </li>`;
+}
+
+function renderRefresh() {
+  clearTimeout(refreshTimer);
+  const r = refreshLabel({ loading: phase === 'loading' || polling, refresh: data?.refresh, dataAt: data?.dataAt }, state.lang);
+  $('#refresh').disabled = r.disabled;
+  $('#refreshNote').textContent = r.text;
+  // odblokowanie po upływie nextAt (i odliczanie minut po drodze)
+  const left = Date.parse(data?.refresh?.nextAt || '') - Date.now();
+  if (left > 0) refreshTimer = setTimeout(renderRefresh, Math.min(left + 100, 30_000));
+}
+
+function render() {
+  renderRefresh();
+  const sum = $('#summary');
+  sum.classList.toggle('loading', phase === 'loading');
+  if (phase === 'loading') sum.textContent = t('loading');
+  if (phase === 'error') sum.textContent = t('error', { error: loadError });
+  $('#partial').hidden = true;
+  if (!data) return;
+  const base = data.events.filter((e) => matches(e, state));
+
+  // liczniki kategorii (na podstawie pozostałych filtrów)
+  const counts = {};
+  for (const e of data.events) if (timeOk(e)) counts[e.category] = (counts[e.category] || 0) + 1;
+  $('#cats').innerHTML = CATS.filter((id) => counts[id] || state.cats.has(id))
+    .map((id) => `<button data-cat="${id}" class="${state.cats.has(id) ? 'on' : ''}">${esc(t('cat.' + id))}<span class="n">${counts[id] || 0}</span></button>`)
+    .join('');
+
+  // wydarzenia trwające (wystawy, iluminacje…) – raz, bez powtarzania na każdy dzień
+  const ongoingMap = new Map();
+  for (const e of base.filter(isOngoing)) {
+    const k = e.url || e.title + e.venue;
+    if (!ongoingMap.has(k)) ongoingMap.set(k, e);
+  }
+  const ongoing = [...ongoingMap.values()].sort((a, b) => a.title.localeCompare(b.title, 'pl'));
+  const box = $('#ongoingBox');
+  box.hidden = !ongoing.length;
+  box.querySelector('summary').textContent = t('ongoing.fold', { n: ongoing.length });
+  $('#ongoing').innerHTML = ongoing.map((e) => card(e, { showTime: false })).join('');
+
+  // wydarzenia o konkretnej godzinie, pogrupowane po dniach
+  const timed = base.filter((e) => !isOngoing(e) && timeOk(e));
+  const byDay = new Map();
+  for (const e of timed) (byDay.get(e.date) || byDay.set(e.date, []).get(e.date)).push(e);
+  const today = todayIso();
+  const soFar = data.complete ? '' : ' ' + t('soFar');
+  let html = '';
+  for (const [day, evs] of byDay) {
+    const label = day === today ? t('day.today') : day === addDays(today, 1) ? t('day.tomorrow') : '';
+    html += `<h2 class="day">${esc(label ? label + ', ' : '')}${esc(fmtDay(day))}<small>${esc(plural(evs.length, 'events') + soFar)}</small></h2>`;
+    html += `<ul class="list">${evs.map((e) => card(e)).join('')}</ul>`;
+  }
+  $('#results').innerHTML = html || `<div class="empty">${esc(t('empty'))}</div>`;
+
+  if (phase === 'ready') {
+    const span = data.from === data.to ? fmtDay(data.from) : `${fmtShort(data.from)} – ${fmtShort(data.to)}`;
+    sum.textContent = t('summary', { timed: plural(timed.length, 'timed'), ongoing: plural(ongoing.length, 'ongoing'), span });
+  }
+
+  // pasek „Wczytuję dalej…” ze źródłami, na które jeszcze czekamy
+  const pend = data.pending || [];
+  const bar = $('#partial');
+  bar.hidden = !(phase === 'ready' && polling && pend.length);
+  bar.innerHTML = `${esc(t('partial'))} <span class="pend">${esc(pend.map(sourceName).join(', '))}</span>`;
+
+  $('#sources').innerHTML = footerHtml(data.sources, state.lang);
+  document.documentElement.style.setProperty('--controls-h', $('.controls').offsetHeight + 'px');
+}
+
+// ---------- UI ----------
+/** teksty statyczne strony (data-i18n, data-i18n-attr="atrybut:klucz;…") */
+function applyLang() {
+  document.documentElement.lang = state.lang;
+  for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of $$('[data-i18n-attr]')) {
+    for (const pair of el.dataset.i18nAttr.split(';')) {
+      const [attr, key] = pair.split(':');
+      el.setAttribute(attr.trim(), t(key.trim()));
+    }
+  }
+  $$('#lang button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.lang === state.lang);
+    b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang));
+  });
+}
+
+function syncButtons() {
+  $$('#when button').forEach((b) => b.classList.toggle('on', b.dataset.when === state.when));
+  $$('#daypart button').forEach((b) => b.classList.toggle('on', b.dataset.part === state.part));
+  $$('#cities button[data-city]').forEach((b) => b.classList.toggle('on', state.cities.has(b.dataset.city)));
+  $('#okolice').classList.toggle('on', state.okolice);
+  $('#customRange').hidden = state.when !== 'custom';
+  $('#tFrom').value = state.tFrom;
+  $('#tTo').value = state.tTo;
+}
+const savePrefs = () => localStorage.setItem('kultura-prefs', JSON.stringify({
+  cities: [...state.cities], cats: [...state.cats], okolice: state.okolice, lang: state.lang,
+}));
+
+function init() {
+  $('#lang').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b || b.dataset.lang === state.lang) return;
+    state.lang = b.dataset.lang;
+    savePrefs(); applyLang(); render(); // te same dane, bez nowego zapytania
+  });
+  $('#when').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    state.when = b.dataset.when;
+    if (state.when === 'now') { state.part = 'custom'; state.tFrom = minusMinutes(nowHM(), 30); state.tTo = ''; }
+    else if (state.part === 'custom' && state.tFrom && !state.tTo) { state.part = 'all'; state.tFrom = ''; }
+    syncButtons();
+    load();
+  });
+  $('#daypart').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    state.part = b.dataset.part;
+    [state.tFrom, state.tTo] = PARTS[state.part];
+    syncButtons(); render();
+  });
+  for (const id of ['tFrom', 'tTo']) {
+    $('#' + id).addEventListener('change', (ev) => { state[id] = ev.target.value; state.part = 'custom'; syncButtons(); render(); });
+  }
+  $('#cities').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'okolice') state.okolice = !state.okolice;
+    else {
+      const c = b.dataset.city;
+      if (state.cities.has(c) && state.cities.size > 1) state.cities.delete(c); else state.cities.add(c);
+    }
+    savePrefs(); syncButtons(); load();
+  });
+  $('#cats').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    const c = b.dataset.cat;
+    state.cats.has(c) ? state.cats.delete(c) : state.cats.add(c);
+    savePrefs(); render();
+  });
+  for (const id of ['from', 'to']) {
+    $('#' + id).addEventListener('change', (ev) => { state[id] = ev.target.value; state.when = 'custom'; load(); });
+  }
+  let qTimer;
+  $('#q').addEventListener('input', (ev) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = ev.target.value.trim(); render(); }, 150); });
+  for (const id of ['kids', 'tickets', 'hideClosed']) {
+    $('#' + id).addEventListener('change', (ev) => { state[id] = ev.target.checked; render(); });
+  }
+  $('#refresh').addEventListener('click', () => load(true));
+
+  applyLang();
+  syncButtons();
+  load();
+}
+
+if (typeof document !== 'undefined') init();

@@ -1,0 +1,15 @@
+{
+  "name": "kultura-trojmiasto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agregator wydarzeń kulturalnych w Trójmieście (głównie Gdynia)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check-sources.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

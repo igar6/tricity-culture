@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specification: Kultura Trójmiasto – Gdynia, Gdańsk and Sopot places, ticket sites, Okolice and going online</title>
+<style>
+/* family:bar */
+/* The family's look: one token set, light and dark, under the root class .fam. Light is the only
+   side drawn without a class; the page's script adds .dark when the system is set to dark.
+   No colour, size or shape outside this file. */
+.fam {
+  --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+  --text:#24212c; --dim:#645e73; --faint:#8e879e;
+  --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+  --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+  --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+  --stage:#ececee;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  background:var(--bg); color:var(--text);
+  font:13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  text-align:left;
+}
+.fam.dark {
+  --bg:#131118; --surface:#1b1823; --surface-2:#25212f; --surface-hover:#211d2a; --border:#342e42;
+  --text:#ece9f3; --dim:#a9a2b9; --faint:#7b748c;
+  --accent:#a98df5; --accent-soft:#2c2348; --on-accent:#131118;
+  --ok:#5fd08a; --ok-soft:#12291c; --warn:#e0b45c; --warn-soft:#2e2410;
+  --crit:#f0998a; --crit-soft:#34191a; --info:#7aa7f7; --info-soft:#17233b;
+  --stage:#0c0c0e;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4);
+  --pop:0 12px 32px -6px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4);
+}
+/* The bar: the run's title, the page's name, the "Pages" control with its menu and the light and
+   dark switch, at the top of the page; inside another page's frame the control alone; never printed. */
+.fam .fam-bar { position:relative; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 14px; background:var(--surface); border-bottom:1px solid var(--border); color:var(--text); }
+.fam .fam-bar.fam-slim { min-height:36px; padding:4px 12px; }
+.fam .fam-run { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650; color:var(--text); text-decoration:none; }
+.fam a.fam-run { color:var(--accent); }
+.fam .fam-sep { flex:none; color:var(--faint); }
+.fam .fam-here { flex:none; font-weight:600; white-space:nowrap; }
+.fam .fam-grow { flex:1 1 auto; }
+.fam .fam-anchor { position:relative; display:inline-flex; flex:none; }
+.fam .fam-pages { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font:inherit; font-size:12px; line-height:16px; white-space:nowrap; cursor:pointer; }
+.fam .fam-pages[aria-expanded="true"] { background:var(--surface-2); }
+.fam .fam-caret { color:var(--faint); font-size:10px; }
+.fam .fam-menu { position:absolute; top:32px; left:0; z-index:20; min-width:240px; max-height:70vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; }
+.fam .fam-menu[hidden] { display:none; }
+.fam .fam-group { padding:8px 8px 2px; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .fam-row { display:flex; align-items:center; gap:8px; min-height:30px; padding:4px 8px; border-radius:7px; color:var(--text); font-size:13px; line-height:18px; text-decoration:none; }
+.fam .fam-row:hover { background:var(--surface-hover); }
+.fam .fam-row.fam-cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .fam-end { margin-left:auto; padding-left:16px; color:var(--dim); font-size:11.5px; font-weight:400; }
+.fam .fam-nt { font-size:11px; }
+.fam .fam-switch { flex:none; display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; padding:0; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--dim); font:inherit; cursor:pointer; }
+.fam .fam-switch:focus-visible, .fam .fam-pages:focus-visible, .fam .fam-run:focus-visible, .fam .fam-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:900px) {
+  .fam .fam-bar { gap:8px; padding-left:12px; padding-right:12px; }
+  .fam .fam-sep, .fam .fam-here { display:none; }
+  .fam .fam-anchor { position:static; }
+  .fam .fam-menu { top:100%; left:0; right:0; min-width:0; max-height:none; border-width:0 0 1px; border-radius:0; box-shadow:none; padding:4px 8px 8px; }
+  .fam .fam-group { padding:8px 8px 4px; }
+  .fam .fam-row { min-height:44px; }
+}
+@media print {
+  .fam .fam-bar { display:none; }
+}
+/* /family:bar */
+.fam, .fam * { box-sizing:border-box; }
+.fam a { color:var(--accent); text-decoration:none; }
+.fam p { margin:0 0 8px; }
+.fam ul { margin:0; padding-left:18px; } .fam li { margin:2px 0; }
+.fam code, .fam kbd, .fam pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.fam code { font-size:12px; background:var(--surface-2); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere; }
+.fam kbd { font-size:11px; background:var(--surface-2); color:var(--dim); padding:0 5px; border-radius:5px; line-height:16px; display:inline-block; }
+
+/* type scale */
+.fam .t-title { font-size:20px; line-height:28px; font-weight:700; margin:0; }
+.fam .t-sect { font-size:15px; line-height:22px; font-weight:650; margin:0; }
+.fam .t-read { font-size:14px; line-height:21px; }
+.fam .t-row { font-size:13px; line-height:18px; }
+.fam .t-body { font-size:12.5px; line-height:19px; }
+.fam .t-label { font-size:12px; line-height:16px; }
+.fam .t-meta { font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .over { font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .dim { color:var(--dim); } .fam .faintmark { color:var(--faint); }
+
+/* controls */
+.fam .ctl { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font-size:12px; line-height:16px; white-space:nowrap; }
+.fam .ctl.plain { border-color:transparent; color:var(--dim); }
+.fam .ctl.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.fam .ctl:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.fam .caret { color:var(--faint); font-size:10px; }
+.fam .seg { display:inline-flex; padding:2px; border-radius:9px; background:var(--surface-2); gap:2px; }
+.fam .seg span { padding:3px 9px; border-radius:6px; font-size:12px; line-height:16px; color:var(--dim); }
+.fam .seg span.on { background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+.fam .switch { display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:7px; color:var(--dim); background:var(--surface); }
+
+/* menus, lists, rows */
+.fam .menu { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; min-width:210px; }
+.fam .menu .over { padding:8px 8px 2px; }
+.fam .row { display:flex; align-items:center; gap:8px; min-height:30px; padding:0 8px; border-radius:7px; color:var(--text); }
+.fam .row.cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .row:hover { background:var(--surface-hover); }
+.fam .row .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .row.tall { min-height:44px; }
+.fam .side { background:var(--bg); border-right:1px solid var(--border); padding:10px 8px; }
+.fam .side .over { padding:10px 8px 4px; }
+
+/* cards, pills, marks */
+.fam .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); padding:12px 14px; }
+.fam .card.flat { box-shadow:none; }
+.fam .pill { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .pill.ok { background:var(--ok-soft); color:var(--ok); } .fam .pill.warn { background:var(--warn-soft); color:var(--warn); }
+.fam .pill.crit { background:var(--crit-soft); color:var(--crit); } .fam .pill.info { background:var(--info-soft); color:var(--info); }
+.fam .pill.acc { background:var(--accent-soft); color:var(--accent); }
+.fam .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+.fam .dot.ok { background:var(--ok); } .fam .dot.run { background:var(--accent); } .fam .dot.warn { background:var(--warn); } .fam .dot.crit { background:var(--crit); } .fam .dot.skip { background:transparent; border:1.5px dashed var(--faint); } .fam .dot.todo { background:transparent; border:1.5px solid var(--faint); }
+.fam .strip { display:flex; gap:5px; align-items:center; }
+.fam .strip i { display:block; width:18px; height:6px; border-radius:3px; background:var(--surface-2); }
+.fam .strip i.ok { background:var(--ok); } .fam .strip i.run { background:var(--accent); } .fam .strip i.skip { background:transparent; border:1px dashed var(--faint); }
+
+/* tables and diagrams */
+.fam table { width:100%; border-collapse:collapse; font-size:12.5px; line-height:19px; }
+.fam th { text-align:left; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--border); }
+.fam td { padding:6px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+.fam .scrollbox { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.fam pre.diagram { margin:0; padding:10px 12px; font-size:11.5px; line-height:16px; background:var(--surface-2); border-radius:7px; overflow-x:auto; color:var(--text); }
+
+/* layout parts */
+.fam .dl-about code { flex:none; }
+.fam .pad { padding:14px 16px; }
+.fam .stack > * + * { margin-top:10px; }
+.fam .cols2 { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+.fam .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fam .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.fam .pinned { display:flex; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-weight:650; }
+.fam .why { font-size:12px; line-height:17px; color:var(--dim); border-left:3px solid var(--accent-soft); padding:2px 0 2px 10px; margin-top:10px; }
+
+/* The document frame: the contents beside the text, the sections as written. */
+.fam .doc-split { display:grid; grid-template-columns:232px minmax(0,1fr); }
+.fam .doc-flow > * + * { margin-top:12px; }
+.fam .doc-flow > p { margin-bottom:0; }
+.fam .doc-flow > .t-sect { margin-top:20px; }
+.fam .doc-flow .over { margin-bottom:4px; }
+.fam .doc-tiles { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:11.5px; line-height:16px; }
+.fam .doc-tiles a, .fam .doc-tiles span { color:var(--dim); display:block; }
+.fam .doc-tiles b { display:block; font-size:20px; line-height:28px; color:var(--accent); font-weight:700; }
+.fam .doc-n { flex:none; min-width:16px; color:var(--dim); font-weight:400; font-variant-numeric:tabular-nums; }
+.fam .doc-w { flex:1 1 auto; min-width:0; }
+.fam .doc-t { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .doc-up { flex:none; margin-left:auto; font-size:12px; line-height:16px; font-weight:400; white-space:nowrap; }
+.fam .doc-col { max-width:520px; }
+.fam .doc-sub { margin-top:12px; }
+.fam .doc-more { padding-left:18px; }
+.fam .doc-note { margin:8px 0 0; }
+.fam .doc-hint { margin:12px 8px 0; }
+.fam .doc-tbl { min-width:640px; }
+.fam .doc-tbl th:first-child, .fam .doc-tbl td:first-child { position:sticky; left:0; background:var(--surface); box-shadow:1px 0 0 var(--border); }
+.fam .doc-tbl tr:last-child td { border-bottom:0; }
+.fam .row { padding-top:4px; padding-bottom:4px; }
+.fam .pinned.doc-pin { padding-left:16px; padding-right:16px; }
+.fam .grid2.doc-one, .fam .grid3.doc-one { grid-template-columns:minmax(0,1fr); }
+/* a fold: its row is the heading it folds */
+.fam .fold { display:flex; align-items:center; gap:8px; min-height:34px; padding:4px 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.fam .fold .caret { flex:none; }
+.fam .fold .end { margin-left:auto; color:var(--dim); font-size:11.5px; white-space:nowrap; }
+.fam .fold.open, .fam details[open] > .fold { border-bottom-left-radius:0; border-bottom-right-radius:0; background:var(--surface-2); }
+.fam .foldbody { border:1px solid var(--border); border-top:0; border-radius:0 0 7px 7px; background:var(--surface); padding:10px 12px; }
+/* a view that lists things: an id or a mark at the left, the words, then a line of small labels */
+.fam .lrows { border:1px solid var(--border); border-radius:10px; background:var(--surface); overflow:hidden; }
+.fam .lrow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px 10px; padding:8px 12px; border-bottom:1px solid var(--border); align-items:start; }
+.fam .lrow:last-child { border-bottom:0; }
+.fam .lrow > .id { color:var(--dim); font-variant-numeric:tabular-nums; min-width:22px; }
+.fam .lrow > .words { min-width:0; }
+.fam .lrow > .go { color:var(--faint); }
+.fam .lrow > .labels { grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .lrow:hover { background:var(--surface-hover); }
+.fam .lrow.cur { background:var(--accent-soft); }
+.fam .lrows > .more { padding:8px 12px; color:var(--dim); font-size:11.5px; line-height:16px; }
+/* a lead band and a progress bar */
+.fam .band { border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:10px; background:var(--surface); padding:12px 14px; }
+.fam .band.ok { border-left-color:var(--ok); } .fam .band.warn { border-left-color:var(--warn); } .fam .band.crit { border-left-color:var(--crit); }
+.fam .meter { display:flex; height:6px; border-radius:3px; overflow:hidden; background:var(--surface-2); }
+.fam .meter i { display:block; height:6px; } .fam .meter i.ok { background:var(--ok); } .fam .meter i.run { background:var(--accent); } .fam .meter i.crit { background:var(--crit); }
+
+/* inline code stays whole where it fits and breaks only where it would overflow its column or the page; a fenced block keeps its lines */
+.fam code { white-space:normal; overflow-wrap:anywhere; }
+.fam pre code { white-space:pre; overflow-wrap:normal; }
+/* a row the script hides stays hidden, whatever display the row has */
+.fam .row[hidden] { display:none; }
+/* things to click: the new-tab mark, a focus ring, a chevron on a row that opens */
+.fam .fs-nt { font-size:11px; }
+.fam :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:5px; }
+.fam .fs-chev { flex:none; width:7px; height:7px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); margin:0 4px 4px; }
+.fam .fs-chev.up { transform:rotate(-135deg); margin:4px 4px 0; }
+.fam .fs-plain { color:var(--text); }
+/* small layout parts */
+.fam .fs-hd { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .fs-r { margin-left:auto; }
+.fam .fs-foot { padding:12px 16px; border-top:1px solid var(--border); }
+.fam .fs-lead > * + * { margin-top:8px; }
+.fam .fs-lead p { margin-bottom:0; }
+.fam .fs-lead .strip { flex-wrap:wrap; }
+.fam .fs-sub { padding-left:28px; min-height:26px; color:var(--dim); }
+.fam .fs-tocfold { margin:0 0 4px; }
+.fam .lrow > .fs-under { grid-column:1 / -1; margin-top:6px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; background:var(--bg); }
+.fam .lrow > .fs-under > * + * { margin-top:8px; }
+.fam .lrow > .fs-under p { margin-bottom:0; }
+.fam .lrow.fs-open { background:var(--surface-2); }
+.fam .fs-settle { margin-left:auto; }
+/* the dashboard: phase rows, document rows, the lists of the right column */
+.fam .db-about { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:8px 16px; border-bottom:1px solid var(--border); background:var(--surface); }
+.fam .db-about .db-desc { flex:1 1 320px; min-width:0; }
+.fam .db-band { margin:16px 16px 0; }
+.fam .db-cols { padding:16px; }
+.fam .db-rows { margin:8px -6px 0; }
+.fam .db-prow { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 8px; border-radius:7px; color:var(--text); }
+.fam .db-prow + .db-prow, .fam .db-body + .db-prow { border-top:1px solid var(--border); border-top-left-radius:0; border-top-right-radius:0; }
+.fam .db-prow:hover { background:var(--surface-2); }
+.fam .db-prow.open { background:var(--surface-2); border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.fam .db-prow:focus-visible { outline-offset:-2px; border-radius:7px; }
+.fam .db-pw { flex:1 1 auto; min-width:0; }
+.fam .db-pw b { display:block; font-weight:600; }
+.fam .db-pw .t-meta { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .db-prow.dim b { font-weight:400; color:var(--dim); }
+.fam .db-tags { display:flex; flex:none; align-items:center; gap:6px; color:var(--dim); font-size:11.5px; }
+.fam .db-time { width:34px; text-align:right; }
+.fam .db-body { padding:10px 12px 14px 28px; background:var(--surface-2); border-radius:0 0 7px 7px; }
+.fam .db-body > * + * { margin-top:6px; }
+.fam .db-body p { margin-bottom:0; }
+.fam .db-body .over { margin-top:10px; }
+.fam .db-line { padding:3px 0; }
+.fam .db-grp { font-size:11.5px; line-height:16px; font-weight:600; color:var(--dim); margin-top:8px; }
+.fam .db-drow { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; min-height:32px; padding:4px 0; border-top:1px solid var(--border); }
+.fam .db-drow:first-of-type { border-top:0; }
+.fam .db-drow .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .db-kv { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .db-links { display:flex; flex-wrap:wrap; gap:6px 16px; }
+.fam .db-foot { padding:8px 16px; border-top:1px solid var(--border); text-align:center; }
+/* The dashboard page: its heading for a reader of the page's outline, the description as a fold,
+   the phase rows as one target each, the folds of the right column, who settled a decision and the
+   verification card's severities. */
+.fam .db-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.fam .db-empty { padding:60px 16px; text-align:center; }
+.fam .db-descfold { flex:1 1 320px; min-width:0; }
+.fam .db-descfold > summary { list-style:none; cursor:pointer; }
+.fam .db-descfold > summary::-webkit-details-marker { display:none; }
+.fam .db-desc { white-space:pre-line; }
+.fam .db-descfold:not([open]) > .db-desc { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fam .db-updated.db-stale { color:var(--warn); }
+.fam .db-question { white-space:pre-line; max-width:720px; }
+.fam .db-answer { margin-top:4px; }
+.fam .db-outcome { max-width:760px; font-weight:600; }
+.fam .db-pct { margin-left:6px; }
+.fam .strip i.warn { background:var(--warn); } .fam .strip i.crit { background:var(--crit); }
+.fam .db-prow[role="button"] { cursor:pointer; }
+.fam .db-tools { display:inline-flex; gap:2px; }
+.fam .db-tools .ctl { height:24px; padding:0 6px; background:transparent; cursor:pointer; font:inherit; font-size:11.5px; }
+.fam .db-fold > summary { list-style:none; cursor:pointer; }
+.fam .db-fold > summary::-webkit-details-marker { display:none; }
+.fam .db-fold[open] > summary .caret { display:inline-block; transform:rotate(90deg); }
+.fam .db-fold { margin-top:8px; }
+.fam .db-folds > .db-fold { margin-top:4px; }
+.fam .db-files { padding:0 16px 16px; }
+.fam .db-files .db-fold { margin-top:0; }
+.fam .db-files .card.flat, .fam .db-fold.card { padding:0; }
+.fam .src { display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .src.operator { background:var(--accent-soft); color:var(--accent); }
+.fam .src.host { background:var(--warn-soft); color:var(--warn); }
+.fam .src.audit { background:var(--info-soft); color:var(--info); }
+.fam .src.config { background:var(--info-soft); color:var(--info); }
+.fam .src.approved { background:var(--ok-soft); color:var(--ok); }
+.fam .src.held { background:var(--warn-soft); color:var(--warn); }
+.fam .src.cls { background:transparent; border:1px solid var(--border); }
+.fam .sev { display:inline-block; margin-right:7px; padding:1px 7px; border-radius:5px; font-size:11px; line-height:16px; font-weight:600; background:var(--surface-2); color:var(--dim); }
+.fam .sev.critical, .fam .sev.high { background:var(--crit-soft); color:var(--crit); }
+.fam .sev.warning, .fam .sev.medium { background:var(--warn-soft); color:var(--warn); }
+.fam .sev.info, .fam .sev.low { background:var(--info-soft); color:var(--info); }
+.fam .sev.resolved { background:var(--ok-soft); color:var(--ok); }
+.fam .issue.fixed { color:var(--dim); }
+.fam .fixedtag { color:var(--ok); font-size:11.5px; font-weight:600; }
+/* the plan: the waves view */
+.fam .wv { display:grid; }
+.fam .wv-row { display:grid; grid-template-columns:150px minmax(0,1fr); gap:6px 12px; padding:8px 0 8px 12px; border-left:2px solid var(--border); margin-left:4px; align-items:start; }
+.fam .wv-row.ok { border-left-color:var(--ok); } .fam .wv-row.run { border-left-color:var(--accent); }
+.fam .wv-lab { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-weight:650; padding-top:6px; }
+.fam .wv-lane { display:flex; flex-wrap:wrap; gap:8px; }
+.fam .wv-g { flex:1 1 180px; display:block; border:1px solid var(--border); border-radius:7px; background:var(--surface); padding:6px 10px; color:var(--text); box-shadow:var(--shadow); }
+.fam .wv-g.run { border-color:var(--accent); background:var(--accent-soft); }
+.fam .wv-g.ok { background:var(--surface-2); box-shadow:none; }
+.fam .wv-g.back { border-color:var(--warn); background:var(--warn-soft); }
+.fam .wv-g:hover { border-color:var(--accent); }
+.fam .wv-t { display:block; font-weight:600; } .fam .wv-t .id { color:var(--accent); }
+.fam .wv-m { display:block; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .wv-leg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.fam .wv-leg span { display:inline-flex; align-items:center; gap:5px; }
+/* the plan: an open task group (a state strip, one line of facts, steps beside files and criteria) */
+.fam .tg-card { border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); overflow:hidden; }
+.fam .tg-card.run { border-color:var(--accent); } .fam .tg-card.back { border-color:var(--warn); }
+.fam .tg-strip { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; background:var(--surface-2); padding:6px 14px; }
+.fam .tg-card.run .tg-strip { background:var(--accent-soft); } .fam .tg-card.run .tg-strip .over { color:var(--accent); }
+.fam .tg-card.back .tg-strip { background:var(--warn-soft); } .fam .tg-card.back .tg-strip .over { color:var(--warn); }
+.fam .tg-card.ok .tg-strip { background:var(--ok-soft); } .fam .tg-card.ok .tg-strip .over { color:var(--ok); }
+.fam .tg-body { padding:12px 14px; } .fam .tg-body > * + * { margin-top:10px; }
+.fam .tg-body .foldbody { margin-top:0; }
+.fam .tg-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .tg-why { border-left:3px solid var(--warn); background:var(--warn-soft); padding:8px 10px; border-radius:0 7px 7px 0; }
+.fam .tg-two { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:20px; }
+.fam .tg-facts { display:grid; gap:10px; align-content:start; border-left:1px solid var(--border); padding-left:16px; }
+.fam .tg-files { list-style:none; padding:0; } .fam .tg-files li { padding:1px 0; }
+.fam .tg-steps { list-style:none; padding:0; margin:0; }
+.fam .tg-steps li { display:flex; align-items:flex-start; gap:8px; padding:3px 0; margin:0; }
+.fam .tg-mk { flex:none; display:inline-flex; gap:6px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.fam .tg-mk .tg-box { color:var(--faint); } .fam .tg-mk .tg-box.ok { color:var(--ok); }
+.fam .tg-tx { flex:1 1 auto; min-width:0; }
+.fam .tg-tx .t-meta { display:block; }
+.fam .tg-steps li.skipped .tg-what { text-decoration:line-through; color:var(--dim); }
+.fam .tg-list > * + * { margin-top:8px; }
+.fam .fold.tg-closed .tg-w { flex:1 1 auto; min-width:0; }
+/* The implementation plan's page: a closed group, its files beyond the first five and its notes open in place. */
+.fam .tg-fold > summary, .fam .tg-more > summary, .fam .tg-notes > summary { list-style:none; cursor:pointer; }
+.fam .tg-fold > summary::-webkit-details-marker, .fam .tg-more > summary::-webkit-details-marker, .fam .tg-notes > summary::-webkit-details-marker { display:none; }
+.fam .tg-fold[open] > summary { margin-bottom:6px; }
+.fam .tg-more > summary { color:var(--accent); }
+.fam .pl-lead > * + * { margin-top:6px; }
+.fam .db-time { width:auto; min-width:34px; white-space:nowrap; }
+
+/* The common document page: only what the family does not hold. */
+.fam .bf-h3 { margin-top:16px; }
+.fam .bf-diagram { white-space:pre; }
+
+/* The specification's page: only what the family does not hold. */
+.fam .sp-pair { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+.fam .sp-pair.sp-one { grid-template-columns:minmax(0,1fr); }
+.fam .sp-covers a.lrow { color:var(--text); }
+.fam .sp-link { color:var(--accent); font-weight:600; margin-right:4px; }
+.fam .sp-act { display:block; margin-top:2px; }
+.fam .sp-shead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+.fam .sp-card > * + * { margin-top:8px; }
+.fam .sp-stories > * + * { margin-top:10px; }
+.fam .sp-served { display:flex; flex-wrap:wrap; gap:2px 8px; padding-top:8px; border-top:1px solid var(--border); }
+.fam .sp-folds > * + * { margin-top:4px; }
+.fam .sp-fold > summary { list-style:none; cursor:pointer; }
+.fam .sp-fold > summary::-webkit-details-marker { display:none; }
+.fam .sp-fold > summary a { color:var(--accent); margin-left:4px; }
+.fam .sp-goal p { margin:0; }
+.fam .sp-reqrows .go { min-width:10px; }
+.fam .lrow > details.fs-under > summary { list-style:none; cursor:pointer; }
+.fam .lrow > details.fs-under > summary::-webkit-details-marker { display:none; }
+.fam .lrow > details.fs-under[open] > summary { margin-bottom:8px; }
+
+/* A drawn page: the page itself, its headings, the contents and the parts of a converted document. */
+body.fam { margin:0; min-height:100vh; }
+.fam h1, .fam h2, .fam h3, .fam h4, .fam h5, .fam h6 { margin:0; }
+.fam .doc-main { min-width:0; }
+.fam .fs-toc { position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; }
+.fam .fs-toc a.row { color:var(--text); }
+.fam .fs-toc a.row.fs-sub { color:var(--dim); }
+.fam .fs-tocfold { display:none; }
+.fam .fs-tocfold > summary { list-style:none; cursor:pointer; }
+.fam .fs-tocfold > summary::-webkit-details-marker { display:none; }
+.fam .fs-tocfold > .foldbody a.row { color:var(--text); }
+.fam .fs-details { margin:18px 0 0; }
+.fam .fs-details > summary { list-style:none; cursor:pointer; }
+.fam .fs-details > summary::-webkit-details-marker { display:none; }
+.fam .doc-flow ul, .fam .doc-flow ol { margin:0; padding-left:18px; }
+.fam .doc-flow li > ul, .fam .doc-flow li > ol { margin-top:2px; }
+.fam .md-tasks { list-style:none; padding-left:0; }
+.fam .md-box { color:var(--faint); margin-right:6px; } .fam .md-box.ok { color:var(--ok); }
+.fam blockquote { margin:0; }
+.fam hr { border:0; border-top:1px solid var(--border); margin:16px 0; }
+.fam img { max-width:100%; height:auto; }
+.fam td img { display:block; }
+
+/* The design decisions' page: the ledger's pair of columns, a record's label column, the rounds. */
+.fam .dd-pair { display:grid; grid-template-columns:200px minmax(0,1fr); gap:0 12px; }
+.fam .dd-ledger a.lrow { color:var(--text); }
+.fam .dd-rec { display:grid; grid-template-columns:128px minmax(0,1fr); gap:8px 12px; align-items:start; margin-top:10px; }
+.fam .dd-rec > .over { margin-bottom:0; padding-top:2px; }
+.fam .dd-labels { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:4px; }
+.fam .dd-gap { margin-top:10px; }
+.fam .dd-alt > * + * { margin-top:4px; }
+.fam .dd-alt + .dd-alt { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.fam .dd-h3 { margin-top:16px; }
+.fam .dd-round { padding:6px 10px; border-left:3px solid var(--border); }
+.fam .dd-round + .dd-round { margin-top:6px; }
+.fam .dd-round.dd-ineffect { border-left-color:var(--ok); background:var(--ok-soft); border-radius:0 7px 7px 0; }
+.fam .dd-tag { margin-top:12px; }
+.fam .dd-sketch { color:var(--accent); }
+.fam .dd-pic { margin-top:6px; }
+.fam .dd-folds > summary { list-style:none; cursor:pointer; }
+.fam .dd-folds > summary::-webkit-details-marker { display:none; }
+
+@media (max-width:900px) {
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam .fs-toc { display:none; }
+  .fam .fs-tocfold { display:block; }
+  .fam .pinned { min-height:44px; }
+  .fam .fold { min-height:44px; }
+  .fam .row { min-height:44px; }
+  .fam .cols2 { grid-template-columns:minmax(0,1fr); }
+  .fam .grid2 { grid-template-columns:minmax(0,1fr); }
+  .fam .sp-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-rec { grid-template-columns:minmax(0,1fr); gap:2px 0; }
+  .fam .dd-rec > .over { margin-top:8px; }
+  .fam .lrow > .labels { grid-column:1 / -1; }
+  .fam .db-band { margin:12px 12px 0; }
+  .fam .db-cols { padding:12px; }
+  .fam .db-tags .db-time { display:none; }
+  .fam .db-pw .t-meta { white-space:normal; }
+  .fam .wv-row { grid-template-columns:minmax(0,1fr); }
+  .fam .wv-lab { padding-top:0; }
+  .fam .wv-g { flex-basis:100%; }
+  .fam .tg-two { grid-template-columns:minmax(0,1fr); }
+  .fam .tg-facts { border-left:0; padding-left:0; border-top:1px solid var(--border); padding-top:10px; }
+  .fam .fold.tg-closed { flex-wrap:wrap; }
+  .fam .fold.tg-closed .end { flex:1 1 100%; margin-left:26px; white-space:normal; }
+  .fam .db-prow { flex-wrap:wrap; row-gap:4px; }
+  .fam .db-pw { flex:1 1 calc(100% - 60px); }
+  .fam .db-tags { order:3; flex:1 1 100%; padding-left:18px; }
+}
+
+/* Printed: the light tokens, no bar and no contents, every fold open, no link address, and a table
+   or a preformatted block kept on one page where it fits on one. */
+@media print {
+  .fam.dark {
+    --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+    --text:#24212c; --dim:#645e73; --faint:#8e879e;
+    --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+    --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+    --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+    --stage:#ececee;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  }
+  .fam .fs-toc, .fam .fs-tocfold { display:none; }
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam details::details-content { content-visibility:visible; display:block; }
+  .fam a[href]::after { content:none; }
+  .fam .scrollbox, .fam pre.diagram { overflow:visible; }
+  .fam .doc-tbl { min-width:0; }
+  .fam table, .fam pre, .fam .scrollbox, .fam img { break-inside:avoid; }
+  .fam h1, .fam h2, .fam h3, .fam h4 { break-after:avoid; }
+  .fam .card { box-shadow:none; }
+  .fam .tg-fold > summary { display:none; }
+}
+</style>
+</head>
+<body class="fam" data-fam-name="Specification" data-fam-title="Aplikacja webowa z wydarzeniami kulturalnymi w Trójmieście (głównie Gdynia)" data-fam-page="implementation/spec.html" data-fam-root="..">
+<div class="doc-split">
+<nav class="side fs-toc" aria-label="Contents">
+<div class="over">Contents</div>
+<a class="row" href="#goal" data-section="goal"><span class="doc-w">Goal</span></a>
+<a class="row" href="#tldr" data-section="tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#sp-scope" data-section="sp-scope"><span class="doc-w">Scope</span><span class="end">12</span></a>
+<a class="row" href="#core-requirements" data-section="core-requirements"><span class="doc-w">Requirements</span><span class="end">20</span></a>
+<a class="row" href="#user-stories" data-section="user-stories"><span class="doc-w">Stories</span><span class="end">12</span></a>
+<a class="row" href="#technical-approach" data-section="technical-approach"><span class="doc-w">Technical Approach</span><span class="end">12</span></a>
+<a class="row" href="#success-criteria" data-section="success-criteria"><span class="doc-w">Success Criteria</span><span class="end">9</span></a>
+<a class="row" href="#assumptions" data-section="assumptions"><span class="doc-w">Assumptions</span></a>
+<a class="row" href="#visual-design" data-section="visual-design"><span class="doc-w">Visual Design</span></a>
+<a class="row" href="#reusable-components" data-section="reusable-components"><span class="doc-w">Reusable Components</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#existing-code-to-leverage" data-under="reusable-components"><span class="doc-w">Existing Code to Leverage</span></a>
+<a class="row fs-sub" href="#new-components-required" data-under="reusable-components"><span class="doc-w">New Components Required</span></a>
+<a class="row" href="#implementation-guidance" data-section="implementation-guidance"><span class="doc-w">Implementation Guidance</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#testing-approach" data-under="implementation-guidance"><span class="doc-w">Testing Approach</span></a>
+<a class="row fs-sub" href="#standards-compliance" data-under="implementation-guidance"><span class="doc-w">Standards Compliance</span></a>
+</nav>
+<main class="doc-main">
+<div class="pad doc-flow">
+<header>
+<div class="over">Specification</div>
+<h1 class="t-title" id="specification-kultura-trójmiasto--gdynia-gdańsk-and-sopot-places-ticket-sites-okolice-and-going-online">Specification: Kultura Trójmiasto – Gdynia, Gdańsk and Sopot places, ticket sites, Okolice and going online</h1>
+<div class="t-meta">Written by the phase Specification and plan · <time datetime="2026-12-06T15:33:05Z">6 Dec, 15:33 UTC</time> · marks and counts from the run&#39;s record</div>
+</header>
+<details class="fs-tocfold">
+<summary class="fold"><span class="caret">▸</span><span class="doc-w">Contents</span><span class="end">11 headings</span></summary>
+<div class="foldbody">
+<a class="row" href="#goal"><span class="doc-w">Goal</span></a>
+<a class="row" href="#tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#sp-scope"><span class="doc-w">Scope</span><span class="end">12</span></a>
+<a class="row" href="#core-requirements"><span class="doc-w">Requirements</span><span class="end">20</span></a>
+<a class="row" href="#user-stories"><span class="doc-w">Stories</span><span class="end">12</span></a>
+<a class="row" href="#technical-approach"><span class="doc-w">Technical Approach</span><span class="end">12</span></a>
+<a class="row" href="#success-criteria"><span class="doc-w">Success Criteria</span><span class="end">9</span></a>
+<a class="row" href="#assumptions"><span class="doc-w">Assumptions</span></a>
+<a class="row" href="#visual-design"><span class="doc-w">Visual Design</span></a>
+<a class="row" href="#reusable-components"><span class="doc-w">Reusable Components</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#existing-code-to-leverage"><span class="doc-w">Existing Code to Leverage</span></a>
+<a class="row fs-sub" href="#new-components-required"><span class="doc-w">New Components Required</span></a>
+<a class="row" href="#implementation-guidance"><span class="doc-w">Implementation Guidance</span><span class="end">2</span></a>
+<a class="row fs-sub" href="#testing-approach"><span class="doc-w">Testing Approach</span></a>
+<a class="row fs-sub" href="#standards-compliance"><span class="doc-w">Standards Compliance</span></a>
+</div>
+</details>
+<section class="sp-goal">
+<h2 class="over" id="goal">Goal</h2>
+<p class="t-read doc-col">Show a visitor what cultural events are on at a chosen time in Trójmiasto, Gdynia first, gathered from theatres, culture centres, museums, listing sites and ticket sites, from a public address usable on a phone.</p>
+</section>
+<section class="card flat fs-sum">
+<h2 class="over" id="tldr">TL;DR</h2>
+<p class="t-read doc-col">The existing Gdynia-first events app gains four Gdynia places, nine Gdańsk and five Sopot places, five ticket sites, an &quot;Okolice&quot; switch, an &quot;add to calendar&quot; button, two more Bilety links and a PL | EN switch for the page&#39;s own texts.
+Gdańsk and Sopot places are read only when that city is chosen; after a wake-up Gdynia shows first and the rest fills in; refresh is limited and empty sources are flagged.
+Everything stays plain Node with no added libraries, tested on saved pages, and ready for Render&#39;s free plan.</p>
+<h2 class="over doc-sub" id="key-decisions">Key Decisions</h2>
+<ul class="t-body">
+<li>Sources stay one file each with the same three exports, registered in four groups: places in Gdynia, in Gdańsk, in Sopot, and listing/ticket sites — the existing source contract and your answer adding Gdańsk and Sopot places.</li>
+<li>Each place reader names the cities it covers, and the server reads it only when one of them is chosen; Teatr Wybrzeże covers Gdańsk and Sopot and sets the city per stage — your answer (Scena Kameralna is in Sopot).</li>
+<li>The first answer after a wake-up waits only for the Gdynia places; Gdańsk and Sopot places arrive with trojmiasto.pl and the ticket sites — your answer keeping Gdynia first.</li>
+<li>The server filters every event by its own city, with the six nearby towns only when Okolice is on; anything outside that region is dropped — your answers on Okolice and region bounds.</li>
+<li>Duplicates merge with priority Gdynia place, then ticket site, then trojmiasto.pl, keeping every source link — the merge priority agreed in the gap analysis.</li>
+<li>The server answers once the Gdynia places are in (at most about 4 seconds) with what is ready plus a list of sources still loading, and the page asks again every 2 seconds until nothing is pending — your wake-up answer; the 4 and 2 seconds are this spec&#39;s choice.</li>
+<li>The calendar file is built by the server from the event&#39;s own fields, so a phone opens it as a calendar entry rather than a blob download — iOS handles a served calendar file better than a script-made one.</li>
+<li>Okolice events come from ticket sites and from towns trojmiasto.pl already tags on its three city lists; no extra trojmiasto.pl lists are read for the six towns — six more town lists would multiply page reads on a free host.</li>
+<li>A site that cannot be read through embedded event data or its own JSON is kept as a reader that returns nothing, so it shows &quot;⚠ 0 wydarzeń&quot; and is listed as deferred — the technical answer on script-rendered sites.</li>
+<li>The English option translates only the page&#39;s own texts through one small dictionary file in the browser, saved with the other preferences and Polish by default; event titles, places and descriptions stay as the sites give them, and the server is untouched — your note asking for English on the front end only, done simply.</li>
+</ul>
+<h2 class="over doc-sub" id="open-questions--risks">Open Questions / Risks</h2>
+<ul class="t-body">
+<li>Okolice may look thin for visitors, because trojmiasto.pl is not read for the six towns → add trojmiasto.pl town lists for them if the ticket sites bring too little.</li>
+<li>The footer&#39;s Gdańsk and Sopot groups are not drawn in the mockups, so their look follows the Gdynia group → the page step copies the Gdynia group&#39;s markup for them.</li>
+<li>Twenty-three new readers is a large amount of scraping to keep working; any site redesign empties its source → saved-page tests plus the footer warning.</li>
+<li>Some ticket sites, venues or the cinema may block automated reading, so their events will simply be missing → implementation probes each live site first; an unreadable one ships as a deferred reader with the footer warning.</li>
+<li>The same show listed under different titles on several ticket sites may still appear twice, or two different shows may be joined → merge tests use real titles from saved pages.</li>
+<li>An English visitor still sees Polish event titles, descriptions and source names, and any page text missed by the dictionary stays Polish → missing keys fall back to Polish, and a test checks that both languages have the same keys.</li>
+<li>The PL | EN switch is not drawn in mockups v001, so its look is this spec&#39;s choice → the page step builds it from the existing chip style, small and right-aligned in the header.</li>
+<li>On the free plan the first visit after a quiet spell is slow and all saved events are lost on restart (accepted trade-off).</li>
+</ul>
+</section>
+<div class="doc-tiles"><a href="#core-requirements"><b>20</b>requirements</a><a href="#user-stories"><b>12</b>stories · 0 not confirmed</a><a href="#sp-scope"><b>7</b>left out</a><a href="#open-questions--risks"><b>2</b>open risks</a></div>
+<h2 class="t-sect" id="sp-scope">Scope</h2>
+<div class="grid2 sp-pair sp-scope">
+<div>
+<div class="over">What this covers <span class="doc-n">12</span></div>
+<div class="lrows sp-covers"><a class="lrow" href="#user-story-new-venues-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">new-venues</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">picks a time (today, weekend, a range…).</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-gdansk-venues-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">gdansk-venues</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">picks a time.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-sopot-venues-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">sopot-venues</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">picks a time.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-ticket-sites-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">ticket-sites</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">picks a time and cities.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-okolice-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">okolice</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">turns on the dashed &quot;+ Okolice&quot; chip (off by default).</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-calendar-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">calendar</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">taps &quot;📅 Do kalendarza&quot;.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-ticket-links-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">ticket-links</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">none new.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-empty-source-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">empty-source</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">reads the source list.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-refresh-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">refresh</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">presses it.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-wake-up-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">wake-up</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">none.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-online-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">online</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">deploy.</span></span><span class="go">›</span></a><a class="lrow" href="#user-story-language-confirmed"><span class="id"><span class="dot ok"></span></span><span class="words"><b class="sp-link">language</b> <span class="pill ok">confirmed</span><span class="t-body sp-act">taps EN (or PL).</span></span><span class="go">›</span></a></div>
+</div>
+<div>
+<div class="over">Left out <span class="doc-n">7</span></div>
+<div class="lrows sp-out"><div class="lrow"><span class="id">1</span><span class="words">Polski Teatr Tańca as its own source.</span></div><div class="lrow"><span class="id">2</span><span class="words">Headless browsers.</span></div><div class="lrow"><span class="id">3</span><span class="words">An external cache store; user accounts.</span></div><div class="lrow"><span class="id">4</span><span class="words">trojmiasto.pl lists for the six Okolice towns.</span></div><div class="lrow"><span class="id">5</span><span class="words">New time-picking controls.</span></div><div class="lrow"><span class="id">6</span><span class="words">Editing anything under <code>.maister/docs/design-context</code>.</span></div><div class="lrow"><span class="id">7</span><span class="words">Translating event titles, places, descriptions or source names; any server-side translation; languages other than Polish and English; a translation library.</span></div></div>
+</div>
+</div>
+<h2 class="t-sect" id="core-requirements">Requirements <span class="doc-n">20</span></h2>
+<div class="lrows sp-reqrows"><div class="lrow" id="sp-req-1"><span class="id">1</span><span class="words">The app reads events from Gdyńskie Centrum Filmowe, Muzeum Miasta Gdyni, Muzeum Emigracji and Gdynia Arena as Gdynia places.</span><span class="go"></span><div class="labels">serves <a href="#user-story-new-venues-confirmed">new-venues</a> <span class="fs-settle">settled in <a href="#source-readers">Source readers ›</a> <a href="#source-status-and-footer-groups">Source status and footer groups ›</a></span></div></div><div class="lrow" id="sp-req-2"><span class="id">2</span><span class="words">The app reads events from Ebilet, Biletyna, Eventim, Kupbilecik and Alebilet for Trójmiasto and the six nearby towns, each event with its own city.</span><span class="go"></span><div class="labels">serves <a href="#user-story-ticket-sites-confirmed">ticket-sites</a> <span class="fs-settle">settled in <a href="#source-readers">Source readers ›</a> <a href="#region-model-and-city-filtering">Region model and city filtering ›</a></span></div></div><div class="lrow" id="sp-req-3"><span class="id">3</span><span class="words">Every event is shown only when its city is among the chosen cities, or is one of the six nearby towns with Okolice on; events from anywhere else are dropped.</span><span class="go"></span><div class="labels">serves <a href="#user-story-ticket-sites-confirmed">ticket-sites</a> <a href="#user-story-okolice-confirmed">okolice</a> <span class="fs-settle">settled in <a href="#region-model-and-city-filtering">Region model and city filtering ›</a></span></div></div><div class="lrow" id="sp-req-4"><span class="id">4</span><span class="words">The same event from several sources shows as one card, preferring a place&#39;s own details, then a ticket site&#39;s, then trojmiasto.pl&#39;s, with every source link and the best ticket link.</span><span class="go"></span><div class="labels">serves <a href="#user-story-ticket-sites-confirmed">ticket-sites</a> <a href="#user-story-gdansk-venues-confirmed">gdansk-venues</a> <a href="#user-story-sopot-venues-confirmed">sopot-venues</a> <span class="fs-settle">settled in <a href="#merge-priority">Merge priority ›</a></span></div></div><div class="lrow" id="sp-req-5"><span class="id">5</span><span class="words">A dashed &quot;+ Okolice&quot; chip in the &quot;Gdzie&quot; row, off by default and saved with the other preferences, adds nearby-town events tagged &quot;okolice&quot;.</span><span class="go"></span><div class="labels">serves <a href="#user-story-okolice-confirmed">okolice</a> <span class="fs-settle">settled in <a href="#client-changes">Client changes ›</a> <a href="#region-model-and-city-filtering">Region model and city filtering ›</a></span></div></div><div class="lrow" id="sp-req-6"><span class="id">6</span><span class="words">Teatr Gdynia Główna and GCK cards show a &quot;Bilety&quot; button where their sites give a ticket link.</span><span class="go"></span><div class="labels">serves <a href="#user-story-ticket-links-confirmed">ticket-links</a> <span class="fs-settle">settled in <a href="#source-readers">Source readers ›</a></span></div></div><div class="lrow" id="sp-req-7"><span class="id">7</span><span class="words">The footer groups sources into &quot;Miejsca w Gdyni&quot;, &quot;Miejsca w Gdańsku&quot;, &quot;Miejsca w Sopocie&quot; and &quot;Serwisy&quot; and marks each ✓, &quot;⚠ 0 wydarzeń&quot; or &quot;✗ błąd&quot;.</span><span class="go"></span><div class="labels">serves <a href="#user-story-empty-source-confirmed">empty-source</a> <a href="#user-story-gdansk-venues-confirmed">gdansk-venues</a> <a href="#user-story-sopot-venues-confirmed">sopot-venues</a> <span class="fs-settle">settled in <a href="#source-status-and-footer-groups">Source status and footer groups ›</a> <a href="#client-changes">Client changes ›</a></span></div></div><div class="lrow" id="sp-req-8"><span class="id">8</span><span class="words">Every card that is not cancelled has a &quot;📅 Do kalendarza&quot; button that downloads a one-event calendar file.</span><span class="go"></span><div class="labels">serves <a href="#user-story-calendar-confirmed">calendar</a> <span class="fs-settle">settled in <a href="#calendar-export">Calendar export ›</a> <a href="#client-changes">Client changes ›</a></span></div></div><div class="lrow" id="sp-req-9"><span class="id">9</span><span class="words">The refresh button re-reads all sites at most once per 5 minutes for all visitors and shows when it can be used again.</span><span class="go"></span><div class="labels">serves <a href="#user-story-refresh-confirmed">refresh</a> <span class="fs-settle">settled in <a href="#refresh-throttle">Refresh throttle ›</a> <a href="#client-changes">Client changes ›</a></span></div></div><div class="lrow" id="sp-req-10"><span class="id">10</span><span class="words">The page shows the Gdynia places first, names the sources still loading (Gdańsk and Sopot places among them), and fills in the rest without jumping to the top.</span><span class="go"></span><div class="labels">serves <a href="#user-story-wake-up-confirmed">wake-up</a> <a href="#user-story-gdansk-venues-confirmed">gdansk-venues</a> <a href="#user-story-sopot-venues-confirmed">sopot-venues</a> <span class="fs-settle">settled in <a href="#progressive-loading">Progressive loading ›</a> <a href="#client-changes">Client changes ›</a></span></div></div><div class="lrow" id="sp-req-11"><span class="id">11</span><span class="words">A failed day or city on trojmiasto.pl no longer drops the days and cities that were read successfully.</span><span class="go"></span><div class="labels">serves <a href="#user-story-wake-up-confirmed">wake-up</a> <span class="fs-settle">settled in <a href="#progressive-loading">Progressive loading ›</a></span></div></div><div class="lrow" id="sp-req-12"><span class="id">12</span><span class="words">The server serves files safely and correctly wherever it is started from: city names checked as own keys, images served as binary with proper types, paths relative to the code.</span><span class="go"></span><div class="labels">serves <a href="#user-story-online-confirmed">online</a> <span class="fs-settle">settled in <a href="#server-hardening">Server hardening ›</a></span></div></div><div class="lrow" id="sp-req-13"><span class="id">13</span><span class="words">The app deploys to Render&#39;s free plan from the repository, and the README explains running, testing, deploying and which sources are deferred.</span><span class="go"></span><div class="labels">serves <a href="#user-story-online-confirmed">online</a> <span class="fs-settle">settled in <a href="#deployment-on-render">Deployment on Render ›</a></span></div></div><div class="lrow" id="sp-req-14"><span class="id">14</span><span class="words">An automated test command runs parser, filter, merge, calendar and server tests on saved pages without network access.</span><span class="go"></span><div class="labels">serves <span class="pill">every story</span> <span class="fs-settle">settled in <a href="#tests-and-live-check">Tests and live check ›</a></span></div></div><div class="lrow" id="sp-req-15"><span class="id">15</span><span class="words">The live source check covers every registered source.</span><span class="go"></span><div class="labels">serves <a href="#user-story-empty-source-confirmed">empty-source</a> <span class="fs-settle">settled in <a href="#tests-and-live-check">Tests and live check ›</a></span></div></div><div class="lrow" id="sp-req-16"><span class="id">16</span><span class="words">Each new reader is checked against its live site during implementation; a site that cannot be read through its HTML, embedded or JSON data ships as a reader that returns no events.</span><span class="go"></span><div class="labels">serves <a href="#user-story-new-venues-confirmed">new-venues</a> <a href="#user-story-ticket-sites-confirmed">ticket-sites</a> <a href="#user-story-gdansk-venues-confirmed">gdansk-venues</a> <a href="#user-story-sopot-venues-confirmed">sopot-venues</a> <span class="fs-settle">settled in <a href="#source-readers">Source readers ›</a></span></div></div><div class="lrow" id="sp-req-17"><span class="id">17</span><span class="words">The app reads Teatr Wybrzeże, Gdański Teatr Szekspirowski, Opera Bałtycka, Polska Filharmonia Bałtycka, Teatr Miniatura, Klub Żak, Nadbałtyckie Centrum Kultury, B90 and Stary Maneż as Gdańsk places.</span><span class="go"></span><div class="labels">serves <a href="#user-story-gdansk-venues-confirmed">gdansk-venues</a> <span class="fs-settle">settled in <a href="#source-readers">Source readers ›</a> <a href="#source-status-and-footer-groups">Source status and footer groups ›</a></span></div></div><div class="lrow" id="sp-req-18"><span class="id">18</span><span class="words">The app reads Teatr Atelier, Państwowa Galeria Sztuki, Opera Leśna, Muzeum Sopotu and Dworek Sierakowskich as Sopot places, and Teatr Wybrzeże&#39;s Scena Kameralna as Sopot.</span><span class="go"></span><div class="labels">serves <a href="#user-story-sopot-venues-confirmed">sopot-venues</a> <span class="fs-settle">settled in <a href="#source-readers">Source readers ›</a> <a href="#source-status-and-footer-groups">Source status and footer groups ›</a></span></div></div><div class="lrow" id="sp-req-19"><span class="id">19</span><span class="words">A place&#39;s site is read only when one of its cities is chosen, so a Gdynia-only visit never reads Gdańsk or Sopot sites.</span><span class="go"></span><div class="labels">serves <a href="#user-story-gdansk-venues-confirmed">gdansk-venues</a> <a href="#user-story-sopot-venues-confirmed">sopot-venues</a> <span class="fs-settle">settled in <a href="#progressive-loading">Progressive loading ›</a></span></div></div><div class="lrow" id="sp-req-20"><span class="id">20</span><span class="words">A &quot;PL | EN&quot; switch in the header shows every interface text in English or Polish (Polish by default, saved with the other preferences), while event titles, places and descriptions from the sources stay untranslated.</span><span class="go"></span><div class="labels">serves <a href="#user-story-language-confirmed">language</a> <span class="fs-settle">settled in <a href="#interface-language">Interface language ›</a> <a href="#client-changes">Client changes ›</a></span></div></div></div>
+<h2 class="t-sect" id="user-stories">Stories <span class="doc-n">12</span></h2>
+<div class="sp-stories"><article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-new-venues-confirmed">user-story-new-venues</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor looking for something to do in Gdynia.</li>
+<li><strong>Entry point</strong>: the main page with Gdynia selected.</li>
+<li><strong>Action</strong>: picks a time (today, weekend, a range…).</li>
+<li><strong>State change</strong>: none stored by the user; the server additionally reads Gdyńskie Centrum Filmowe (cinema), Muzeum Miasta Gdyni, Muzeum Emigracji and Gdynia Arena and caches them like the existing venues.</li>
+<li><strong>Visible afterwards</strong>: their events among the results, each with a source tag; exhibitions in the &quot;Trwające…&quot; fold.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-1">1</a> <a href="#sp-req-14">14</a> <a href="#sp-req-16">16</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-gdansk-venues-confirmed">user-story-gdansk-venues</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor looking for something to do in Gdańsk.</li>
+<li><strong>Entry point</strong>: the main page with Gdańsk selected.</li>
+<li><strong>Action</strong>: picks a time.</li>
+<li><strong>State change</strong>: none stored by the user; the server reads Teatr Wybrzeże (stages other than Scena Kameralna), Gdański Teatr Szekspirowski, Opera Bałtycka, Polska Filharmonia Bałtycka, Teatr Miniatura, Klub Żak, Nadbałtyckie Centrum Kultury, B90 and Stary Maneż, only when Gdańsk is chosen, and caches them per source; their events carry city Gdańsk.</li>
+<li><strong>Visible afterwards</strong>: their events with a source tag only when Gdańsk is selected, never under Gdynia; the footer lists them under &quot;Miejsca w Gdańsku&quot;; an unreadable one shows &quot;⚠ 0 wydarzeń&quot;.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-4">4</a> <a href="#sp-req-7">7</a> <a href="#sp-req-10">10</a> <a href="#sp-req-14">14</a> <a href="#sp-req-16">16</a> <a href="#sp-req-17">17</a> <a href="#sp-req-19">19</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-sopot-venues-confirmed">user-story-sopot-venues</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor looking for something to do in Sopot.</li>
+<li><strong>Entry point</strong>: the main page with Sopot selected.</li>
+<li><strong>Action</strong>: picks a time.</li>
+<li><strong>State change</strong>: none stored by the user; the server reads Teatr Atelier, Państwowa Galeria Sztuki, Opera Leśna, Muzeum Sopotu, Dworek Sierakowskich and Teatr Wybrzeże&#39;s Scena Kameralna, only when Sopot is chosen; their events carry city Sopot.</li>
+<li><strong>Visible afterwards</strong>: their events with a source tag only when Sopot is selected; the footer lists them under &quot;Miejsca w Sopocie&quot;; an unreadable one shows &quot;⚠ 0 wydarzeń&quot;.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-4">4</a> <a href="#sp-req-7">7</a> <a href="#sp-req-10">10</a> <a href="#sp-req-14">14</a> <a href="#sp-req-16">16</a> <a href="#sp-req-18">18</a> <a href="#sp-req-19">19</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-ticket-sites-confirmed">user-story-ticket-sites</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor.</li>
+<li><strong>Entry point</strong>: the main page, any city selection.</li>
+<li><strong>Action</strong>: picks a time and cities.</li>
+<li><strong>State change</strong>: the server reads Ebilet, Biletyna, Eventim, Kupbilecik and Alebilet for Trójmiasto (and the six nearby towns); each event carries its own city; events outside Trójmiasto + Okolice are dropped; duplicates merge into one card with priority venue &gt; ticket site &gt; trojmiasto.pl, keeping every source link and the best ticket link.</li>
+<li><strong>Visible afterwards</strong>: ticket-site events in the list with a source tag and a &quot;Bilety&quot; button; a merged event shows all its sources.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-2">2</a> <a href="#sp-req-3">3</a> <a href="#sp-req-4">4</a> <a href="#sp-req-14">14</a> <a href="#sp-req-16">16</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-okolice-confirmed">user-story-okolice</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor.</li>
+<li><strong>Entry point</strong>: the city row (&quot;Gdzie&quot;).</li>
+<li><strong>Action</strong>: turns on the dashed &quot;+ Okolice&quot; chip (off by default).</li>
+<li><strong>State change</strong>: the choice is saved in the browser&#39;s preferences with cities and categories.</li>
+<li><strong>Visible afterwards</strong>: events from Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo and Żukowo appear, tagged &quot;okolice&quot;; with the chip off they never appear, whatever city is chosen.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-3">3</a> <a href="#sp-req-5">5</a> <a href="#sp-req-14">14</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-calendar-confirmed">user-story-calendar</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor on a phone.</li>
+<li><strong>Entry point</strong>: any event card (not cancelled).</li>
+<li><strong>Action</strong>: taps &quot;📅 Do kalendarza&quot;.</li>
+<li><strong>State change</strong>: none on the server; the browser downloads a one-event .ics file (title, start, end or +2h default, venue/address, link).</li>
+<li><strong>Visible afterwards</strong>: the phone&#39;s calendar offers to add the event.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-8">8</a> <a href="#sp-req-14">14</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-ticket-links-confirmed">user-story-ticket-links</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor.</li>
+<li><strong>Entry point</strong>: a Teatr Gdynia Główna or GCK event card.</li>
+<li><strong>Action</strong>: none new.</li>
+<li><strong>State change</strong>: the readers extract the ticket link where the site gives one.</li>
+<li><strong>Visible afterwards</strong>: a &quot;Bilety&quot; button on those cards where a link exists.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-6">6</a> <a href="#sp-req-14">14</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-empty-source-confirmed">user-story-empty-source</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor.</li>
+<li><strong>Entry point</strong>: the footer.</li>
+<li><strong>Action</strong>: reads the source list.</li>
+<li><strong>State change</strong>: each source status records its event count.</li>
+<li><strong>Visible afterwards</strong>: sources grouped into &quot;Miejsca w Gdyni&quot; and &quot;Serwisy&quot;; ✓ when events came, &quot;⚠ 0 wydarzeń&quot; when the source answered with nothing, &quot;✗ błąd&quot; on an error.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-7">7</a> <a href="#sp-req-14">14</a> <a href="#sp-req-15">15</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-refresh-confirmed">user-story-refresh</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: any visitor.</li>
+<li><strong>Entry point</strong>: the footer button &quot;Odśwież dane ze stron&quot;.</li>
+<li><strong>Action</strong>: presses it.</li>
+<li><strong>State change</strong>: the server re-reads all sites at most once per 5 minutes across all visitors; a press inside that window does nothing on the server.</li>
+<li><strong>Visible afterwards</strong>: the button is locked with &quot;Odświeżono przed chwilą · ponownie za N min&quot;; otherwise &quot;Dane z HH:MM&quot;.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-9">9</a> <a href="#sp-req-14">14</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-wake-up-confirmed">user-story-wake-up</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor on a phone after the free host slept.</li>
+<li><strong>Entry point</strong>: opening the app.</li>
+<li><strong>Action</strong>: none.</li>
+<li><strong>State change</strong>: the server answers with what is ready first (Gdynia venues), then the client fetches again until trojmiasto.pl and the ticket sites are in.</li>
+<li><strong>Visible afterwards</strong>: results within a few seconds and a &quot;Wczytuję dalej… &lt;sources&gt;&quot; bar that disappears when all are in; the list fills in without jumping to the top.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-10">10</a> <a href="#sp-req-11">11</a> <a href="#sp-req-14">14</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-online-confirmed">user-story-online</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: you.</li>
+<li><strong>Entry point</strong>: the Render dashboard / repository.</li>
+<li><strong>Action</strong>: deploy.</li>
+<li><strong>State change</strong>: the app runs on Render&#39;s free plan, PORT from the environment, cache on the app&#39;s own disk (lost on restart).</li>
+<li><strong>Visible afterwards</strong>: the app at a public https address, usable on a phone.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-12">12</a> <a href="#sp-req-13">13</a> <a href="#sp-req-14">14</a></div></article>
+<article class="card flat sp-card"><div class="sp-shead"><h3 class="t-row" id="user-story-language-confirmed">user-story-language</h3><span class="pill ok">confirmed</span></div>
+<ul class="t-body">
+<li><strong>Actor</strong>: a visitor who prefers English.</li>
+<li><strong>Entry point</strong>: a small &quot;PL | EN&quot; switch in the header.</li>
+<li><strong>Action</strong>: taps EN (or PL).</li>
+<li><strong>State change</strong>: the choice is saved in the browser&#39;s preferences (kultura-prefs); no server change.</li>
+<li><strong>Visible afterwards</strong>: every interface text (filters, chips, labels, summary, loading bar, footer, buttons, empty and error states) in English; event titles, venues and descriptions stay as the sources give them (Polish). Default PL. Kept simple: one dictionary object in the page&#39;s script, no library, no server-side translation.</li>
+</ul>
+<div class="t-meta sp-served"><span>Served by requirements</span> <a href="#sp-req-14">14</a> <a href="#sp-req-20">20</a></div></article></div>
+<h2 class="t-sect" id="technical-approach">Technical Approach <span class="doc-n">12</span></h2>
+<div class="sp-folds"><details class="sp-fold" id="region-model-and-city-filtering"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Region model and city filtering</span><span class="end">settles <a href="#sp-req-2">2</a> <a href="#sp-req-3">3</a> <a href="#sp-req-5">5</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>src/region.js</code> exports the Trójmiasto towns (Gdynia, Sopot, Gdańsk, keyed <code>gdynia</code>, <code>sopot</code>, <code>gdansk</code>), the Okolice towns (Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo), a normaliser turning site spellings (&quot;GDYNIA&quot;, &quot;Gdansk&quot;, &quot;Pruszcz Gd.&quot;) into canonical names, and a test whether a city is in the region. <code>trojmiasto.js</code> takes its town list from it.</li>
+<li><code>/api/events</code> accepts <code>okolice=1</code>. After merging, the server keeps an event when its city is a chosen Trójmiasto city, or an Okolice town with <code>okolice=1</code>; every other event, including unknown city, is dropped. Gdynia places carry city Gdynia and pass the same test, replacing the &quot;venues only when Gdynia is chosen&quot; rule.</li>
+<li>Each event from an Okolice town carries <code>nearby: true</code>; the client tags it &quot;okolice&quot; from that flag.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="source-readers"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Source readers</span><span class="end">settles <a href="#sp-req-1">1</a> <a href="#sp-req-2">2</a> <a href="#sp-req-6">6</a> <a href="#sp-req-16">16</a> <a href="#sp-req-17">17</a> <a href="#sp-req-18">18</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li>Every reader exports <code>meta = { id, name, url }</code> (place readers add <code>cities</code>, the city keys they cover; default <code>[&#39;gdynia&#39;]</code>), a pure <code>parse(text)</code> returning normalised events, and <code>fetchAll()</code>. Ticket readers set <code>city</code> per event via the region normaliser and <code>ticketUrl</code> to the event&#39;s buy link.</li>
+<li>Each new site is probed live first for JSON-LD or an internal JSON endpoint; the response is saved as a fixture. When neither exists or the site blocks reading, the reader&#39;s <code>fetchAll</code> returns an empty list with a comment naming the reason, and the README lists it as deferred.</li>
+<li>Ticket readers read only listing pages or endpoints for the nine region towns (or a region filter the site offers), at most a fixed small number of pages each.</li>
+<li>Gdańsk place readers set city Gdańsk and Sopot place readers city Sopot; <code>wybrzeze.js</code> sets Sopot for Scena Kameralna and Gdańsk for every other stage, and its <code>meta.cities</code> lists both.</li>
+<li><code>gdyniaGlowna.js</code> and <code>gck.js</code> extract the ticket link where their markup has one; otherwise <code>ticketUrl</code> stays null.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="merge-priority"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Merge priority</span><span class="end">settles <a href="#sp-req-4">4</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>aggregate.js</code> keeps four groups: Gdynia places (four existing plus four new), Gdańsk places (nine), Sopot places (five) and services (trojmiasto.pl plus five ticket sites). Merge order ranks place 0, ticket site 1, trojmiasto.pl 2, so the first card in a group keeps the place&#39;s title, time and venue, and the first non-empty ticket link wins. Grouping stays by date, time and city with the existing title match.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="source-status-and-footer-groups"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Source status and footer groups</span><span class="end">settles <a href="#sp-req-1">1</a> <a href="#sp-req-7">7</a> <a href="#sp-req-17">17</a> <a href="#sp-req-18">18</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>runSource</code> records <code>count</code>; a source that answered with zero events reports <code>ok: true, count: 0</code>. Each source entry in the response carries <code>group: &#39;gdynia&#39; | &#39;gdansk&#39; | &#39;sopot&#39; | &#39;service&#39;</code> and <code>pending</code> while it is still loading. Place sources whose cities are not chosen are left out of the response.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="progressive-loading"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Progressive loading</span><span class="end">settles <a href="#sp-req-10">10</a> <a href="#sp-req-11">11</a> <a href="#sp-req-19">19</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>aggregate.js</code> keeps one in-flight job per source and request key (venue and ticket readers per source; trojmiasto.pl per range and cities), so repeated requests reuse running work. Place readers start only when one of their <code>meta.cities</code> is chosen; Gdynia places start first. <code>getEvents</code> waits until the Gdynia places settle (or every job, when Gdynia is not chosen) or a 4-second budget passes, then returns events from all settled sources, <code>pending</code> (ids still running) and <code>complete</code>.</li>
+<li><code>trojmiasto.fetchRange</code> runs each day/city job in isolation: failed jobs are logged and skipped (not cached), successful ones are returned and cached; the source fails only when every job failed.</li>
+<li>The client, while <code>complete</code> is false, requests the same parameters again every 2 seconds (stopping after 90 seconds), re-renders without scrolling, and drops stale answers via <code>reqId</code>.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="refresh-throttle"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Refresh throttle</span><span class="end">settles <a href="#sp-req-9">9</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li>The server keeps the time of the last accepted refresh. <code>refresh=1</code> clears the cache only when 5 minutes have passed; otherwise it is ignored. Every response carries <code>refresh: { lastAt, nextAt }</code> and <code>dataAt</code>, the time the oldest shown data was read.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="calendar-export"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Calendar export</span><span class="end">settles <a href="#sp-req-8">8</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>GET /api/ics</code> takes the event&#39;s title, date, time, end time, venue, address, city and url as query parameters and returns <code>text/calendar</code> with an attachment file name. <code>src/ics.js</code> builds VCALENDAR/VEVENT with CRLF, RFC 5545 escaping and line folding, a UID from url, date and time, times converted from Europe/Warsaw to UTC (DST aware), end = end time or start + 2 h; an event without a time becomes an all-day entry (multi-day ones span their dates). Missing title or invalid date answers 400.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="server-hardening"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Server hardening</span><span class="end">settles <a href="#sp-req-12">12</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li>City parameters are checked with <code>Object.hasOwn</code>. Static files are read as buffers with a MIME table including png, jpg, jpeg, gif, webp, ico, svg, json and webmanifest. <code>public/</code> and <code>data/cache.json</code> resolve relative to the code, not the working directory. <code>server.js</code> exports its request handler and listens only when run directly, so tests can start it on a free port.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="deployment-on-render"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Deployment on Render</span><span class="end">settles <a href="#sp-req-13">13</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>render.yaml</code> defines one free web service, Node runtime, no build step beyond install, start <code>node server.js</code>, health check <code>/</code>. <code>PORT</code> comes from the environment. The README gains running, <code>npm test</code>, Render deployment, the sleeping and disk-wipe behaviour, and the updated source table with deferred sources.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="client-changes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Client changes</span><span class="end">settles <a href="#sp-req-5">5</a> <a href="#sp-req-7">7</a> <a href="#sp-req-8">8</a> <a href="#sp-req-9">9</a> <a href="#sp-req-10">10</a> <a href="#sp-req-20">20</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>index.html</code>: separator and &quot;+ Okolice&quot; chip in <code>#cities</code>; footer <code>#sources</code> plus a refresh box with a status line; the &quot;PL | EN&quot; switch in the header; <code>data-i18n</code> keys on static texts; <code>i18n.js</code> loaded before <code>app.js</code>.</li>
+<li><code>app.js</code>: <code>okolice</code> in state and prefs (default off), sent as <code>okolice=1</code>; <code>matches</code> rejects nearby events when Okolice is off and Trójmiasto cities not chosen; card adds the okolice tag and the calendar link (absent when cancelled) after Bilety; footer in up to four groups (&quot;Miejsca w Gdyni&quot;, &quot;Miejsca w Gdańsku&quot;, &quot;Miejsca w Sopocie&quot;, &quot;Serwisy&quot;; a place group shows only when it has sources in the response) with ✓ / ⚠ 0 wydarzeń / ✗ błąd / … ; refresh button disabled until <code>nextAt</code> or while loading, with &quot;Odświeżono przed chwilą · ponownie za N min&quot;, &quot;Trwa wczytywanie…&quot; or &quot;Dane z HH:MM&quot;; partial-loading bar and &quot;(na razie)&quot; counts while pending; empty-state text mentions Okolice.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="interface-language"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Interface language</span><span class="end">settles <a href="#sp-req-20">20</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>public/i18n.js</code> is a plain script with no import or export, loaded by <code>index.html</code> before <code>app.js</code>; it puts one object on <code>globalThis</code> holding the <code>pl</code> and <code>en</code> dictionaries (same keys), <code>t(lang, key, params)</code> with <code>{name}</code> placeholders and a fall-back to the Polish text for a missing key, <code>plural(lang, n, forms)</code> using <code>Intl.PluralRules</code> (&#39;pl-PL&#39;: one / few / many, e.g. 1 wydarzenie, 2 wydarzenia, 5 wydarzeń; &#39;en-GB&#39;: one / other) and <code>locale(lang)</code> giving &#39;pl-PL&#39; or &#39;en-GB&#39;. No library.</li>
+<li>Static texts in <code>index.html</code> (row labels, time and day-part chips, filter toggles, search placeholder, refresh button, footer notes) carry a <code>data-i18n</code> key (<code>data-i18n-attr</code> for placeholder and title); one apply function in <code>app.js</code> sets them on start and on every switch. Texts <code>app.js</code> builds — summary and count phrases, day headings (&quot;Dziś&quot;/&quot;Today&quot;), &quot;(na razie)&quot;, the loading bar, empty and error states, footer group names and source status words, refresh labels, Bilety and calendar buttons and their titles, the &quot;+ Okolice&quot; chip and its title, the okolice tag, category labels and the &quot;Trwające…&quot; fold — go through <code>t</code> and <code>plural</code>.</li>
+<li>Day headings and dates use <code>Intl</code> with <code>locale(lang)</code> and the Europe/Warsaw clock as today.</li>
+<li><code>lang</code> (&#39;pl&#39; default, &#39;en&#39;) is kept in state and saved in <code>kultura-prefs</code> with cities, categories and Okolice; the switch sets <code>document.documentElement.lang</code> and re-renders from the data already loaded, without a new request. Event titles, venues, descriptions, source names and server error text are shown as received. The server and <code>/api/*</code> are unchanged.</li>
+</ul>
+</div>
+</details><details class="sp-fold" id="tests-and-live-check"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Tests and live check</span><span class="end">settles <a href="#sp-req-14">14</a> <a href="#sp-req-15">15</a></span></summary>
+<div class="foldbody">
+<ul class="t-body">
+<li><code>npm test</code> runs <code>node --test</code> over <code>test/*.test.js</code>; fixtures are saved HTML/JSON under <code>test/fixtures/</code>, loaded through the shared reader helper; no test touches the network. <code>scripts/check-sources.js</code> iterates every registered source from <code>aggregate.js</code>.</li>
+</ul>
+</div>
+</details></div>
+<h2 class="t-sect" id="success-criteria">Success Criteria</h2>
+<ul class="t-body">
+<li><code>npm test</code> passes with no network access.</li>
+<li><code>npm run check</code> lists all 28 sources; each new one shows events or is documented as deferred.</li>
+<li>With Okolice off, no event from a nearby town or outside the region appears; with it on, nearby events appear tagged &quot;okolice&quot;.</li>
+<li>A cold start returns a first answer within about 5 seconds and completes through polling.</li>
+<li>A Gdynia-only request reads no Gdańsk or Sopot site; Gdańsk and Sopot place events appear only with their city chosen.</li>
+<li>A second refresh within 5 minutes does not re-read the sites.</li>
+<li>A downloaded calendar file imports on a phone with the correct local time.</li>
+<li>The app runs on Render&#39;s free plan from <code>render.yaml</code>.</li>
+<li>With EN chosen, no Polish interface text remains on the page (only source content), counts read &quot;1 event&quot; / &quot;5 events&quot; and Polish reads &quot;1 wydarzenie&quot; / &quot;2 wydarzenia&quot; / &quot;5 wydarzeń&quot;; the choice survives a reload and the page&#39;s <code>lang</code> attribute follows it.</li>
+</ul>
+<details class="fs-details">
+<summary class="fold"><span class="caret">▸</span><span class="doc-w">Details</span><span class="end">4 sections</span></summary>
+<div class="foldbody">
+<h2 class="t-sect" id="assumptions">Assumptions</h2>
+<ul class="t-body">
+<li>The refresh lock lasts 5 minutes (stated, not confirmed).</li>
+<li>The cache lifetime stays 3 hours; venue and ticket readers are cached per source like today (stated, not confirmed).</li>
+<li>A calendar event with no end time lasts 2 hours (stated, not confirmed).</li>
+<li>Chips, tags, cards, footer and the Bilety button come from the existing stylesheet; the calendar button is an outlined variant of the Bilety button as in mockups v001 (stated, not confirmed).</li>
+<li>Mockups v001 are the only design source; no other assets exist (stated, not confirmed).</li>
+<li>Ticket-site and new-venue readers use embedded event data (JSON-LD) or internal JSON endpoints, never a headless browser (stated, not confirmed).</li>
+</ul>
+<h2 class="t-sect" id="visual-design">Visual Design</h2>
+<p class="t-read doc-col">Mockups v001 (sketch fidelity) live in <code>analysis/design-context/mockups/</code>; the files under <code>versions/v001/</code> are the same version.</p>
+<ul class="t-body">
+<li><code>screen:strona-glowna</code> — <code>strona-glowna.html</code>: the &quot;Gdzie&quot; row gains a separator and <code>component:chip-okolice</code> (&quot;+ Okolice&quot;, dashed, title lists the six towns; solid accent when on); nearby cards carry <code>component:tag-okolice</code> (warm <code>tag kid</code> style, text &quot;okolice&quot;); the empty-state text adds &quot;włączyć „Okolice”&quot;; footer in source groups with &quot;Dane z HH:MM&quot; under the refresh button (the mockups draw two groups; &quot;Miejsca w Gdańsku&quot; and &quot;Miejsca w Sopocie&quot; follow the &quot;Miejsca w Gdyni&quot; markup).</li>
+<li><code>screen:strona-glowna-telefon</code> — <code>strona-glowna-telefon.html</code>: same content at phone width; the existing 640 px rules apply, the refresh box aligns left.</li>
+<li><code>screen:wczytywanie-po-wybudzeniu</code> — <code>wczytywanie-po-wybudzeniu.html</code>: <code>component:partial-loading-bar</code> (&quot;Wczytuję dalej…&quot; plus pending source names, soft accent, spinner) above the results; day heading counts read &quot;(na razie)&quot;; pending sources in the footer show &quot;…&quot;; refresh disabled with &quot;Trwa wczytywanie…&quot;; the bar disappears when complete; fetch failure shows &quot;Nie udało się pobrać danych: …&quot;.</li>
+<li><code>screen:wczytywanie-po-wybudzeniu-telefon</code> — the same states at phone width.</li>
+<li><code>screen:karta-wydarzenia</code> — <code>karta-wydarzenia.html</code>: card states: merged event with several source tags, Bilety and <code>component:btn-calendar</code> (&quot;📅 Do kalendarza&quot;, outlined <code>.cal</code>, title &quot;Pobierz plik .ics do kalendarza w telefonie&quot;); Teatr Gdynia Główna with Bilety; no ticket (calendar only); cancelled (neither button); nearby (okolice tag); ongoing fold cards.</li>
+<li><code>screen:stopka-ze-statusem-zrodel</code> — <code>stopka-ze-statusem-zrodel.html</code>: &quot;Miejsca w Gdyni:&quot; and &quot;Serwisy:&quot; groups; <code>component:source-warning</code> (&quot;⚠ 0 wydarzeń&quot;, warm, title &quot;Strona odpowiedziała, ale nie znaleziono żadnych wydarzeń&quot;); &quot;✗ błąd&quot;; <code>component:refresh-throttled</code> (disabled button, &quot;Odświeżono przed chwilą · ponownie za N min&quot;); empty footer before first load.</li>
+</ul>
+<p class="t-read doc-col">The &quot;PL | EN&quot; language switch (requirement 20) is not drawn in mockups v001: it sits small and right-aligned in the header, built from the existing chip style, and every Polish text the mockups show is its PL value.</p>
+<p class="t-read doc-col">Mockups in <code>analysis/design-context/</code> are binding inputs — implementation-planner will attach <code>Visual References</code> to UI task groups. Card source names in the mockups are illustrative.</p>
+<h2 class="t-sect" id="reusable-components">Reusable Components</h2>
+<h3 class="t-row bf-h3" id="existing-code-to-leverage">Existing Code to Leverage</h3>
+<ul class="t-body">
+<li><code>src/sources/muzyczny.js</code> — the reader contract (<code>meta</code>, pure <code>parse</code>, <code>fetchAll</code>) and ticket-link extraction every new reader copies.</li>
+<li><code>src/sources/trojmiasto.js</code> — JSON-LD block parsing (<code>parseLd</code>), offer price and ticket URL, city detection (<code>cityOf</code>); its town list is replaced by the shared region lists.</li>
+<li><code>src/util.js</code> — <code>fetchText</code>, <code>stripTags</code>, <code>decodeEntities</code>, <code>normTime</code>, <code>normTitle</code>, <code>prettyTitle</code>, <code>mapCategory</code>, <code>inferYear</code>, month maps, <code>pool</code>, <code>addDays</code>, <code>todayWarsaw</code>.</li>
+<li><code>src/aggregate.js</code> — <code>runSource</code> error isolation, disk <code>cache</code> with 3 h TTL, <code>venueEvents</code> per-source caching, <code>merge</code>/<code>titlesMatch</code>.</li>
+<li><code>server.js</code> — <code>/api/events</code> parameter parsing and date clamping, <code>send</code>, path-traversal guard.</li>
+<li><code>public/app.js</code> — <code>load</code> with the <code>reqId</code> guard, <code>matches</code>, <code>card</code>, <code>render</code>, <code>esc</code>, prefs in <code>kultura-prefs</code>, chip click handlers.</li>
+<li><code>public/app.js</code> date helpers (<code>fmtDay</code> and the short date format) and the <code>CATS</code> label list — the dates switch locale and the category labels move into the dictionary; the category keys stay.</li>
+<li><code>public/style.css</code> — chips, <code>.tag</code>, <code>.tag.kid</code> (warm, reused for the okolice tag), <code>.tag.src</code>, <code>.buy</code>, <code>.ghost</code>, <code>.foot</code>, phone media query.</li>
+<li><code>scripts/check-sources.js</code> — the live check loop.</li>
+</ul>
+<h3 class="t-row bf-h3" id="new-components-required">New Components Required</h3>
+<ul class="t-body">
+<li><code>src/region.js</code> — the Trójmiasto and Okolice town lists, city-name normalisation and the in-region test; needed by the server, trojmiasto.pl and five ticket readers, so it cannot live in one reader.</li>
+<li><code>src/ics.js</code> — builds one calendar file; nothing similar exists.</li>
+<li>Twenty-three reader files, one per site, by the source contract: <ul class="t-body">
+<li>Gdynia: <code>src/sources/gcf.js</code>, <code>muzeumGdyni.js</code>, <code>muzeumEmigracji.js</code>, <code>gdyniaArena.js</code></li>
+<li>Gdańsk: <code>wybrzeze.js</code> (also Sopot), <code>szekspirowski.js</code>, <code>operaBaltycka.js</code>, <code>filharmonia.js</code>, <code>miniatura.js</code>, <code>zak.js</code>, <code>nck.js</code>, <code>b90.js</code>, <code>staryManez.js</code></li>
+<li>Sopot: <code>atelier.js</code>, <code>pgs.js</code>, <code>operaLesna.js</code>, <code>muzeumSopotu.js</code>, <code>dworekSierakowskich.js</code></li>
+<li>Ticket sites: <code>ebilet.js</code>, <code>biletyna.js</code>, <code>eventim.js</code>, <code>kupbilecik.js</code>, <code>alebilet.js</code></li>
+</ul></li>
+<li><code>test/helpers/readers.js</code> — fixture loading and the shared event-shape checks every reader test uses.</li>
+<li><code>render.yaml</code> — Render service definition; no hosting configuration exists.</li>
+<li><code>test/*.test.js</code> with <code>test/fixtures/</code> — no tests exist.</li>
+<li><code>public/i18n.js</code> — the PL and EN dictionary and the pure lookup and plural helpers; a separate small file so <code>node --test</code> can load it without a browser, which <code>app.js</code> cannot be.</li>
+<li>CSS additions in <code>public/style.css</code>: <code>.okolice</code> chip, <code>.sep</code>, <code>.cal</code>, <code>.partial</code>, <code>.foot .warn</code>, <code>.foot .grp</code>, <code>.refresh-box</code>, <code>.ghost[disabled]</code> — taken from the mockup stylesheet.</li>
+</ul>
+<h2 class="t-sect" id="implementation-guidance">Implementation Guidance</h2>
+<h3 class="t-row bf-h3" id="testing-approach">Testing Approach</h3>
+<ul class="t-body">
+<li>2-8 focused tests per implementation step group, on saved fixtures and pure functions (parsers, region filter, merge, ics, throttle, static serving, translation lookup and plural phrases).</li>
+<li>Test verification runs only new tests, not the entire suite.</li>
+<li>No network in tests; live behaviour is checked with <code>npm run check</code>.</li>
+</ul>
+<h3 class="t-row bf-h3" id="standards-compliance">Standards Compliance</h3>
+<p class="t-read doc-col">No dev-flow-lite standards found (no <code>.maister/docs/standards/</code>). Follow the codebase conventions: ES modules, zero dependencies, Node 20 built-ins, 2-space indent, semicolons, single quotes, English identifiers, Polish UI text and comments, one reader per source.</p>
+</div>
+</details>
+</div>
+<footer class="fs-foot t-meta">Source: <span class="fam-link" data-kind="source" data-href="spec.md"><code>spec.md</code></span></footer>
+</main>
+</div>
+<script>
+/*
+ * The family's script. It defines one global, MAISTER_FAMILY, and starts by itself only on a page
+ * whose <body> carries data-fam-name, which a drawn document page and a filled explainer do. A page
+ * is complete with no script: this only draws the bar (the run's title, the page's name, the "Pages"
+ * control and the light and dark switch), adds the dark side when the system is set to dark, marks
+ * the contents entry of the section being read and shows that entry's third-level headings alone,
+ * rewrites each <time> to the reader's local time and opens every fold for printing. It reads the
+ * run's data once by a script element, the way the dashboard reads it: when the data lists the run's
+ * pages, the title links to the dashboard, the menu lists the pages and the spans naming a sibling
+ * page or file become links; when it does not, each link to a sibling file becomes plain text. On
+ * the implementation plan's page it also hides the "Progress as recorded" line and reloads the page
+ * once the run's progress has moved. Anywhere else it starts nothing until its caller calls
+ * MAISTER_FAMILY.bar(options). It fetches nothing, keeps nothing and makes no network call.
+ */
+var MAISTER_FAMILY = (function () {
+  'use strict';
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /** The dark side when the system is set to dark; the page is light otherwise, and nothing is stored. */
+  function setSide(root) {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  }
+
+  /** The bar drawn so far, whether the first call has set the side, and whether the pages menu is open. */
+  var drawn = { bar: null, sided: false, open: false, close: null, anchor: null, listening: false };
+
+  function part(doc, tag, cls, text) {
+    var el = doc.createElement(tag);
+    el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  /** Whether the run's data lists its pages, which is how a page tells its siblings are there. */
+  function hasPages(data) {
+    return !!(data && Object.prototype.toString.call(data.pages) === '[object Array]');
+  }
+
+  /**
+   * The pages menu's lines from the data's `pages`, written entries only, in their order: the
+   * dashboard; each phase's title as a group label over its document rows; the group
+   * "Explainers"; the group "Mockups". A line is `{group}` or `{name, href, current}`, `current`
+   * on the row whose address is `page`.
+   */
+  function menuOf(data, page) {
+    var lines = [];
+    if (!hasPages(data)) return lines;
+    var titles = {};
+    var phases = data.phases || [];
+    for (var i = 0; i < phases.length; i++) {
+      if (phases[i] && phases[i].id !== undefined) titles[phases[i].id] = phases[i].name || phases[i].id;
+    }
+    var label = null;
+    for (var j = 0; j < data.pages.length; j++) {
+      var entry = data.pages[j];
+      if (!entry || !entry.written || typeof entry.href !== 'string') continue;
+      var group = null;
+      if (entry.kind === 'explainer') group = 'Explainers';
+      else if (entry.kind === 'mockups') group = 'Mockups';
+      else if (entry.kind !== 'dashboard') group = titles[entry.phase] || entry.phase || '';
+      if (group !== null && group !== label) lines.push({ group: group });
+      label = group;
+      lines.push({ name: entry.name || entry.href, href: entry.href, current: entry.href === page });
+    }
+    return lines;
+  }
+
+  /** The prefix that turns an address from the run directory into one from this page: the dashboard's folder. */
+  function prefixOf(home) {
+    if (typeof home !== 'string' || home === '') return '';
+    var at = home.lastIndexOf('/');
+    return at === -1 ? '' : home.slice(0, at + 1);
+  }
+
+  /** Whether `node` is `el` or sits inside it. */
+  function inside(node, el) {
+    for (var at = node; at; at = at.parentNode) {
+      if (at === el) return true;
+    }
+    return false;
+  }
+
+  /**
+   * The "Pages" control and its menu, closed unless it was open before this draw. The menu takes
+   * the keys its role names: opened by the control, or by the down arrow on it, it puts the focus
+   * on its first row, and on its last when the up arrow opened it; the arrows move between the
+   * rows and go round the ends, Home and End go to the first and the last row, Space follows a row
+   * as Enter does, Tab closes the menu and moves on, and Escape closes it with the focus back on
+   * the control, as closing it by the control does; a click anywhere outside the control and the menu
+   * closes it and leaves the focus where the click put it.
+   */
+  function pagesControl(doc, lines, prefix) {
+    var anchor = part(doc, 'div', 'fam-anchor');
+    var button = part(doc, 'button', 'fam-pages', 'Pages ');
+    button.setAttribute('type', 'button');
+    button.setAttribute('aria-haspopup', 'true');
+    button.appendChild(part(doc, 'span', 'fam-caret', '▾'));
+    var menu = part(doc, 'div', 'fam-menu');
+    menu.setAttribute('role', 'menu');
+    var rows = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line.group !== undefined) {
+        menu.appendChild(part(doc, 'div', 'fam-group', line.group));
+        continue;
+      }
+      var row = part(doc, 'a', line.current ? 'fam-row fam-cur' : 'fam-row', line.name);
+      row.setAttribute('href', prefix + line.href);
+      row.setAttribute('role', 'menuitem');
+      row.setAttribute('tabindex', '-1');
+      if (line.current) {
+        row.setAttribute('aria-current', 'page');
+        row.appendChild(part(doc, 'span', 'fam-end', 'this page'));
+      }
+      rows.push(row);
+      menu.appendChild(row);
+    }
+    function show(open) {
+      drawn.open = open;
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    /** The focus on the row at `at`, counted round the ends. */
+    function reach(at) {
+      if (rows.length) rows[(at + rows.length) % rows.length].focus();
+    }
+    drawn.close = function () {
+      if (drawn.open) show(false);
+    };
+    drawn.anchor = anchor;
+    show(drawn.open);
+    button.addEventListener('click', function () {
+      show(!drawn.open);
+      if (drawn.open) reach(0);
+      else button.focus();
+    });
+    anchor.addEventListener('keydown', function (event) {
+      var key = event ? event.key : '';
+      var open = drawn.open;
+      var on = rows.indexOf(doc.activeElement);
+      if (key === 'Tab') {
+        if (open) show(false);
+        return;
+      }
+      if (key === 'Escape' && open) {
+        show(false);
+        button.focus();
+      } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+        var step = key === 'ArrowDown' ? 1 : -1;
+        if (!open) show(true);
+        reach(on === -1 ? (step === 1 ? 0 : -1) : on + step);
+      } else if (key === 'Home' && open) reach(0);
+      else if (key === 'End' && open) reach(-1);
+      else if ((key === ' ' || key === 'Spacebar') && on !== -1) rows[on].click();
+      else return;
+      // The key was the menu's: the page does not scroll by it, and nothing around the bar takes it too.
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    anchor.appendChild(button);
+    anchor.appendChild(menu);
+    return anchor;
+  }
+
+  /**
+   * What in the bar holds the focus, to hand it back once the bar is drawn again: the element's
+   * class, its address when it is a link, and how far the menu is scrolled; null when the focus
+   * is anywhere else.
+   */
+  function heldIn(doc, el) {
+    var at = doc.activeElement;
+    if (!el || !at || at === el || !inside(at, el)) return null;
+    var cls = String(at.className).split(' ')[0];
+    if (!cls) return null;
+    var menu = el.querySelector('.fam-menu');
+    return { cls: cls, href: at.getAttribute('href'), top: menu ? menu.scrollTop : 0 };
+  }
+
+  /**
+   * The focus handed back after a draw, the page left where it is scrolled: to the same menu row
+   * by its address, and to the menu's first row when that row is no longer listed; to the title,
+   * the control or the switch when one of them held it.
+   */
+  function handBack(el, held) {
+    var menu = el.querySelector('.fam-menu');
+    if (menu && held.top) menu.scrollTop = held.top;
+    var same = el.querySelectorAll('.' + held.cls);
+    var to = same[0] || null;
+    for (var i = 0; i < same.length; i++) {
+      if (same[i].getAttribute('href') === held.href) to = same[i];
+    }
+    if (to) to.focus({ preventScroll: true });
+  }
+
+  /**
+   * The bar at the top of the page: the run's title, the page's name, the "Pages" control and the
+   * light and dark switch. `options` are `data` (the run's data, or null), `name` (the page's
+   * name), `title` (the run's title, else the data's), `page` and `home` (the page's address and
+   * the dashboard's: `page` from the run directory, `home` from this page) and `theme` (false
+   * draws no switch). Once `data` lists the run's pages the title links to `home`, when there is
+   * one, and the menu lists the pages; before that the title is text and the control is absent.
+   * Called again it draws the bar again in place, the menu as open as it was and the focus where
+   * it was: on the same row of the menu, or on its first row when that row is gone. The first
+   * call sets the dark side by the system's setting; the switch changes the page while it is open
+   * and stores nothing. Inside another page's frame the bar is the "Pages" control only.
+   */
+  function bar(options) {
+    var opts = options || {};
+    var doc = document;
+    var root = doc.body;
+    if (!drawn.sided) {
+      drawn.sided = true;
+      setSide(root);
+    }
+    var data = opts.data || null;
+    var listed = hasPages(data);
+    var framed = window.self !== window.top;
+    if (framed && !listed) return null;
+    var title = opts.title || (data && data.task && data.task.title) || opts.name || '';
+    var el = drawn.bar;
+    if (!el) {
+      el = part(doc, 'div', 'fam-bar');
+      root.insertBefore(el, root.firstChild);
+      drawn.bar = el;
+    }
+    if (!drawn.listening) {
+      drawn.listening = true;
+      // A click anywhere outside the control and its menu closes the menu; the focus stays where the click put it.
+      window.addEventListener('click', function (event) {
+        if (drawn.open && drawn.close && !(event && inside(event.target, drawn.anchor))) drawn.close();
+      });
+    }
+    var held = heldIn(doc, el);
+    el.className = framed ? 'fam-bar fam-slim' : 'fam-bar';
+    el.textContent = '';
+    var prefix = prefixOf(opts.home);
+    if (framed) {
+      el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+      el.appendChild(part(doc, 'span', 'fam-grow'));
+      if (held) handBack(el, held);
+      return el;
+    }
+    var home = listed && typeof opts.home === 'string' && opts.home !== '';
+    var run = part(doc, home ? 'a' : 'span', 'fam-run', title);
+    if (home) run.setAttribute('href', opts.home);
+    el.appendChild(run);
+    if (opts.name && opts.name !== title) {
+      el.appendChild(part(doc, 'span', 'fam-sep', '›'));
+      el.appendChild(part(doc, 'span', 'fam-here', opts.name));
+    }
+    if (listed) el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+    el.appendChild(part(doc, 'span', 'fam-grow'));
+    if (opts.theme !== false) {
+      var flip = part(doc, 'button', 'fam-switch', '\u25D0');
+      flip.setAttribute('type', 'button');
+      flip.setAttribute('aria-label', 'Light or dark');
+      flip.setAttribute('title', 'Light or dark');
+      flip.addEventListener('click', function () {
+        root.classList.toggle('dark');
+      });
+      el.appendChild(flip);
+    }
+    if (held) handBack(el, held);
+    return el;
+  }
+
+  function two(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /** Each <time datetime> as the reader's local "D Mon, HH:MM", without the zone. */
+  function localTimes(doc) {
+    var times = doc.querySelectorAll('time[datetime]');
+    for (var i = 0; i < times.length; i++) {
+      var at = new Date(times[i].getAttribute('datetime'));
+      if (isNaN(at.getTime())) continue;
+      times[i].textContent = at.getDate() + ' ' + MONTHS[at.getMonth()] + ', ' + two(at.getHours()) + ':' + two(at.getMinutes());
+    }
+  }
+
+  /**
+   * The contents entry of the section being read is marked, and only its third-level headings
+   * show; with no script every entry shows its own.
+   */
+  function markContents(doc) {
+    var toc = doc.querySelector('.fs-toc');
+    if (!toc) return;
+    var rows = toc.querySelectorAll('a.row[data-section]');
+    var subs = toc.querySelectorAll('a.row[data-under]');
+    var heads = [];
+    for (var i = 0; i < rows.length; i++) {
+      var head = doc.getElementById(rows[i].getAttribute('data-section'));
+      if (head) heads.push({ row: rows[i], head: head, id: rows[i].getAttribute('data-section') });
+    }
+    if (!heads.length) return;
+    var current = null;
+    function update() {
+      var at = heads[0];
+      for (var j = 0; j < heads.length; j++) {
+        if (heads[j].head.getBoundingClientRect().top <= 80) at = heads[j];
+      }
+      if (at === current) return;
+      current = at;
+      for (var k = 0; k < heads.length; k++) heads[k].row.classList.toggle('cur', heads[k] === at);
+      for (var m = 0; m < subs.length; m++) subs[m].hidden = subs[m].getAttribute('data-under') !== at.id;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  /** A link to an anchor inside a closed fold opens the folds around it, on load and on every jump. */
+  function foldsForAnchors(doc) {
+    function reveal() {
+      var id = decodeURIComponent((window.location.hash || '').slice(1));
+      if (!id) return;
+      var target = doc.getElementById(id);
+      if (!target) return;
+      var opened = false;
+      for (var node = target.parentNode; node && node !== doc; node = node.parentNode) {
+        if (node.tagName === 'DETAILS' && !node.open) {
+          node.open = true;
+          opened = true;
+        }
+      }
+      if (opened) target.scrollIntoView();
+    }
+    window.addEventListener('hashchange', reveal);
+    reveal();
+  }
+
+  /** Every fold opened for printing, and closed again after, as each was. */
+  function foldsForPrint(doc) {
+    var opened = [];
+    window.addEventListener('beforeprint', function () {
+      var folds = doc.querySelectorAll('details:not([open])');
+      for (var i = 0; i < folds.length; i++) {
+        folds[i].open = true;
+        opened.push(folds[i]);
+      }
+    });
+    window.addEventListener('afterprint', function () {
+      while (opened.length) opened.pop().open = false;
+    });
+  }
+
+  /**
+   * The progress a plan's page is drawn with, from the run's data: the implementation phase's count
+   * of groups done and the last wave started, as "<done>:<wave>"; null when no phase carries one.
+   */
+  function progressOf(data) {
+    var phases = data && data.phases;
+    if (!phases || !phases.length) return null;
+    for (var i = 0; i < phases.length; i++) {
+      var p = phases[i] && phases[i].progress;
+      if (!p || typeof p.groups_done !== 'number') continue;
+      var last = 0;
+      var waves = p.waves || [];
+      for (var j = 0; j < waves.length; j++) {
+        if (waves[j] && waves[j].started !== null && waves[j].wave > last) last = waves[j].wave;
+      }
+      return p.groups_done + ':' + last;
+    }
+    return null;
+  }
+
+  /** The run's data read once, by a script element for <root>/dashboard-data.js; `done` gets it, or null. */
+  function readData(doc, root, done) {
+    var tag = doc.createElement('script');
+    tag.src = root + '/dashboard-data.js?t=' + Date.now();
+    tag.onload = function () {
+      tag.remove();
+      done(window.MAISTER_DATA || null);
+    };
+    tag.onerror = function () {
+      tag.remove();
+      done(null);
+    };
+    doc.body.appendChild(tag);
+  }
+
+  /**
+   * On the plan's page: the "Progress as recorded" line hidden, the run's data read every five
+   * seconds, and the page reloaded when the progress there no longer matches the page's own, since
+   * the engine has by then drawn the page again.
+   */
+  function followProgress(doc) {
+    var drawn = doc.body.getAttribute('data-fam-progress');
+    if (drawn === null) return;
+    var lines = doc.querySelectorAll('.pl-asof');
+    for (var i = 0; i < lines.length; i++) lines[i].hidden = true;
+    var root = doc.body.getAttribute('data-fam-root') || '.';
+    setInterval(function () {
+      readData(doc, root, function (data) {
+        var now = progressOf(data);
+        if (now !== null && now !== drawn) window.location.reload();
+      });
+    }, 5000);
+  }
+
+  /**
+   * Whether an address leads to a sibling file: a relative path, neither an in-page anchor nor
+   * an address with a scheme (a web address among them), nor one from the root of a host.
+   */
+  function isSibling(href) {
+    if (typeof href !== 'string') return false;
+    var value = href.replace(/^\s+|\s+$/g, '');
+    if (value === '' || value.charAt(0) === '#' || value.charAt(0) === '/' || value.charAt(0) === '\\') return false;
+    return !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value);
+  }
+
+  /** One element put in place of another, the old one's children moved into it. */
+  function swap(old, el) {
+    while (old.firstChild) el.appendChild(old.firstChild);
+    old.parentNode.replaceChild(el, old);
+  }
+
+  /** A span carrying a link turned into the link, in a new tab with the new-tab mark. */
+  function linkSpan(doc, span) {
+    var a = part(doc, 'a', span.className);
+    a.setAttribute('href', span.getAttribute('data-href'));
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener');
+    swap(span, a);
+    a.appendChild(doc.createTextNode(' '));
+    a.appendChild(part(doc, 'span', 'fam-nt', '↗'));
+  }
+
+  /** The spans of the given kinds turned into links. */
+  function linkSpans(doc, kinds) {
+    var spans = doc.querySelectorAll('span.fam-link[data-href]');
+    for (var i = 0; i < spans.length; i++) {
+      if (kinds.indexOf(spans[i].getAttribute('data-kind')) !== -1) linkSpan(doc, spans[i]);
+    }
+  }
+
+  /** Each link to a sibling file turned into its own text, for a page that cannot tell its siblings are there. */
+  function plainSiblings(doc) {
+    var links = doc.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      if (isSibling(links[i].getAttribute('href'))) swap(links[i], part(doc, 'span', 'fs-plain'));
+    }
+  }
+
+  function start() {
+    var doc = document;
+    var body = doc.body;
+    var root = body.getAttribute('data-fam-root');
+    var facts = {
+      data: null,
+      name: body.getAttribute('data-fam-name'),
+      title: body.getAttribute('data-fam-title'),
+      page: body.getAttribute('data-fam-page'),
+      home: root === null ? null : root + '/dashboard.html',
+    };
+    bar(facts);
+    linkSpans(doc, ['web']);
+    localTimes(doc);
+    markContents(doc);
+    foldsForPrint(doc);
+    foldsForAnchors(doc);
+    followProgress(doc);
+    function arrived(data) {
+      if (!hasPages(data)) {
+        plainSiblings(doc);
+        return;
+      }
+      facts.data = data;
+      bar(facts);
+      linkSpans(doc, ['page', 'file', 'source']);
+    }
+    if (root === null) arrived(null);
+    else readData(doc, root, arrived);
+  }
+
+  if (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-fam-name')) start();
+
+  return { start: start, bar: bar, progressOf: progressOf, menuOf: menuOf, isSibling: isSibling };
+})();
+</script>
+</body>
+</html>
