@@ -1,0 +1,309 @@
+orchestrator:
+  completed_phases: [intake, codebase-analysis, gap-analysis]
+  failed_phases: []
+  task_ids: {}
+  started_phase: gap-analysis
+  created: "2026-12-06T01:29:55Z"
+  policy_hash: "sha256:2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8"
+  options: {inputs: {task_description: "zrob mi aplikacje webowa ktora bedzie brala info z roznych stron (teatry, centra kultury, wydarzenia, bilety) i bedzie mi dawala opcje kulturalne\n  na dany czas. trojmiasto. najchetniej gdynia."}, html_output: true, mockup_format: html, delegation: {mode: nested, depth: 3, source: "claude default"}, e2e_enabled: true}
+  task_path: .maister/tasks/development/2026-12-06-kultura-trojmiasto-wydarzenia-gdynia
+  updated: "2026-12-06T10:34:46Z"
+
+task:
+  title: "Aplikacja webowa z wydarzeniami kulturalnymi w Trójmieście (głównie Gdynia)"
+  description: "zrob mi aplikacje webowa ktora bedzie brala info z roznych stron (teatry, centra kultury, wydarzenia, bilety) i bedzie mi dawala opcje kulturalne\n  na dany czas. trojmiasto. najchetniej gdynia."
+  status: stopped
+
+workflow:
+  source: 'C:\Users\rygie\projects\dev-flow-lite\skills\workflow-engine\workflows\development.yml'
+  overlays: []
+  profile: null
+  graph_hash: "sha256:48552b0780030abdb5c45fc97701352cf2b17753d202db3fbe0d1c4fa624eb5d"
+  grammar_version: 1
+  name: development
+  nodes:
+    intake: {kind: task, status: completed, started: "2026-12-06T01:30:04Z", completed: "2026-12-06T01:30:13Z", needs: []}
+    codebase-analysis: {kind: task, status: completed, started: "2026-12-06T01:30:13Z", completed: "2026-12-06T10:21:17Z", needs: [intake]}
+    gap-analysis: {kind: task, status: completed, started: "2026-12-06T10:21:17Z", completed: "2026-12-06T10:33:41Z", needs: [codebase-analysis], values: {has_reproducible_defect: false, mockups_needed: true, risk_level: medium}}
+    gap-approval: {kind: gate, status: pending, needs: [gap-analysis], reruns: {revise-gap-analysis: gap-analysis}}
+    tdd-red: {kind: task, status: pending, needs: [gap-approval]}
+    tdd-red-approval: {kind: gate, status: pending, needs: [tdd-red]}
+    ui-mockups: {kind: task, status: pending, needs: [tdd-red-approval]}
+    mockup-approval: {kind: gate, status: pending, needs: [ui-mockups], reruns: {revise-mockups: ui-mockups}}
+    specification: {kind: task, status: pending, needs: [mockup-approval]}
+    spec-audit: {kind: task, status: pending, needs: [specification]}
+    specification-approval: {kind: gate, status: pending, needs: [spec-audit], reruns: {revise-specification: specification}}
+    planning: {kind: task, status: pending, needs: [specification-approval]}
+    planning-approval: {kind: gate, status: pending, needs: [planning], reruns: {revise-plan: planning}}
+    planning-approval-publish: {kind: gate, status: pending, needs: [planning-approval], reruns: {revise-plan: planning}}
+    implementation: {kind: task, status: pending, needs: [planning-approval-publish]}
+    implementation-approval: {kind: gate, status: pending, needs: [implementation]}
+    tdd-green: {kind: task, status: pending, needs: [implementation-approval]}
+    verification-options: {kind: task, status: pending, needs: [tdd-green]}
+    verification: {kind: task, status: pending, needs: [verification-options]}
+    verification-approval: {kind: gate, status: pending, needs: [verification], reruns: {fix-findings: verification}, sets: {continue-past-verification: {browser_tests_enabled: false}, continue-to-browser-checks: {browser_tests_enabled: true}}}
+    e2e-verification: {kind: task, status: pending, needs: [verification-approval]}
+    e2e-approval: {kind: gate, status: pending, needs: [e2e-verification]}
+    finalization: {kind: task, status: pending, needs: [e2e-approval]}
+
+node_summaries:
+  intake:
+    headline: "Nothing to import: no mockups, architecture or context pack were given."
+    summary: The task names no mockups, design links, architecture document or context pack, and the project has no documentation index yet. The run goes on from the task description and the code already in the folder.
+    decisions: []
+    risks: []
+    absent:
+      work_context: No context pack was named.
+      design_index: No mockup page or design-tool link was given.
+      architecture_context: No architecture document was given.
+    status: completed
+  codebase-analysis:
+    headline: A working Gdynia-first event app already exists; the work is more sources, tickets, reliability and going online.
+    summary: "The folder already holds a working app with no dependencies: it gathers events from trojmiasto.pl and four Gdynia venues (Teatr Muzyczny, Teatr Miejski, Teatr Gdynia Główna, GCK) and shows them filtered by day, time, city and category. Missing are more Gdynia venues, ticket coverage, sturdier scrapers, a few small server bugs, tests, and anything for running online. You chose ticket-site events, a hidden-by-default 'Okolice' toggle for nearby towns, and an online, phone-friendly app."
+    key_files:
+      - src/aggregate.js
+      - src/sources/trojmiasto.js
+      - server.js
+      - public/app.js
+      - src/util.js
+      - src/sources/muzyczny.js
+      - src/sources/miejski.js
+      - src/sources/gdyniaGlowna.js
+      - src/sources/gck.js
+    primary_language: JavaScript
+    artifacts:
+      - path: analysis/codebase-analysis.md
+        role: primary
+      - path: analysis/clarifications.md
+        role: review
+    decisions:
+      - decision: Build on the existing app rather than starting over.
+        by: run
+        rationale: The folder already holds a working aggregator covering what the task asks (server.js, src/aggregate.js, public/app.js); starting over would change nothing the product does.
+        question_id: clarifications-base
+      - decision: Tickets also mean pulling events from ticket-selling sites, not only ticket links.
+        by: operator
+        question_id: clarifications-tickets
+        question: "What should 'bilety' mean in the app?"
+        answer: Also events from ticket-selling sites
+        recommended: Ticket links on every event
+        as_recommended: false
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: "Nearby towns are hidden unless an 'Okolice' toggle is on."
+        by: operator
+        question_id: clarifications-nearby-towns
+        question: Should events from towns next to Trójmiasto appear?
+        answer: "Hide them unless 'Okolice' is on"
+        recommended: "Hide them unless 'Okolice' is on"
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: The app runs online and works well on a phone.
+        by: operator
+        question_id: clarifications-hosting
+        question: Where should the app run?
+        answer: Online, also on the phone
+        recommended: On my computer
+        as_recommended: false
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+    risks:
+      - risk: Ticket-selling sites often block automated fetching, so some may return no events.
+        tag: later
+        step: specification
+        change: The specification picks the sites and how the app behaves when one is blocked.
+      - risk: The scrapers read page layouts directly, so a site redesign silently empties that source.
+        tag: later
+        step: specification
+        change: "Saved-page tests and a visible 'source empty' warning in the footer."
+      - risk: Running online needs a hosting account and a disk for the cache that the hosting may wipe.
+        tag: later
+        step: specification
+        change: The specification chooses the hosting target and how the cache survives restarts.
+    status: completed
+  gap-analysis:
+    headline: The app needs four Gdynia places, five ticket sites, an Okolice switch and online hosting; ticket sites change city…
+    summary: The app already lets you pick a time, but lacks the new Gdynia places, ticket-site events, the Okolice switch, calendar export and online readiness; today every extra source is assumed to be in Gdynia, which ticket sites break. There is no reproducible defect, so no failing test is written first. Mockups are on because the change reshapes the page (Okolice switch, calendar button, source warnings) and no mockups were imported.
+    integration_points:
+      - "src/aggregate.js VENUE_SOURCES: register new readers"
+      - "src/aggregate.js getEvents: per-event city filtering and the Okolice flag for ticket sites"
+      - "src/aggregate.js merge/titlesMatch: ticket-site duplicates and source priority"
+      - "server.js: okolice param, .ics route, rate-limited refresh, Object.hasOwn on cities, binary-safe static files, module-relative paths"
+      - "public/index.html + public/app.js: Okolice chip, city filter, preferences, footer empty-source warning, calendar button"
+      - scripts/check-sources.js, README.md, package.json test script
+    scope_expanded: false
+    artifacts:
+      - path: analysis/gap-analysis.md
+        role: primary
+      - path: analysis/scope-clarifications.md
+        role: review
+      - path: analysis/clarifications.md
+        label: null
+        html: null
+    decisions:
+      - decision: "Add four Gdynia places: GCF cinema, Muzeum Miasta Gdyni, Muzeum Emigracji, Gdynia Arena."
+        by: operator
+        question_id: scope-venues
+        question: Which Gdynia places should the app add?
+        answer: The four Gdynia places
+        recommended: The four Gdynia places
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: "Pull events from five ticket sites: Ebilet, Biletyna, Eventim, Kupbilecik and Alebilet."
+        by: operator
+        question_id: scope-ticket-sites
+        question: Which ticket-selling sites should the app read Trójmiasto events from?
+        answer: cztery plus alebilet.
+        recommended: Ebilet and Biletyna
+        as_recommended: false
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: Host the app on a free hosting plan.
+        by: operator
+        question_id: scope-hosting
+        question: Where should the app be hosted online?
+        answer: A free hosting plan
+        recommended: A small paid always-on server
+        as_recommended: false
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: "Add an 'add to calendar' button on each event."
+        by: operator
+        question_id: scope-ics
+        question: "Add an 'add to calendar' button on each event?"
+        answer: "Yes"
+        recommended: "Yes"
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: Keep the refresh button but allow it at most once every few minutes.
+        by: operator
+        question_id: scope-refresh
+        question: Who may force a data refresh once the app is online?
+        answer: Keep the button, at most once every few minutes
+        recommended: Remove the button and refresh automatically every few hours
+        as_recommended: false
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: Add ticket links for Teatr Gdynia Główna and GCK where their sites give them.
+        by: operator
+        question_id: scope-ticket-links-existing
+        question: Add ticket links for Teatr Gdynia Główna and GCK?
+        answer: Yes, where their sites give them
+        recommended: Yes, where their sites give them
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: Show a warning next to a source that returns no events.
+        by: operator
+        question_id: scope-empty-source
+        question: Show a warning when a source returns no events?
+        answer: "Yes"
+        recommended: "Yes"
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: Keep a plain Node app with no framework and no added libraries.
+        by: run
+        rationale: package.json lists no dependencies and the earlier answer chose to build on the existing app.
+        question_id: architecture-base
+      - decision: Each new place or ticket site is one reader file registered in the source list.
+        by: run
+        rationale: All five existing sources follow the meta/parse/fetchAll contract in src/sources and aggregate.js VENUE_SOURCES.
+        question_id: source-contract
+      - decision: Choosing a time needs no new work.
+        by: run
+        rationale: public/index.html time chips and app.js rangeFor/timeOk already do it.
+        question_id: time-selection
+      - decision: Ticket-site events carry their own city and obey the city choice and the Okolice switch.
+        by: run
+        rationale: Follows from the earlier answer clarifications-nearby-towns; aggregate.js currently drops non-Gdynia sources.
+        question_id: ticket-site-city-filter
+      - decision: Nearby towns are hidden unless Okolice is on; off by default and saved in preferences.
+        by: run
+        rationale: "Earlier answer clarifications-nearby-towns; trojmiasto.js:8 already detects these towns."
+        question_id: okolice-filter
+      - decision: No phone redesign is needed.
+        by: run
+        rationale: index.html has a mobile viewport and style.css a max-width 640px layout.
+        question_id: phone-layout
+      - decision: "Fix the server's city check, binary static files, working-directory paths and all-or-nothing regional fetch."
+        by: run
+        rationale: Defects confirmed in server.js and trojmiasto.js fetchRange; fixing them changes nothing the user decides.
+        question_id: server-hardening
+    risks:
+      - risk: On the free plan the first visit after a quiet spell is slow and saved events are lost on every restart.
+        tag: tradeoff
+      - risk: Five ticket sites bring many duplicates of the same show and some may block automated reading.
+        tag: later
+        step: specification
+        change: The specification sets the merge rules and how a blocked site degrades.
+      - risk: Whether each ticket site and new Gdynia place can actually be read is still unchecked.
+        tag: later
+        step: planning
+        change: Planning probes each site and drops or swaps one that cannot be read.
+      - risk: Polski Teatr Tańca gets no reader of its own; its Trójmiasto shows come only through listings and ticket sites.
+        tag: tradeoff
+    status: completed
+  gap-approval:
+    summary: "Stopped at the gap approval: the plugin definition changed mid-run, and you chose to start a new run on the new definition carrying this run's analysis and answers."
+    decisions:
+      - decision: "Stop this run and start a new one on the updated definition, with this run's answers as context."
+        by: operator
+        question_id: gap-approval
+        question: The definition changed mid-run; how to go on?
+        answer: New run on the lite version, with my answers
+        recommended: New run on the lite version, with my answers
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+    status: pending
+
+project_context:
+  project_doc_paths: []
+
+task_context:
+  clarifications_resolved: true
+  task_characteristics:
+    has_reproducible_defect: false
+    modifies_existing_code: true
+    creates_new_entities: true
+    involves_data_operations: true
+    ui_heavy: true
+  risk_level: medium
+  scope_expanded: false

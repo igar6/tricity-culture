@@ -1,0 +1,12 @@
+# Render Blueprint: jedna darmowa usługa web. Port podaje Render w zmiennej PORT.
+services:
+  - type: web
+    name: kultura-trojmiasto
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"

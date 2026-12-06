@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation Plan: Kultura Trójmiasto – Gdynia, Gdańsk and Sopot places, ticket sites, Okolice and going online</title>
+<style>
+/* family:bar */
+/* The family's look: one token set, light and dark, under the root class .fam. Light is the only
+   side drawn without a class; the page's script adds .dark when the system is set to dark.
+   No colour, size or shape outside this file. */
+.fam {
+  --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+  --text:#24212c; --dim:#645e73; --faint:#8e879e;
+  --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+  --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+  --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+  --stage:#ececee;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  background:var(--bg); color:var(--text);
+  font:13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  text-align:left;
+}
+.fam.dark {
+  --bg:#131118; --surface:#1b1823; --surface-2:#25212f; --surface-hover:#211d2a; --border:#342e42;
+  --text:#ece9f3; --dim:#a9a2b9; --faint:#7b748c;
+  --accent:#a98df5; --accent-soft:#2c2348; --on-accent:#131118;
+  --ok:#5fd08a; --ok-soft:#12291c; --warn:#e0b45c; --warn-soft:#2e2410;
+  --crit:#f0998a; --crit-soft:#34191a; --info:#7aa7f7; --info-soft:#17233b;
+  --stage:#0c0c0e;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.4);
+  --pop:0 12px 32px -6px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4);
+}
+/* The bar: the run's title, the page's name, the "Pages" control with its menu and the light and
+   dark switch, at the top of the page; inside another page's frame the control alone; never printed. */
+.fam .fam-bar { position:relative; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 14px; background:var(--surface); border-bottom:1px solid var(--border); color:var(--text); }
+.fam .fam-bar.fam-slim { min-height:36px; padding:4px 12px; }
+.fam .fam-run { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650; color:var(--text); text-decoration:none; }
+.fam a.fam-run { color:var(--accent); }
+.fam .fam-sep { flex:none; color:var(--faint); }
+.fam .fam-here { flex:none; font-weight:600; white-space:nowrap; }
+.fam .fam-grow { flex:1 1 auto; }
+.fam .fam-anchor { position:relative; display:inline-flex; flex:none; }
+.fam .fam-pages { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font:inherit; font-size:12px; line-height:16px; white-space:nowrap; cursor:pointer; }
+.fam .fam-pages[aria-expanded="true"] { background:var(--surface-2); }
+.fam .fam-caret { color:var(--faint); font-size:10px; }
+.fam .fam-menu { position:absolute; top:32px; left:0; z-index:20; min-width:240px; max-height:70vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; }
+.fam .fam-menu[hidden] { display:none; }
+.fam .fam-group { padding:8px 8px 2px; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .fam-row { display:flex; align-items:center; gap:8px; min-height:30px; padding:4px 8px; border-radius:7px; color:var(--text); font-size:13px; line-height:18px; text-decoration:none; }
+.fam .fam-row:hover { background:var(--surface-hover); }
+.fam .fam-row.fam-cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .fam-end { margin-left:auto; padding-left:16px; color:var(--dim); font-size:11.5px; font-weight:400; }
+.fam .fam-nt { font-size:11px; }
+.fam .fam-switch { flex:none; display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; padding:0; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--dim); font:inherit; cursor:pointer; }
+.fam .fam-switch:focus-visible, .fam .fam-pages:focus-visible, .fam .fam-run:focus-visible, .fam .fam-row:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:900px) {
+  .fam .fam-bar { gap:8px; padding-left:12px; padding-right:12px; }
+  .fam .fam-sep, .fam .fam-here { display:none; }
+  .fam .fam-anchor { position:static; }
+  .fam .fam-menu { top:100%; left:0; right:0; min-width:0; max-height:none; border-width:0 0 1px; border-radius:0; box-shadow:none; padding:4px 8px 8px; }
+  .fam .fam-group { padding:8px 8px 4px; }
+  .fam .fam-row { min-height:44px; }
+}
+@media print {
+  .fam .fam-bar { display:none; }
+}
+/* /family:bar */
+.fam, .fam * { box-sizing:border-box; }
+.fam a { color:var(--accent); text-decoration:none; }
+.fam p { margin:0 0 8px; }
+.fam ul { margin:0; padding-left:18px; } .fam li { margin:2px 0; }
+.fam code, .fam kbd, .fam pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.fam code { font-size:12px; background:var(--surface-2); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere; }
+.fam kbd { font-size:11px; background:var(--surface-2); color:var(--dim); padding:0 5px; border-radius:5px; line-height:16px; display:inline-block; }
+
+/* type scale */
+.fam .t-title { font-size:20px; line-height:28px; font-weight:700; margin:0; }
+.fam .t-sect { font-size:15px; line-height:22px; font-weight:650; margin:0; }
+.fam .t-read { font-size:14px; line-height:21px; }
+.fam .t-row { font-size:13px; line-height:18px; }
+.fam .t-body { font-size:12.5px; line-height:19px; }
+.fam .t-label { font-size:12px; line-height:16px; }
+.fam .t-meta { font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .over { font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; }
+.fam .dim { color:var(--dim); } .fam .faintmark { color:var(--faint); }
+
+/* controls */
+.fam .ctl { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text); font-size:12px; line-height:16px; white-space:nowrap; }
+.fam .ctl.plain { border-color:transparent; color:var(--dim); }
+.fam .ctl.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+.fam .ctl:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.fam .caret { color:var(--faint); font-size:10px; }
+.fam .seg { display:inline-flex; padding:2px; border-radius:9px; background:var(--surface-2); gap:2px; }
+.fam .seg span { padding:3px 9px; border-radius:6px; font-size:12px; line-height:16px; color:var(--dim); }
+.fam .seg span.on { background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+.fam .switch { display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:7px; color:var(--dim); background:var(--surface); }
+
+/* menus, lists, rows */
+.fam .menu { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--pop); padding:6px; min-width:210px; }
+.fam .menu .over { padding:8px 8px 2px; }
+.fam .row { display:flex; align-items:center; gap:8px; min-height:30px; padding:0 8px; border-radius:7px; color:var(--text); }
+.fam .row.cur { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.fam .row:hover { background:var(--surface-hover); }
+.fam .row .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .row.tall { min-height:44px; }
+.fam .side { background:var(--bg); border-right:1px solid var(--border); padding:10px 8px; }
+.fam .side .over { padding:10px 8px 4px; }
+
+/* cards, pills, marks */
+.fam .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow); padding:12px 14px; }
+.fam .card.flat { box-shadow:none; }
+.fam .pill { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .pill.ok { background:var(--ok-soft); color:var(--ok); } .fam .pill.warn { background:var(--warn-soft); color:var(--warn); }
+.fam .pill.crit { background:var(--crit-soft); color:var(--crit); } .fam .pill.info { background:var(--info-soft); color:var(--info); }
+.fam .pill.acc { background:var(--accent-soft); color:var(--accent); }
+.fam .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+.fam .dot.ok { background:var(--ok); } .fam .dot.run { background:var(--accent); } .fam .dot.warn { background:var(--warn); } .fam .dot.crit { background:var(--crit); } .fam .dot.skip { background:transparent; border:1.5px dashed var(--faint); } .fam .dot.todo { background:transparent; border:1.5px solid var(--faint); }
+.fam .strip { display:flex; gap:5px; align-items:center; }
+.fam .strip i { display:block; width:18px; height:6px; border-radius:3px; background:var(--surface-2); }
+.fam .strip i.ok { background:var(--ok); } .fam .strip i.run { background:var(--accent); } .fam .strip i.skip { background:transparent; border:1px dashed var(--faint); }
+
+/* tables and diagrams */
+.fam table { width:100%; border-collapse:collapse; font-size:12.5px; line-height:19px; }
+.fam th { text-align:left; font-size:11px; line-height:16px; text-transform:uppercase; letter-spacing:1.2px; color:var(--dim); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--border); }
+.fam td { padding:6px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+.fam .scrollbox { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.fam pre.diagram { margin:0; padding:10px 12px; font-size:11.5px; line-height:16px; background:var(--surface-2); border-radius:7px; overflow-x:auto; color:var(--text); }
+
+/* layout parts */
+.fam .dl-about code { flex:none; }
+.fam .pad { padding:14px 16px; }
+.fam .stack > * + * { margin-top:10px; }
+.fam .cols2 { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+.fam .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fam .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.fam .pinned { display:flex; align-items:center; gap:8px; padding:6px 14px; background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-weight:650; }
+.fam .why { font-size:12px; line-height:17px; color:var(--dim); border-left:3px solid var(--accent-soft); padding:2px 0 2px 10px; margin-top:10px; }
+
+/* The document frame: the contents beside the text, the sections as written. */
+.fam .doc-split { display:grid; grid-template-columns:232px minmax(0,1fr); }
+.fam .doc-flow > * + * { margin-top:12px; }
+.fam .doc-flow > p { margin-bottom:0; }
+.fam .doc-flow > .t-sect { margin-top:20px; }
+.fam .doc-flow .over { margin-bottom:4px; }
+.fam .doc-tiles { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:11.5px; line-height:16px; }
+.fam .doc-tiles a, .fam .doc-tiles span { color:var(--dim); display:block; }
+.fam .doc-tiles b { display:block; font-size:20px; line-height:28px; color:var(--accent); font-weight:700; }
+.fam .doc-n { flex:none; min-width:16px; color:var(--dim); font-weight:400; font-variant-numeric:tabular-nums; }
+.fam .doc-w { flex:1 1 auto; min-width:0; }
+.fam .doc-t { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .doc-up { flex:none; margin-left:auto; font-size:12px; line-height:16px; font-weight:400; white-space:nowrap; }
+.fam .doc-col { max-width:520px; }
+.fam .doc-sub { margin-top:12px; }
+.fam .doc-more { padding-left:18px; }
+.fam .doc-note { margin:8px 0 0; }
+.fam .doc-hint { margin:12px 8px 0; }
+.fam .doc-tbl { min-width:640px; }
+.fam .doc-tbl th:first-child, .fam .doc-tbl td:first-child { position:sticky; left:0; background:var(--surface); box-shadow:1px 0 0 var(--border); }
+.fam .doc-tbl tr:last-child td { border-bottom:0; }
+.fam .row { padding-top:4px; padding-bottom:4px; }
+.fam .pinned.doc-pin { padding-left:16px; padding-right:16px; }
+.fam .grid2.doc-one, .fam .grid3.doc-one { grid-template-columns:minmax(0,1fr); }
+/* a fold: its row is the heading it folds */
+.fam .fold { display:flex; align-items:center; gap:8px; min-height:34px; padding:4px 10px; border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.fam .fold .caret { flex:none; }
+.fam .fold .end { margin-left:auto; color:var(--dim); font-size:11.5px; white-space:nowrap; }
+.fam .fold.open, .fam details[open] > .fold { border-bottom-left-radius:0; border-bottom-right-radius:0; background:var(--surface-2); }
+.fam .foldbody { border:1px solid var(--border); border-top:0; border-radius:0 0 7px 7px; background:var(--surface); padding:10px 12px; }
+/* a view that lists things: an id or a mark at the left, the words, then a line of small labels */
+.fam .lrows { border:1px solid var(--border); border-radius:10px; background:var(--surface); overflow:hidden; }
+.fam .lrow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px 10px; padding:8px 12px; border-bottom:1px solid var(--border); align-items:start; }
+.fam .lrow:last-child { border-bottom:0; }
+.fam .lrow > .id { color:var(--dim); font-variant-numeric:tabular-nums; min-width:22px; }
+.fam .lrow > .words { min-width:0; }
+.fam .lrow > .go { color:var(--faint); }
+.fam .lrow > .labels { grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .lrow:hover { background:var(--surface-hover); }
+.fam .lrow.cur { background:var(--accent-soft); }
+.fam .lrows > .more { padding:8px 12px; color:var(--dim); font-size:11.5px; line-height:16px; }
+/* a lead band and a progress bar */
+.fam .band { border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:10px; background:var(--surface); padding:12px 14px; }
+.fam .band.ok { border-left-color:var(--ok); } .fam .band.warn { border-left-color:var(--warn); } .fam .band.crit { border-left-color:var(--crit); }
+.fam .meter { display:flex; height:6px; border-radius:3px; overflow:hidden; background:var(--surface-2); }
+.fam .meter i { display:block; height:6px; } .fam .meter i.ok { background:var(--ok); } .fam .meter i.run { background:var(--accent); } .fam .meter i.crit { background:var(--crit); }
+
+/* inline code stays whole where it fits and breaks only where it would overflow its column or the page; a fenced block keeps its lines */
+.fam code { white-space:normal; overflow-wrap:anywhere; }
+.fam pre code { white-space:pre; overflow-wrap:normal; }
+/* a row the script hides stays hidden, whatever display the row has */
+.fam .row[hidden] { display:none; }
+/* things to click: the new-tab mark, a focus ring, a chevron on a row that opens */
+.fam .fs-nt { font-size:11px; }
+.fam :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:5px; }
+.fam .fs-chev { flex:none; width:7px; height:7px; border-right:1.5px solid var(--dim); border-bottom:1.5px solid var(--dim); transform:rotate(45deg); margin:0 4px 4px; }
+.fam .fs-chev.up { transform:rotate(-135deg); margin:4px 4px 0; }
+.fam .fs-plain { color:var(--text); }
+/* small layout parts */
+.fam .fs-hd { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .fs-r { margin-left:auto; }
+.fam .fs-foot { padding:12px 16px; border-top:1px solid var(--border); }
+.fam .fs-lead > * + * { margin-top:8px; }
+.fam .fs-lead p { margin-bottom:0; }
+.fam .fs-lead .strip { flex-wrap:wrap; }
+.fam .fs-sub { padding-left:28px; min-height:26px; color:var(--dim); }
+.fam .fs-tocfold { margin:0 0 4px; }
+.fam .lrow > .fs-under { grid-column:1 / -1; margin-top:6px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; background:var(--bg); }
+.fam .lrow > .fs-under > * + * { margin-top:8px; }
+.fam .lrow > .fs-under p { margin-bottom:0; }
+.fam .lrow.fs-open { background:var(--surface-2); }
+.fam .fs-settle { margin-left:auto; }
+/* the dashboard: phase rows, document rows, the lists of the right column */
+.fam .db-about { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:8px 16px; border-bottom:1px solid var(--border); background:var(--surface); }
+.fam .db-about .db-desc { flex:1 1 320px; min-width:0; }
+.fam .db-band { margin:16px 16px 0; }
+.fam .db-cols { padding:16px; }
+.fam .db-rows { margin:8px -6px 0; }
+.fam .db-prow { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 8px; border-radius:7px; color:var(--text); }
+.fam .db-prow + .db-prow, .fam .db-body + .db-prow { border-top:1px solid var(--border); border-top-left-radius:0; border-top-right-radius:0; }
+.fam .db-prow:hover { background:var(--surface-2); }
+.fam .db-prow.open { background:var(--surface-2); border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.fam .db-prow:focus-visible { outline-offset:-2px; border-radius:7px; }
+.fam .db-pw { flex:1 1 auto; min-width:0; }
+.fam .db-pw b { display:block; font-weight:600; }
+.fam .db-pw .t-meta { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fam .db-prow.dim b { font-weight:400; color:var(--dim); }
+.fam .db-tags { display:flex; flex:none; align-items:center; gap:6px; color:var(--dim); font-size:11.5px; }
+.fam .db-time { width:34px; text-align:right; }
+.fam .db-body { padding:10px 12px 14px 28px; background:var(--surface-2); border-radius:0 0 7px 7px; }
+.fam .db-body > * + * { margin-top:6px; }
+.fam .db-body p { margin-bottom:0; }
+.fam .db-body .over { margin-top:10px; }
+.fam .db-line { padding:3px 0; }
+.fam .db-grp { font-size:11.5px; line-height:16px; font-weight:600; color:var(--dim); margin-top:8px; }
+.fam .db-drow { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; min-height:32px; padding:4px 0; border-top:1px solid var(--border); }
+.fam .db-drow:first-of-type { border-top:0; }
+.fam .db-drow .end { margin-left:auto; color:var(--dim); font-size:11.5px; }
+.fam .db-kv { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.fam .db-links { display:flex; flex-wrap:wrap; gap:6px 16px; }
+.fam .db-foot { padding:8px 16px; border-top:1px solid var(--border); text-align:center; }
+/* The dashboard page: its heading for a reader of the page's outline, the description as a fold,
+   the phase rows as one target each, the folds of the right column, who settled a decision and the
+   verification card's severities. */
+.fam .db-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.fam .db-empty { padding:60px 16px; text-align:center; }
+.fam .db-descfold { flex:1 1 320px; min-width:0; }
+.fam .db-descfold > summary { list-style:none; cursor:pointer; }
+.fam .db-descfold > summary::-webkit-details-marker { display:none; }
+.fam .db-desc { white-space:pre-line; }
+.fam .db-descfold:not([open]) > .db-desc { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fam .db-updated.db-stale { color:var(--warn); }
+.fam .db-question { white-space:pre-line; max-width:720px; }
+.fam .db-answer { margin-top:4px; }
+.fam .db-outcome { max-width:760px; font-weight:600; }
+.fam .db-pct { margin-left:6px; }
+.fam .strip i.warn { background:var(--warn); } .fam .strip i.crit { background:var(--crit); }
+.fam .db-prow[role="button"] { cursor:pointer; }
+.fam .db-tools { display:inline-flex; gap:2px; }
+.fam .db-tools .ctl { height:24px; padding:0 6px; background:transparent; cursor:pointer; font:inherit; font-size:11.5px; }
+.fam .db-fold > summary { list-style:none; cursor:pointer; }
+.fam .db-fold > summary::-webkit-details-marker { display:none; }
+.fam .db-fold[open] > summary .caret { display:inline-block; transform:rotate(90deg); }
+.fam .db-fold { margin-top:8px; }
+.fam .db-folds > .db-fold { margin-top:4px; }
+.fam .db-files { padding:0 16px 16px; }
+.fam .db-files .db-fold { margin-top:0; }
+.fam .db-files .card.flat, .fam .db-fold.card { padding:0; }
+.fam .src { display:inline-flex; align-items:center; margin-left:6px; padding:1px 7px; border-radius:5px; font-size:11.5px; line-height:16px; background:var(--surface-2); color:var(--dim); white-space:nowrap; }
+.fam .src.operator { background:var(--accent-soft); color:var(--accent); }
+.fam .src.host { background:var(--warn-soft); color:var(--warn); }
+.fam .src.audit { background:var(--info-soft); color:var(--info); }
+.fam .src.config { background:var(--info-soft); color:var(--info); }
+.fam .src.approved { background:var(--ok-soft); color:var(--ok); }
+.fam .src.held { background:var(--warn-soft); color:var(--warn); }
+.fam .src.cls { background:transparent; border:1px solid var(--border); }
+.fam .sev { display:inline-block; margin-right:7px; padding:1px 7px; border-radius:5px; font-size:11px; line-height:16px; font-weight:600; background:var(--surface-2); color:var(--dim); }
+.fam .sev.critical, .fam .sev.high { background:var(--crit-soft); color:var(--crit); }
+.fam .sev.warning, .fam .sev.medium { background:var(--warn-soft); color:var(--warn); }
+.fam .sev.info, .fam .sev.low { background:var(--info-soft); color:var(--info); }
+.fam .sev.resolved { background:var(--ok-soft); color:var(--ok); }
+.fam .issue.fixed { color:var(--dim); }
+.fam .fixedtag { color:var(--ok); font-size:11.5px; font-weight:600; }
+/* the plan: the waves view */
+.fam .wv { display:grid; }
+.fam .wv-row { display:grid; grid-template-columns:150px minmax(0,1fr); gap:6px 12px; padding:8px 0 8px 12px; border-left:2px solid var(--border); margin-left:4px; align-items:start; }
+.fam .wv-row.ok { border-left-color:var(--ok); } .fam .wv-row.run { border-left-color:var(--accent); }
+.fam .wv-lab { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-weight:650; padding-top:6px; }
+.fam .wv-lane { display:flex; flex-wrap:wrap; gap:8px; }
+.fam .wv-g { flex:1 1 180px; display:block; border:1px solid var(--border); border-radius:7px; background:var(--surface); padding:6px 10px; color:var(--text); box-shadow:var(--shadow); }
+.fam .wv-g.run { border-color:var(--accent); background:var(--accent-soft); }
+.fam .wv-g.ok { background:var(--surface-2); box-shadow:none; }
+.fam .wv-g.back { border-color:var(--warn); background:var(--warn-soft); }
+.fam .wv-g:hover { border-color:var(--accent); }
+.fam .wv-t { display:block; font-weight:600; } .fam .wv-t .id { color:var(--accent); }
+.fam .wv-m { display:block; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .wv-leg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.fam .wv-leg span { display:inline-flex; align-items:center; gap:5px; }
+/* the plan: an open task group (a state strip, one line of facts, steps beside files and criteria) */
+.fam .tg-card { border:1px solid var(--border); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); overflow:hidden; }
+.fam .tg-card.run { border-color:var(--accent); } .fam .tg-card.back { border-color:var(--warn); }
+.fam .tg-strip { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; background:var(--surface-2); padding:6px 14px; }
+.fam .tg-card.run .tg-strip { background:var(--accent-soft); } .fam .tg-card.run .tg-strip .over { color:var(--accent); }
+.fam .tg-card.back .tg-strip { background:var(--warn-soft); } .fam .tg-card.back .tg-strip .over { color:var(--warn); }
+.fam .tg-card.ok .tg-strip { background:var(--ok-soft); } .fam .tg-card.ok .tg-strip .over { color:var(--ok); }
+.fam .tg-body { padding:12px 14px; } .fam .tg-body > * + * { margin-top:10px; }
+.fam .tg-body .foldbody { margin-top:0; }
+.fam .tg-meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:11.5px; line-height:16px; color:var(--dim); }
+.fam .tg-why { border-left:3px solid var(--warn); background:var(--warn-soft); padding:8px 10px; border-radius:0 7px 7px 0; }
+.fam .tg-two { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:20px; }
+.fam .tg-facts { display:grid; gap:10px; align-content:start; border-left:1px solid var(--border); padding-left:16px; }
+.fam .tg-files { list-style:none; padding:0; } .fam .tg-files li { padding:1px 0; }
+.fam .tg-steps { list-style:none; padding:0; margin:0; }
+.fam .tg-steps li { display:flex; align-items:flex-start; gap:8px; padding:3px 0; margin:0; }
+.fam .tg-mk { flex:none; display:inline-flex; gap:6px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.fam .tg-mk .tg-box { color:var(--faint); } .fam .tg-mk .tg-box.ok { color:var(--ok); }
+.fam .tg-tx { flex:1 1 auto; min-width:0; }
+.fam .tg-tx .t-meta { display:block; }
+.fam .tg-steps li.skipped .tg-what { text-decoration:line-through; color:var(--dim); }
+.fam .tg-list > * + * { margin-top:8px; }
+.fam .fold.tg-closed .tg-w { flex:1 1 auto; min-width:0; }
+/* The implementation plan's page: a closed group, its files beyond the first five and its notes open in place. */
+.fam .tg-fold > summary, .fam .tg-more > summary, .fam .tg-notes > summary { list-style:none; cursor:pointer; }
+.fam .tg-fold > summary::-webkit-details-marker, .fam .tg-more > summary::-webkit-details-marker, .fam .tg-notes > summary::-webkit-details-marker { display:none; }
+.fam .tg-fold[open] > summary { margin-bottom:6px; }
+.fam .tg-more > summary { color:var(--accent); }
+.fam .pl-lead > * + * { margin-top:6px; }
+.fam .db-time { width:auto; min-width:34px; white-space:nowrap; }
+
+/* The common document page: only what the family does not hold. */
+.fam .bf-h3 { margin-top:16px; }
+.fam .bf-diagram { white-space:pre; }
+
+/* The specification's page: only what the family does not hold. */
+.fam .sp-pair { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+.fam .sp-pair.sp-one { grid-template-columns:minmax(0,1fr); }
+.fam .sp-covers a.lrow { color:var(--text); }
+.fam .sp-link { color:var(--accent); font-weight:600; margin-right:4px; }
+.fam .sp-act { display:block; margin-top:2px; }
+.fam .sp-shead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+.fam .sp-card > * + * { margin-top:8px; }
+.fam .sp-stories > * + * { margin-top:10px; }
+.fam .sp-served { display:flex; flex-wrap:wrap; gap:2px 8px; padding-top:8px; border-top:1px solid var(--border); }
+.fam .sp-folds > * + * { margin-top:4px; }
+.fam .sp-fold > summary { list-style:none; cursor:pointer; }
+.fam .sp-fold > summary::-webkit-details-marker { display:none; }
+.fam .sp-fold > summary a { color:var(--accent); margin-left:4px; }
+.fam .sp-goal p { margin:0; }
+.fam .sp-reqrows .go { min-width:10px; }
+.fam .lrow > details.fs-under > summary { list-style:none; cursor:pointer; }
+.fam .lrow > details.fs-under > summary::-webkit-details-marker { display:none; }
+.fam .lrow > details.fs-under[open] > summary { margin-bottom:8px; }
+
+/* A drawn page: the page itself, its headings, the contents and the parts of a converted document. */
+body.fam { margin:0; min-height:100vh; }
+.fam h1, .fam h2, .fam h3, .fam h4, .fam h5, .fam h6 { margin:0; }
+.fam .doc-main { min-width:0; }
+.fam .fs-toc { position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; }
+.fam .fs-toc a.row { color:var(--text); }
+.fam .fs-toc a.row.fs-sub { color:var(--dim); }
+.fam .fs-tocfold { display:none; }
+.fam .fs-tocfold > summary { list-style:none; cursor:pointer; }
+.fam .fs-tocfold > summary::-webkit-details-marker { display:none; }
+.fam .fs-tocfold > .foldbody a.row { color:var(--text); }
+.fam .fs-details { margin:18px 0 0; }
+.fam .fs-details > summary { list-style:none; cursor:pointer; }
+.fam .fs-details > summary::-webkit-details-marker { display:none; }
+.fam .doc-flow ul, .fam .doc-flow ol { margin:0; padding-left:18px; }
+.fam .doc-flow li > ul, .fam .doc-flow li > ol { margin-top:2px; }
+.fam .md-tasks { list-style:none; padding-left:0; }
+.fam .md-box { color:var(--faint); margin-right:6px; } .fam .md-box.ok { color:var(--ok); }
+.fam blockquote { margin:0; }
+.fam hr { border:0; border-top:1px solid var(--border); margin:16px 0; }
+.fam img { max-width:100%; height:auto; }
+.fam td img { display:block; }
+
+/* The design decisions' page: the ledger's pair of columns, a record's label column, the rounds. */
+.fam .dd-pair { display:grid; grid-template-columns:200px minmax(0,1fr); gap:0 12px; }
+.fam .dd-ledger a.lrow { color:var(--text); }
+.fam .dd-rec { display:grid; grid-template-columns:128px minmax(0,1fr); gap:8px 12px; align-items:start; margin-top:10px; }
+.fam .dd-rec > .over { margin-bottom:0; padding-top:2px; }
+.fam .dd-labels { display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; margin-top:4px; }
+.fam .dd-gap { margin-top:10px; }
+.fam .dd-alt > * + * { margin-top:4px; }
+.fam .dd-alt + .dd-alt { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.fam .dd-h3 { margin-top:16px; }
+.fam .dd-round { padding:6px 10px; border-left:3px solid var(--border); }
+.fam .dd-round + .dd-round { margin-top:6px; }
+.fam .dd-round.dd-ineffect { border-left-color:var(--ok); background:var(--ok-soft); border-radius:0 7px 7px 0; }
+.fam .dd-tag { margin-top:12px; }
+.fam .dd-sketch { color:var(--accent); }
+.fam .dd-pic { margin-top:6px; }
+.fam .dd-folds > summary { list-style:none; cursor:pointer; }
+.fam .dd-folds > summary::-webkit-details-marker { display:none; }
+
+@media (max-width:900px) {
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam .fs-toc { display:none; }
+  .fam .fs-tocfold { display:block; }
+  .fam .pinned { min-height:44px; }
+  .fam .fold { min-height:44px; }
+  .fam .row { min-height:44px; }
+  .fam .cols2 { grid-template-columns:minmax(0,1fr); }
+  .fam .grid2 { grid-template-columns:minmax(0,1fr); }
+  .fam .sp-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-pair { grid-template-columns:minmax(0,1fr); }
+  .fam .dd-rec { grid-template-columns:minmax(0,1fr); gap:2px 0; }
+  .fam .dd-rec > .over { margin-top:8px; }
+  .fam .lrow > .labels { grid-column:1 / -1; }
+  .fam .db-band { margin:12px 12px 0; }
+  .fam .db-cols { padding:12px; }
+  .fam .db-tags .db-time { display:none; }
+  .fam .db-pw .t-meta { white-space:normal; }
+  .fam .wv-row { grid-template-columns:minmax(0,1fr); }
+  .fam .wv-lab { padding-top:0; }
+  .fam .wv-g { flex-basis:100%; }
+  .fam .tg-two { grid-template-columns:minmax(0,1fr); }
+  .fam .tg-facts { border-left:0; padding-left:0; border-top:1px solid var(--border); padding-top:10px; }
+  .fam .fold.tg-closed { flex-wrap:wrap; }
+  .fam .fold.tg-closed .end { flex:1 1 100%; margin-left:26px; white-space:normal; }
+  .fam .db-prow { flex-wrap:wrap; row-gap:4px; }
+  .fam .db-pw { flex:1 1 calc(100% - 60px); }
+  .fam .db-tags { order:3; flex:1 1 100%; padding-left:18px; }
+}
+
+/* Printed: the light tokens, no bar and no contents, every fold open, no link address, and a table
+   or a preformatted block kept on one page where it fits on one. */
+@media print {
+  .fam.dark {
+    --bg:#fbfaff; --surface:#ffffff; --surface-2:#f3f0fa; --surface-hover:#fcfbff; --border:#e6e1f2;
+    --text:#24212c; --dim:#645e73; --faint:#8e879e;
+    --accent:#7036d6; --accent-soft:#efe8fc; --on-accent:#fbfaff;
+    --ok:#0f7a37; --ok-soft:#ecfdf3; --warn:#805818; --warn-soft:#fbf3df;
+    --crit:#934638; --crit-soft:#fbede9; --info:#2563eb; --info-soft:#eff6ff;
+    --stage:#ececee;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --pop:0 12px 32px -6px rgba(36,33,44,.16), 0 2px 6px rgba(36,33,44,.06);
+  }
+  .fam .fs-toc, .fam .fs-tocfold { display:none; }
+  .fam .doc-split { grid-template-columns:minmax(0,1fr); }
+  .fam details::details-content { content-visibility:visible; display:block; }
+  .fam a[href]::after { content:none; }
+  .fam .scrollbox, .fam pre.diagram { overflow:visible; }
+  .fam .doc-tbl { min-width:0; }
+  .fam table, .fam pre, .fam .scrollbox, .fam img { break-inside:avoid; }
+  .fam h1, .fam h2, .fam h3, .fam h4 { break-after:avoid; }
+  .fam .card { box-shadow:none; }
+  .fam .tg-fold > summary { display:none; }
+}
+</style>
+</head>
+<body class="fam" data-fam-name="Implementation plan" data-fam-title="Aplikacja webowa z wydarzeniami kulturalnymi w Trójmieście (głównie Gdynia)" data-fam-page="implementation/implementation-plan.html" data-fam-root=".." data-fam-progress="13:5">
+<div class="doc-split">
+<nav class="side fs-toc" aria-label="Contents">
+<div class="over">Contents</div>
+<a class="row" href="#tldr" data-section="tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#pl-waves" data-section="pl-waves"><span class="doc-w">Waves</span><span class="end">5</span></a>
+<a class="row" href="#implementation-steps" data-section="implementation-steps"><span class="doc-w">Task groups</span><span class="end">13</span></a>
+<a class="row" href="#overview" data-section="overview"><span class="doc-w">Overview</span></a>
+<a class="row" href="#execution-order" data-section="execution-order"><span class="doc-w">Execution Order</span></a>
+<a class="row" href="#standards-compliance" data-section="standards-compliance"><span class="doc-w">Standards Compliance</span></a>
+<a class="row" href="#notes" data-section="notes"><span class="doc-w">Notes</span></a>
+</nav>
+<main class="doc-main">
+<div class="pad doc-flow">
+<header>
+<div class="over">Implementation plan</div>
+<h1 class="t-title" id="implementation-plan-kultura-trójmiasto--gdynia-gdańsk-and-sopot-places-ticket-sites-okolice-and-going-online">Implementation Plan: Kultura Trójmiasto – Gdynia, Gdańsk and Sopot places, ticket sites, Okolice and going online</h1>
+<div class="t-meta">Written by the phase Specification and plan · <time datetime="2026-12-06T15:33:05Z">6 Dec, 15:33 UTC</time></div>
+</header>
+<details class="fs-tocfold">
+<summary class="fold"><span class="caret">▸</span><span class="doc-w">Contents</span><span class="end">7 headings</span></summary>
+<div class="foldbody">
+<a class="row" href="#tldr"><span class="doc-w">TL;DR</span></a>
+<a class="row" href="#pl-waves"><span class="doc-w">Waves</span><span class="end">5</span></a>
+<a class="row" href="#implementation-steps"><span class="doc-w">Task groups</span><span class="end">13</span></a>
+<a class="row" href="#overview"><span class="doc-w">Overview</span></a>
+<a class="row" href="#execution-order"><span class="doc-w">Execution Order</span></a>
+<a class="row" href="#standards-compliance"><span class="doc-w">Standards Compliance</span></a>
+<a class="row" href="#notes"><span class="doc-w">Notes</span></a>
+</div>
+</details>
+<section class="card flat fs-sum">
+<h2 class="over" id="tldr">TL;DR</h2>
+<p class="t-read doc-col">Thirteen groups in five waves: first the test setup and server fixes, then the server logic and all new readers (Gdynia, Gdańsk, Sopot, ticket sites) side by side.
+Then sources are registered and the calendar file added, then the page (now with a PL | EN switch) and the Render setup together, and a final test review.
+Readers never touch shared files, so they can be built in parallel.</p>
+<h2 class="over doc-sub" id="key-decisions">Key Decisions</h2>
+<ul class="t-body">
+<li>Readers are written in their own groups and registered later in one small group — keeps the shared aggregation file out of the parallel wave.</li>
+<li>The region lists and the test command come first — every reader, the filter and the merge depend on them.</li>
+<li>Gdańsk readers are split into theatres/music and clubs/culture centres, and Sopot gets its own group — nine readers in one group would be the slowest of the wave.</li>
+<li>A shared reader-test helper comes in the first group — all twenty-three new readers test against it.</li>
+<li>The calendar route waits for the server logic group — both edit the server file.</li>
+<li>The whole page is one group — every page change edits the same client script.</li>
+<li>The English switch goes into the page group as two more steps, not a group of its own — it rewrites the same client script and page markup, so a separate group would collide in the same wave.</li>
+</ul>
+<h2 class="over doc-sub" id="open-questions--risks">Open Questions / Risks</h2>
+<ul class="t-body">
+<li>A ticket site or the cinema may turn out unreadable when probed, leaving that source empty for visitors → the reader ships returning nothing and the README lists it as deferred.</li>
+<li>The page group grows to eleven steps with the language switch, so it is the longest of the fourth wave and English texts could be missed → the dictionary keeps the same keys in both languages, checked by a test, and missing keys fall back to Polish.</li>
+<li>Seven groups in the second wave run at once; a reader group that also needs a shared helper could collide with the server group → readers may only add helpers inside their own files or the region module created in group 1.</li>
+</ul>
+</section>
+<div class="doc-tiles"><a href="#implementation-steps"><b>13</b>groups</a><span><b>88</b>steps</span><a href="#pl-waves"><b>5</b>waves</a><span><b>82</b>files touched</span></div>
+<div class="band ok pl-lead">
+<div class="over">Done</div>
+<div class="t-sect">13 groups in 5 waves</div>
+<div class="t-meta">took 31 min</div>
+<div class="t-meta pl-asof">Progress as recorded when wave 5 started.</div>
+</div>
+<h2 class="t-sect" id="pl-waves">Waves <span class="doc-n">5</span></h2>
+<p class="t-meta">Every wave is as the work log records it.</p>
+<div class="wv"><div class="wv-row ok"><div class="wv-lab"><span class="dot ok"></span><span>Wave 1</span></div><div class="wv-lane"><a class="wv-g ok" href="#task-group-1-test-harness-region-module-and-server-hardening"><span class="wv-t"><span class="id">1</span> Test harness, region module and server hardening</span><span class="wv-m">8 steps · done</span></a></div></div>
+<div class="wv-row ok"><div class="wv-lab"><span class="dot ok"></span><span>Wave 2</span><span class="pill">7 side by side</span></div><div class="wv-lane"><a class="wv-g ok" href="#task-group-2-aggregation-core--filtering-merge-status-refresh-progressive-loading"><span class="wv-t"><span class="id">2</span> Aggregation core – filtering, merge, status, refresh, progressive loading</span><span class="wv-m">8 steps · after 1 · done</span></a><a class="wv-g ok" href="#task-group-3-ticket-links-for-teatr-gdynia-główna-and-gck"><span class="wv-t"><span class="id">3</span> Ticket links for Teatr Gdynia Główna and GCK</span><span class="wv-m">5 steps · after 1 · done</span></a><a class="wv-g ok" href="#task-group-4-four-new-gdynia-place-readers"><span class="wv-t"><span class="id">4</span> Four new Gdynia place readers</span><span class="wv-m">7 steps · after 1 · done</span></a><a class="wv-g ok" href="#task-group-5-five-ticket-site-readers"><span class="wv-t"><span class="id">5</span> Five ticket-site readers</span><span class="wv-m">8 steps · after 1 · done</span></a><a class="wv-g ok" href="#task-group-6-gdańsk-theatre-and-music-readers"><span class="wv-t"><span class="id">6</span> Gdańsk theatre and music readers</span><span class="wv-m">8 steps · after 1 · done</span></a><a class="wv-g ok" href="#task-group-7-gdańsk-club-and-culture-centre-readers"><span class="wv-t"><span class="id">7</span> Gdańsk club and culture-centre readers</span><span class="wv-m">7 steps · after 1 · done</span></a><a class="wv-g ok" href="#task-group-8-sopot-place-readers"><span class="wv-t"><span class="id">8</span> Sopot place readers</span><span class="wv-m">8 steps · after 1 · done</span></a></div></div>
+<div class="wv-row ok"><div class="wv-lab"><span class="dot ok"></span><span>Wave 3</span><span class="pill">2 side by side</span></div><div class="wv-lane"><a class="wv-g ok" href="#task-group-9-source-registration-and-live-check"><span class="wv-t"><span class="id">9</span> Source registration and live check</span><span class="wv-m">4 steps · after 2, 4, 5, 6, 7, 8 · done</span></a><a class="wv-g ok" href="#task-group-10-calendar-file"><span class="wv-t"><span class="id">10</span> Calendar file</span><span class="wv-m">5 steps · after 2 · done</span></a></div></div>
+<div class="wv-row ok"><div class="wv-lab"><span class="dot ok"></span><span>Wave 4</span><span class="pill">2 side by side</span></div><div class="wv-lane"><a class="wv-g ok" href="#task-group-11-page--okolice-calendar-button-footer-refresh-progressive-loading-and-pl--en-switch"><span class="wv-t"><span class="id">11</span> Page – Okolice, calendar button, footer, refresh, progressive loading and PL | EN switch</span><span class="wv-m">11 steps · after 2, 9, 10 · done</span></a><a class="wv-g ok" href="#task-group-12-render-setup-and-readme"><span class="wv-t"><span class="id">12</span> Render setup and README</span><span class="wv-m">5 steps · after 1, 9, 10 · done</span></a></div></div>
+<div class="wv-row ok"><div class="wv-lab"><span class="dot ok"></span><span>Wave 5</span></div><div class="wv-lane"><a class="wv-g ok" href="#task-group-13-test-review--gap-analysis"><span class="wv-t"><span class="id">13</span> Test Review &amp; Gap Analysis</span><span class="wv-m">4 steps · after 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 · done</span></a></div></div></div>
+<div class="t-meta wv-leg"><span><span class="dot ok"></span>done</span><span><span class="dot run"></span>running</span><span><span class="dot todo"></span>to run</span><span><span class="dot skip"></span>skipped</span><span><span class="dot warn"></span>sent back</span></div>
+<h2 class="t-sect" id="implementation-steps">Task groups <span class="doc-n">13</span></h2>
+<p class="t-meta">Open: a group that is running, was sent back, or holds a skipped step. Every other group is one closed row.</p>
+<div class="tg-list">
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>1</b> Test harness, region module and server hardening</span><span class="end">done <time datetime="2026-12-06T15:39:07Z">6 Dec, 15:39 UTC</time> · 8 steps · standard</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 1 · wave 1 · done <time datetime="2026-12-06T15:39:07Z">6 Dec, 15:39 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-1-test-harness-region-module-and-server-hardening">Test harness, region module and server hardening</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after nothing</span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-3">3</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-11">11</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-12">12</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-14">14</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>1.1</span></span><span class="tg-tx">Write 2-8 focused tests: region normaliser and in-region check (Gdynia, &quot;GDANSK&quot;, Pruszcz Gdański, Kartuzy rejected); static file served as binary with image type; <code>cities=constructor</code> rejected; trojmiasto.pl partial results kept when one job fails (stubbed fetch)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>1.2</span></span><span class="tg-tx">Add <code>&quot;test&quot;: &quot;node --test&quot;</code> to package.json; confirm discovery picks up only <code>test/*.test.js</code> (if files under <code>.maister</code> are picked up, list the test directory explicitly); fixtures must not be <code>.js</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>1.3</span></span><span class="tg-tx">Create <code>src/region.js</code>: Trójmiasto towns with keys, six Okolice towns, <code>canonicalCity(raw)</code>, <code>inRegion(city)</code>, <code>isNearby(city)</code>; make trojmiasto.js take its town list and <code>CITY_SLUGS</code> keys from it</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>1.4</span></span><span class="tg-tx">server.js: <code>Object.hasOwn</code> for cities; read static files as buffers; extend MIME table (png, jpg, jpeg, gif, webp, ico, svg, json, webmanifest); <code>public/</code> resolved from <code>import.meta.url</code>; export the request handler and listen only when run directly</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>1.5</span></span><span class="tg-tx">aggregate.js: cache file resolved from <code>import.meta.url</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>1.6</span></span><span class="tg-tx">trojmiasto.js <code>fetchRange</code>: each day/city job isolated; failures logged, not cached; throw only when all jobs fail; save one day page as fixture</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>1.7</span></span><span class="tg-tx">Create <code>test/helpers/readers.js</code>: load a fixture by name; check the normalised event shape (date format, time or null, title, url, city as given); no test cases of its own</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>1.8</span></span><span class="tg-tx">Ensure the tests from 1.1 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 10</div><ul class="tg-files"><li><code>package.json</code></li><li><code>server.js</code></li><li><code>src/region.js</code></li><li><code>src/aggregate.js</code></li><li><code>src/sources/trojmiasto.js</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 5 more</summary><ul class="tg-files"><li><code>test/helpers/readers.js</code></li><li><code>test/region.test.js</code></li><li><code>test/server.test.js</code></li><li><code>test/trojmiasto.test.js</code></li><li><code>test/fixtures/trojmiasto-day.html</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 2-8 tests pass and <code>npm test</code> runs them</li>
+<li>The server starts from any working directory and serves <code>public/</code> correctly</li>
+<li>One failed trojmiasto.pl day no longer empties the source</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — new pure module plus small server fixes</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>1.0 Complete test harness, region module and server hardening</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>2</b> Aggregation core – filtering, merge, status, refresh, progressive loading</span><span class="end">done <time datetime="2026-12-06T15:45:12Z">6 Dec, 15:45 UTC</time> · 8 steps · deep</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 2 · wave 2 · done <time datetime="2026-12-06T15:45:12Z">6 Dec, 15:45 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-2-aggregation-core--filtering-merge-status-refresh-progressive-loading">Aggregation core – filtering, merge, status, refresh, progressive loading</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-3">3</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-4">4</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-7">7</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-9">9</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-10">10</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-19">19</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>2.1</span></span><span class="tg-tx">Write 2-8 focused tests with stub sources: region filter (Okolice on/off, outside town dropped, <code>nearby</code> flag); merge priority place &gt; ticket &gt; trojmiasto.pl keeps place title and first ticket link; zero-event source reports <code>ok:true,count:0</code>; second refresh within 5 min does not clear cache; slow stub source returns as <code>pending</code> with <code>complete:false</code>, then settles; a Gdynia-only request never calls a Gdańsk or Sopot stub; the first answer waits for Gdynia places only</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>2.2</span></span><span class="tg-tx">Split sources into groups gdynia, gdansk, sopot and service (trojmiasto.pl first); expose a registered-source list with <code>group</code>; place readers start only when one of their <code>meta.cities</code> (default <code>[&#39;gdynia&#39;]</code>) is chosen, and unchosen place sources are left out of the answer; source tables accept injection for tests</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>2.3</span></span><span class="tg-tx">Replace the &quot;venues only with Gdynia&quot; rule with per-event filtering via <code>src/region.js</code>; accept <code>okolice</code>; set <code>nearby: true</code> on Okolice events</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>2.4</span></span><span class="tg-tx">Merge: rank place 0, ticket site 1, trojmiasto.pl 2 before grouping; keep links of all sources</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>2.5</span></span><span class="tg-tx">Progressive loading: one in-flight promise per source and request key; Gdynia places start first; the first answer waits for the Gdynia places (or all jobs when Gdynia is not chosen) or 4 s; return <code>pending</code>, <code>complete</code>, per-source <code>pending</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>2.6</span></span><span class="tg-tx">Refresh throttle: last accepted refresh time; 5-minute window; response <code>refresh: { lastAt, nextAt }</code> and <code>dataAt</code> (oldest data time among shown sources)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>2.7</span></span><span class="tg-tx">server.js: pass <code>okolice=1</code>; include the new fields in the <code>/api/events</code> answer</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>2.8</span></span><span class="tg-tx">Ensure the tests from 2.1 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 3</div><ul class="tg-files"><li><code>src/aggregate.js</code></li><li><code>server.js</code></li><li><code>test/aggregate.test.js</code></li></ul></div><div><div class="over">Acceptance criteria 3</div><ul class="t-body">
+<li>The 2-8 tests pass</li>
+<li><code>/api/events</code> returns <code>pending</code>, <code>complete</code>, <code>refresh</code>, <code>dataAt</code> and grouped source status</li>
+<li>No event outside the chosen cities (plus Okolice when on) is returned</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — in-flight job sharing, time budget and throttle are concurrency-sensitive</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>2.0 Complete aggregation core</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>3</b> Ticket links for Teatr Gdynia Główna and GCK</span><span class="end">done <time datetime="2026-12-06T15:45:38Z">6 Dec, 15:45 UTC</time> · 5 steps · light</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 3 · wave 2 · done <time datetime="2026-12-06T15:45:38Z">6 Dec, 15:45 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-3-ticket-links-for-teatr-gdynia-główna-and-gck">Ticket links for Teatr Gdynia Główna and GCK</h3>
+<div class="tg-meta"><span class="pill">light</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-6">6</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 5</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>3.1</span></span><span class="tg-tx">Probe both live sites, save their listing pages as fixtures, note where ticket links appear</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>3.2</span></span><span class="tg-tx">Write 2-8 focused tests: parsed events keep current fields; events with a link get <code>ticketUrl</code>; events without one keep <code>null</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>3.3</span></span><span class="tg-tx">Extract the ticket link in <code>gdyniaGlowna.js</code> (reuse: <code>muzyczny.js</code> pattern)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>3.4</span></span><span class="tg-tx">Extract the ticket link in <code>gck.js</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>3.5</span></span><span class="tg-tx">Ensure the tests from 3.2 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 5</div><ul class="tg-files"><li><code>src/sources/gdyniaGlowna.js</code></li><li><code>src/sources/gck.js</code></li><li><code>test/existing-readers.test.js</code></li><li><code>test/fixtures/gdyniaGlowna.html</code></li><li><code>test/fixtures/gck.html</code></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 2-8 tests pass</li>
+<li>Cards from both theatres get a Bilety link where the site gives one</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> light — copies the ticket-link extraction of the Teatr Muzyczny reader</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 5</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>3.0 Complete ticket links for existing readers</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>4</b> Four new Gdynia place readers</span><span class="end">done <time datetime="2026-12-06T15:50:12Z">6 Dec, 15:50 UTC</time> · 7 steps · standard</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 4 · wave 2 · done <time datetime="2026-12-06T15:50:12Z">6 Dec, 15:50 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-4-four-new-gdynia-place-readers">Four new Gdynia place readers</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-1">1</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-16">16</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 7</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>4.1</span></span><span class="tg-tx">Probe each live site for JSON-LD or an internal JSON endpoint (cinema programme especially); save responses as fixtures (fixture extension matches content)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>4.2</span></span><span class="tg-tx">Write 2-8 focused tests: each parser returns events with date, time or ongoing range, venue, city Gdynia, category (film, wystawa, koncert/sport), url; an unreadable site&#39;s reader returns an empty list</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>4.3</span></span><span class="tg-tx"><code>gcf.js</code> (Gdyńskie Centrum Filmowe): screenings from the JSON endpoint, category film</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>4.4</span></span><span class="tg-tx"><code>muzeumGdyni.js</code>: events and exhibitions; exhibitions as multi-day with <code>startDate</code>/<code>endDate</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>4.5</span></span><span class="tg-tx"><code>muzeumEmigracji.js</code>: same shape as 4.4</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>4.6</span></span><span class="tg-tx"><code>gdyniaArena.js</code>: concerts and sports with ticket links; any site found unreadable returns <code>[]</code> with a comment naming why</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>4.7</span></span><span class="tg-tx">Ensure the tests from 4.2 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 9</div><ul class="tg-files"><li><code>src/sources/gcf.js</code></li><li><code>src/sources/muzeumGdyni.js</code></li><li><code>src/sources/muzeumEmigracji.js</code></li><li><code>src/sources/gdyniaArena.js</code></li><li><code>test/venues.test.js</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 4 more</summary><ul class="tg-files"><li><code>test/fixtures/gcf.json</code></li><li><code>test/fixtures/muzeumGdyni.html</code></li><li><code>test/fixtures/muzeumEmigracji.html</code></li><li><code>test/fixtures/gdyniaArena.html</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 2-8 tests pass with no network</li>
+<li>Each reader follows <code>meta</code>/<code>parse</code>/<code>fetchAll</code>; probe result per site recorded in the group report (readable or deferred)</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — new parsers, the cinema needs a hidden JSON endpoint</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 7</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>4.0 Complete new Gdynia place readers</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>5</b> Five ticket-site readers</span><span class="end">done <time datetime="2026-12-06T15:56:24Z">6 Dec, 15:56 UTC</time> · 8 steps · standard</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 5 · wave 2 · done <time datetime="2026-12-06T15:56:24Z">6 Dec, 15:56 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-5-five-ticket-site-readers">Five ticket-site readers</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-2">2</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-16">16</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>5.1</span></span><span class="tg-tx">Probe each live site for region or town listings with JSON-LD or a JSON endpoint; save fixtures; note blocking (403, bot challenge)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>5.2</span></span><span class="tg-tx">Write 2-8 focused tests: each parser yields title, date, time, venue, canonical <code>city</code> via <code>src/region.js</code>, <code>ticketUrl</code>, price where given; outside-region events still parsed (dropped later by group 2); a blocked site&#39;s reader returns <code>[]</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>5.3</span></span><span class="tg-tx"><code>ebilet.js</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>5.4</span></span><span class="tg-tx"><code>biletyna.js</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>5.5</span></span><span class="tg-tx"><code>eventim.js</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>5.6</span></span><span class="tg-tx"><code>kupbilecik.js</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>5.7</span></span><span class="tg-tx"><code>alebilet.js</code>; every reader caps its page count and reads only region towns</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>5.8</span></span><span class="tg-tx">Ensure the tests from 5.2 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 11</div><ul class="tg-files"><li><code>src/sources/ebilet.js</code></li><li><code>src/sources/biletyna.js</code></li><li><code>src/sources/eventim.js</code></li><li><code>src/sources/kupbilecik.js</code></li><li><code>src/sources/alebilet.js</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 6 more</summary><ul class="tg-files"><li><code>test/ticket-sites.test.js</code></li><li><code>test/fixtures/ebilet.html</code></li><li><code>test/fixtures/biletyna.html</code></li><li><code>test/fixtures/eventim.json</code></li><li><code>test/fixtures/kupbilecik.html</code></li><li><code>test/fixtures/alebilet.html</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 2-8 tests pass with no network</li>
+<li>Every event carries a canonical city; readable/deferred status per site in the group report</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — five parsers of one pattern, each needing a live probe</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>5.0 Complete ticket-site readers</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>6</b> Gdańsk theatre and music readers</span><span class="end">done <time datetime="2026-12-06T15:46:15Z">6 Dec, 15:46 UTC</time> · 8 steps · standard</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 6 · wave 2 · done <time datetime="2026-12-06T15:46:15Z">6 Dec, 15:46 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-6-gdańsk-theatre-and-music-readers">Gdańsk theatre and music readers</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-17">17</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-18">18</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-16">16</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>6.1</span></span><span class="tg-tx">Probe each live site for its repertoire (HTML, JSON-LD or internal JSON); save fixtures; note blocking</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>6.2</span></span><span class="tg-tx">Write 2-8 focused tests with the shared reader helper: each parser yields events with date, time, venue, stage, category, url, ticketUrl where given, city Gdańsk; Teatr Wybrzeże&#39;s Scena Kameralna events carry city Sopot; an unreadable site&#39;s reader returns <code>[]</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>6.3</span></span><span class="tg-tx"><code>wybrzeze.js</code> (Teatr Wybrzeże): <code>meta.cities = [&#39;gdansk&#39;, &#39;sopot&#39;]</code>; city per stage</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>6.4</span></span><span class="tg-tx"><code>szekspirowski.js</code> (Gdański Teatr Szekspirowski)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>6.5</span></span><span class="tg-tx"><code>operaBaltycka.js</code> (Opera Bałtycka)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>6.6</span></span><span class="tg-tx"><code>filharmonia.js</code> (Polska Filharmonia Bałtycka)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>6.7</span></span><span class="tg-tx"><code>miniatura.js</code> (Teatr Miniatura, children&#39;s theatre: <code>kids</code> true); every Gdańsk reader sets <code>meta.cities = [&#39;gdansk&#39;]</code> except Wybrzeże</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>6.8</span></span><span class="tg-tx">Ensure the tests from 6.2 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 11</div><ul class="tg-files"><li><code>src/sources/wybrzeze.js</code></li><li><code>src/sources/szekspirowski.js</code></li><li><code>src/sources/operaBaltycka.js</code></li><li><code>src/sources/filharmonia.js</code></li><li><code>src/sources/miniatura.js</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 6 more</summary><ul class="tg-files"><li><code>test/gdansk-stages.test.js</code></li><li><code>test/fixtures/wybrzeze.html</code></li><li><code>test/fixtures/szekspirowski.html</code></li><li><code>test/fixtures/operaBaltycka.html</code></li><li><code>test/fixtures/filharmonia.html</code></li><li><code>test/fixtures/miniatura.html</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 2-8 tests pass with no network</li>
+<li>Readable/deferred status per site in the group report</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — five parsers of one pattern, plus a per-stage city rule</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>6.0 Complete Gdańsk theatre and music readers</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>7</b> Gdańsk club and culture-centre readers</span><span class="end">done <time datetime="2026-12-06T15:47:29Z">6 Dec, 15:47 UTC</time> · 7 steps · standard</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 7 · wave 2 · done <time datetime="2026-12-06T15:47:29Z">6 Dec, 15:47 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-7-gdańsk-club-and-culture-centre-readers">Gdańsk club and culture-centre readers</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-17">17</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-16">16</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 7</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>7.1</span></span><span class="tg-tx">Probe each live site; save fixtures; note blocking</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>7.2</span></span><span class="tg-tx">Write 2-8 focused tests with the shared reader helper: events with date, time, venue, category (koncert, spotkanie, film…), url, ticketUrl where given, city Gdańsk; an unreadable site&#39;s reader returns <code>[]</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>7.3</span></span><span class="tg-tx"><code>zak.js</code> (Klub Żak)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>7.4</span></span><span class="tg-tx"><code>nck.js</code> (Nadbałtyckie Centrum Kultury)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>7.5</span></span><span class="tg-tx"><code>b90.js</code> (B90)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>7.6</span></span><span class="tg-tx"><code>staryManez.js</code> (Stary Maneż); each with <code>meta.cities = [&#39;gdansk&#39;]</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>7.7</span></span><span class="tg-tx">Ensure the tests from 7.2 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 9</div><ul class="tg-files"><li><code>src/sources/zak.js</code></li><li><code>src/sources/nck.js</code></li><li><code>src/sources/b90.js</code></li><li><code>src/sources/staryManez.js</code></li><li><code>test/gdansk-clubs.test.js</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 4 more</summary><ul class="tg-files"><li><code>test/fixtures/zak.html</code></li><li><code>test/fixtures/nck.html</code></li><li><code>test/fixtures/b90.html</code></li><li><code>test/fixtures/staryManez.html</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 2-8 tests pass with no network</li>
+<li>Readable/deferred status per site in the group report</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — four new parsers following the shared pattern</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 7</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>7.0 Complete Gdańsk club and culture-centre readers</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>8</b> Sopot place readers</span><span class="end">done <time datetime="2026-12-06T15:50:20Z">6 Dec, 15:50 UTC</time> · 8 steps · standard</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 8 · wave 2 · done <time datetime="2026-12-06T15:50:20Z">6 Dec, 15:50 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-8-sopot-place-readers">Sopot place readers</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-18">18</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-16">16</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 8</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>8.1</span></span><span class="tg-tx">Probe each live site; save fixtures; note blocking</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>8.2</span></span><span class="tg-tx">Write 2-8 focused tests with the shared reader helper: events with date, time or exhibition range, venue, category, url, city Sopot; an unreadable site&#39;s reader returns <code>[]</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>8.3</span></span><span class="tg-tx"><code>atelier.js</code> (Teatr Atelier)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>8.4</span></span><span class="tg-tx"><code>pgs.js</code> (Państwowa Galeria Sztuki; exhibitions as multi-day)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>8.5</span></span><span class="tg-tx"><code>operaLesna.js</code> (Opera Leśna; seasonal, an empty off-season list is valid)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>8.6</span></span><span class="tg-tx"><code>muzeumSopotu.js</code> (Muzeum Sopotu)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>8.7</span></span><span class="tg-tx"><code>dworekSierakowskich.js</code> (Dworek Sierakowskich); each with <code>meta.cities = [&#39;sopot&#39;]</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>8.8</span></span><span class="tg-tx">Ensure the tests from 8.2 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 11</div><ul class="tg-files"><li><code>src/sources/atelier.js</code></li><li><code>src/sources/pgs.js</code></li><li><code>src/sources/operaLesna.js</code></li><li><code>src/sources/muzeumSopotu.js</code></li><li><code>src/sources/dworekSierakowskich.js</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 6 more</summary><ul class="tg-files"><li><code>test/sopot.test.js</code></li><li><code>test/fixtures/atelier.html</code></li><li><code>test/fixtures/pgs.html</code></li><li><code>test/fixtures/operaLesna.html</code></li><li><code>test/fixtures/muzeumSopotu.html</code></li><li><code>test/fixtures/dworekSierakowskich.html</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>The 2-8 tests pass with no network</li>
+<li>Readable/deferred status per site in the group report</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — five new parsers following the shared pattern</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 8</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>8.0 Complete Sopot place readers</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>9</b> Source registration and live check</span><span class="end">done <time datetime="2026-12-06T15:58:48Z">6 Dec, 15:58 UTC</time> · 4 steps · light</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 9 · wave 3 · done <time datetime="2026-12-06T15:58:48Z">6 Dec, 15:58 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-9-source-registration-and-live-check">Source registration and live check</h3>
+<div class="tg-meta"><span class="pill">light</span><span>after <a href="#task-group-2-aggregation-core--filtering-merge-status-refresh-progressive-loading">2</a> <a href="#task-group-4-four-new-gdynia-place-readers">4</a> <a href="#task-group-5-five-ticket-site-readers">5</a> <a href="#task-group-6-gdańsk-theatre-and-music-readers">6</a> <a href="#task-group-7-gdańsk-club-and-culture-centre-readers">7</a> <a href="#task-group-8-sopot-place-readers">8</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-1">1</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-2">2</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-7">7</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-15">15</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-17">17</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-18">18</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 4</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>9.1</span></span><span class="tg-tx">Write 2-4 focused tests: 28 registered sources with unique ids; 8 in group gdynia, 9 in gdansk, 5 in sopot, 6 in service; every place reader has <code>meta.cities</code>; every module exports <code>meta</code>, <code>parse</code>, <code>fetchAll</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>9.2</span></span><span class="tg-tx">Register the four Gdynia, nine Gdańsk and five Sopot place readers in their groups and the five ticket readers in the services group</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>9.3</span></span><span class="tg-tx">check-sources.js iterates the registered list (trojmiasto.pl via <code>fetchRange</code> for today/Gdynia, others via <code>fetchAll</code>)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>9.4</span></span><span class="tg-tx">Ensure the tests from 9.1 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 3</div><ul class="tg-files"><li><code>src/aggregate.js</code></li><li><code>scripts/check-sources.js</code></li><li><code>test/registration.test.js</code></li></ul></div><div><div class="over">Acceptance criteria 1</div><ul class="t-body">
+<li>The tests pass; <code>npm run check</code> names all 28 sources</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> light — adds entries to the source lists and loops over them</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 4</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>9.0 Complete registration</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>10</b> Calendar file</span><span class="end">done <time datetime="2026-12-06T15:58:59Z">6 Dec, 15:58 UTC</time> · 5 steps · standard</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 10 · wave 3 · done <time datetime="2026-12-06T15:58:59Z">6 Dec, 15:58 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-10-calendar-file">Calendar file</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-2-aggregation-core--filtering-merge-status-refresh-progressive-loading">2</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-8">8</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 5</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>10.1</span></span><span class="tg-tx">Write 2-8 focused tests: winter and summer times convert to the right UTC; no end time gives +2 h; no time gives an all-day entry; commas, semicolons and newlines escaped and long lines folded with CRLF; <code>/api/ics</code> returns <code>text/calendar</code> attachment and 400 without title or date</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>10.2</span></span><span class="tg-tx"><code>src/ics.js</code>: <code>toIcs(event)</code> per spec (UID from url, date, time; LOCATION from venue, address, city; URL and DESCRIPTION with the link)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>10.3</span></span><span class="tg-tx">Europe/Warsaw to UTC conversion with <code>Intl</code> (no libraries)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>10.4</span></span><span class="tg-tx">server.js: <code>GET /api/ics</code> reading title, date, time, endTime, venue, address, city, url, endDate</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>10.5</span></span><span class="tg-tx">Ensure the tests from 10.1 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 3</div><ul class="tg-files"><li><code>src/ics.js</code></li><li><code>server.js</code></li><li><code>test/ics.test.js</code></li></ul></div><div><div class="over">Acceptance criteria 1</div><ul class="t-body">
+<li>The tests pass; the file imports with the correct local time</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — new module with time-zone conversion</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 5</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>10.0 Complete calendar export</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>11</b> Page – Okolice, calendar button, footer, refresh, progressive loading and PL | EN switch</span><span class="end">done <time datetime="2026-12-06T16:06:01Z">6 Dec, 16:06 UTC</time> · 11 steps · deep</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 11 · wave 4 · done <time datetime="2026-12-06T16:06:01Z">6 Dec, 16:06 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-11-page--okolice-calendar-button-footer-refresh-progressive-loading-and-pl--en-switch">Page – Okolice, calendar button, footer, refresh, progressive loading and PL | EN switch</h3>
+<div class="tg-meta"><span class="pill">deep</span><span>after <a href="#task-group-2-aggregation-core--filtering-merge-status-refresh-progressive-loading">2</a> <a href="#task-group-9-source-registration-and-live-check">9</a> <a href="#task-group-10-calendar-file">10</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-5">5</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-7">7</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-8">8</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-9">9</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-10">10</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-17">17</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-18">18</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-20">20</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 11</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.1</span></span><span class="tg-tx">Write 2-8 focused tests on pure client helpers moved to a testable form (e.g. functions exported when <code>module</code> exists or a small shared helper loaded by both): calendar link building, footer status text for ✓/⚠/✗/…, refresh label from <code>lastAt</code>/<code>nextAt</code>, Okolice filtering in <code>matches</code>; from <code>public/i18n.js</code> (loaded in the test by a side-effect import): <code>pl</code> and <code>en</code> have the same keys, <code>t</code> fills <code>{name}</code> placeholders and falls back to Polish for a missing key, <code>plural</code> gives 1 wydarzenie / 2 wydarzenia / 5 wydarzeń / 22 wydarzenia and 1 event / 5 events</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.2</span></span><span class="tg-tx">index.html: separator and &quot;+ Okolice&quot; chip in <code>#cities</code>; refresh box with status line in the footer</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.3</span></span><span class="tg-tx">style.css: add <code>.sep</code>, <code>.okolice</code>, <code>.cal</code>, <code>.partial</code>, <code>.foot .warn</code>, <code>.foot .grp</code>, <code>.refresh-box</code>, <code>.ghost[disabled]</code> from the mockup stylesheet (reuse existing chips, tags, <code>.buy</code>)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.4</span></span><span class="tg-tx">app.js state and prefs: <code>okolice</code> (default off) saved with cities and categories; chip toggles and reloads; sends <code>okolice=1</code>; <code>matches</code> rejects <code>nearby</code> events when off</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.5</span></span><span class="tg-tx">Card: okolice tag; calendar link after Bilety, absent when cancelled</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.6</span></span><span class="tg-tx">Progressive loading: while <code>complete</code> is false poll every 2 s (stop after 90 s), guard with <code>reqId</code>, re-render without scrolling; partial bar and &quot;(na razie)&quot; counts</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.7</span></span><span class="tg-tx">Footer: up to four groups (Gdynia, Gdańsk, Sopot places, Serwisy) with ✓ / ⚠ 0 wydarzeń / ✗ błąd / …</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.8</span></span><span class="tg-tx">Refresh: disabled while loading or until <code>nextAt</code>, labels per mockup, timer re-enables it</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.9</span></span><span class="tg-tx"><code>public/i18n.js</code>: a plain script (no import/export) putting one object on <code>globalThis</code> with the <code>pl</code> and <code>en</code> dictionaries, <code>t(lang, key, params)</code>, <code>plural(lang, n, forms)</code> via <code>Intl.PluralRules</code> and <code>locale(lang)</code> (&#39;pl-PL&#39; / &#39;en-GB&#39;); every interface text of steps 11.2-11.8 and the existing page (labels, chips, category labels, toggles, search placeholder, summary and counts, day headings, &quot;(na razie)&quot;, loading bar, empty and error states, footer groups and status words, refresh labels, Bilety and calendar buttons and titles, Okolice chip, title and tag, &quot;Trwające…&quot; fold) gets a key</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.10</span></span><span class="tg-tx">Language switch: &quot;PL | EN&quot; in the header of <code>index.html</code>, <code>data-i18n</code> / <code>data-i18n-attr</code> keys on static texts, <code>i18n.js</code> loaded before <code>app.js</code>; in <code>app.js</code> <code>lang</code> in state and <code>kultura-prefs</code> (default &#39;pl&#39;), one apply function for static texts, built texts through <code>t</code>/<code>plural</code>, dates through <code>Intl</code> with <code>locale(lang)</code>, <code>document.documentElement.lang</code> updated, switching re-renders the loaded data without a new request; event titles, venues, descriptions, source names and server errors left as received; small switch style in <code>style.css</code></span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>11.11</span></span><span class="tg-tx">Ensure the tests from 11.1 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 6</div><ul class="tg-files"><li><code>public/index.html</code></li><li><code>public/app.js</code></li><li><code>public/style.css</code></li><li><code>public/i18n.js</code></li><li><code>test/client.test.js</code></li><li><details class="tg-more"><summary><span class="caret">▸</span> 1 more</summary><ul class="tg-files"><li><code>test/i18n.test.js</code></li></ul></details></li></ul></div><div><div class="over">Acceptance criteria 4</div><ul class="t-body">
+<li>The 2-8 tests pass</li>
+<li>Implementation matches each <code>acceptance</code> criterion declared above</li>
+<li>The page works at phone width</li>
+<li>With EN chosen no Polish interface text remains (source content excepted), the choice survives a reload and <code>&lt;html lang&gt;</code> follows it; Polish stays the default</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> deep — polling with the stale-answer guard and scroll preservation</p>
+<p class="t-read doc-col"><strong>Visual References:</strong></p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>11.0 Complete the page</li>
+</ul>
+<ul class="t-body">
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/strona-glowna.html
+element: screen:strona-glowna
+locator: header and controls lines 145-151, results 152-164, footer 168-171
+acceptance: &quot;Gdzie&quot; row reads Gdynia, Sopot, Gdańsk, separator, &quot;+ Okolice&quot;; Okolice-on state shows nearby cards; empty text &quot;Nic nie pasuje do filtrów. Spróbuj poszerzyć porę dnia, dodać miasto, włączyć „Okolice” albo wyczyścić kategorie.&quot;; footer two groups and &quot;Dane z HH:MM&quot;</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/strona-glowna.html
+element: component:chip-okolice
+locator: line 148 (off) and line 160 (on); CSS lines 86-88
+acceptance: dashed muted border when off, solid accent when on; title lists the six towns; off by default; saved in <code>kultura-prefs</code></p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/strona-glowna.html
+element: component:tag-okolice
+locator: nearby card line 161
+acceptance: warm <code>tag kid</code> with text &quot;okolice&quot; after the category tag, before source tags; only on <code>nearby</code> events</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/strona-glowna-telefon.html
+element: screen:strona-glowna-telefon
+locator: whole file, phone media rules in the stylesheet block lines 62-144
+acceptance: at 640 px or less the chips wrap, the side column moves under the text, the refresh box aligns left</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/wczytywanie-po-wybudzeniu.html
+element: screen:wczytywanie-po-wybudzeniu
+locator: partial bar line 154, results 155, complete and error states 156-160, footer 161
+acceptance: day counts read &quot;N wydarzeń (na razie)&quot; while pending; pending sources show &quot;…&quot; in the footer; refresh disabled with &quot;Trwa wczytywanie…&quot;; on completion the bar disappears and the list fills without scrolling; fetch error shows &quot;Nie udało się pobrać danych: …&quot;</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/wczytywanie-po-wybudzeniu.html
+element: component:partial-loading-bar
+locator: line 154; CSS <code>.partial</code> in the stylesheet block
+acceptance: soft accent bar with spinner, text &quot;Wczytuję dalej…&quot; followed by the pending source names separated by commas in muted colour; hidden when <code>complete</code></p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/wczytywanie-po-wybudzeniu-telefon.html
+element: screen:wczytywanie-po-wybudzeniu-telefon
+locator: whole file
+acceptance: same states as the desktop loading screen at phone width; bar wraps under 640 px</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/karta-wydarzenia.html
+element: screen:karta-wydarzenia
+locator: card states lines 147-164
+acceptance: merged card lists every source tag; side column order price, Bilety, calendar; card without ticket shows only the calendar button; cancelled card shows neither; ongoing fold cards keep both buttons</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/karta-wydarzenia.html
+element: component:btn-calendar
+locator: <code>.cal</code> link in line 147; CSS <code>.cal</code>
+acceptance: outlined button &quot;📅 Do kalendarza&quot;, title &quot;Pobierz plik .ics do kalendarza w telefonie&quot;, link to <code>/api/ics</code> with the event&#39;s fields; absent on cancelled events</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/stopka-ze-statusem-zrodel.html
+element: screen:stopka-ze-statusem-zrodel
+locator: lines 146-157 (three footer states)
+acceptance: groups in the order &quot;Miejsca w Gdyni:&quot;, &quot;Miejsca w Gdańsku:&quot;, &quot;Miejsca w Sopocie:&quot;, &quot;Serwisy:&quot; (the Gdańsk and Sopot groups copy the Gdynia group&#39;s markup and show only when their sources are in the answer), each on its own line, sources separated by &quot; · &quot;; footer empty before first load</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/stopka-ze-statusem-zrodel.html
+element: component:source-warning
+locator: line 148, Gdynia Arena entry
+acceptance: warm &quot;⚠ 0 wydarzeń&quot; with title &quot;Strona odpowiedziała, ale nie znaleziono żadnych wydarzeń&quot; when <code>ok</code> and <code>count</code> 0; &quot;✗ błąd&quot; with the error as title; &quot;✓&quot; otherwise</p></li>
+<li><p class="t-read doc-col">mockup: analysis/design-context/mockups/stopka-ze-statusem-zrodel.html
+element: component:refresh-throttled
+locator: lines 152-155
+acceptance: button disabled until <code>refresh.nextAt</code>, text under it &quot;Odświeżono przed chwilą · ponownie za N min&quot; (N rounded up); otherwise &quot;Dane z HH:MM&quot; from <code>dataAt</code></p></li>
+<li><p class="t-read doc-col">Not in mockups v001: the &quot;PL | EN&quot; language switch (requirement 20) — small, right-aligned in the header, existing chip style, active language marked like an active chip; every Polish text in the mockups above is its PL value
+<strong>Estimated Steps:</strong> 11</p></li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>12</b> Render setup and README</span><span class="end">done <time datetime="2026-12-06T16:01:14Z">6 Dec, 16:01 UTC</time> · 5 steps · light</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 12 · wave 4 · done <time datetime="2026-12-06T16:01:14Z">6 Dec, 16:01 UTC</time></span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-12-render-setup-and-readme">Render setup and README</h3>
+<div class="tg-meta"><span class="pill">light</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a> <a href="#task-group-9-source-registration-and-live-check">9</a> <a href="#task-group-10-calendar-file">10</a></span><span>serves requirements <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-13">13</span> <span class="fam-link" data-kind="page" data-href="spec.html#sp-req-16">16</span></span></div>
+<div class="tg-two"><div><div class="over">Steps 5</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>12.1</span></span><span class="tg-tx">Write 2 focused tests: <code>render.yaml</code> names a free web service starting <code>node server.js</code>; <code>package.json</code> has no dependencies and engines node &gt;=20</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>12.2</span></span><span class="tg-tx"><code>render.yaml</code>: one free web service, Node runtime, start <code>node server.js</code>, health check <code>/</code>, <code>NODE_VERSION</code> 20</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>12.3</span></span><span class="tg-tx">README: public hosting on Render (steps, sleeping after quiet spells, disk wiped on restart), <code>npm test</code>, Okolice, calendar, refresh limit, progressive loading; source table with all 28 sources grouped by city and which are deferred (from the reports of groups 4 to 8); update &quot;Pomysły na dalej&quot;</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>12.4</span></span><span class="tg-tx">Verify the server binds the <code>PORT</code> from the environment</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>12.5</span></span><span class="tg-tx">Ensure the tests from 12.1 pass (run only them)</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 3</div><ul class="tg-files"><li><code>render.yaml</code></li><li><code>README.md</code></li><li><code>test/deploy.test.js</code></li></ul></div><div><div class="over">Acceptance criteria 1</div><ul class="t-body">
+<li>The tests pass; the README matches the delivered sources and commands</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> light — configuration and documentation following known patterns</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 5</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>12.0 Complete deployment setup</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+<details class="tg-fold"><summary class="fold tg-closed"><span class="caret">▸</span><span class="dot ok"></span><span class="tg-w"><b>13</b> Test Review &amp; Gap Analysis</span><span class="end">done 2026-12-06 · 4 steps · standard</span></summary>
+<article class="tg-card ok">
+<div class="tg-strip"><span class="over">Group 13 · wave 5 · done 2026-12-06</span></div>
+<div class="tg-body">
+<h3 class="t-sect" id="task-group-13-test-review--gap-analysis">Test Review &amp; Gap Analysis</h3>
+<div class="tg-meta"><span class="pill">standard</span><span>after <a href="#task-group-1-test-harness-region-module-and-server-hardening">1</a> <a href="#task-group-2-aggregation-core--filtering-merge-status-refresh-progressive-loading">2</a> <a href="#task-group-3-ticket-links-for-teatr-gdynia-główna-and-gck">3</a> <a href="#task-group-4-four-new-gdynia-place-readers">4</a> <a href="#task-group-5-five-ticket-site-readers">5</a> <a href="#task-group-6-gdańsk-theatre-and-music-readers">6</a> <a href="#task-group-7-gdańsk-club-and-culture-centre-readers">7</a> <a href="#task-group-8-sopot-place-readers">8</a> <a href="#task-group-9-source-registration-and-live-check">9</a> <a href="#task-group-10-calendar-file">10</a> <a href="#task-group-11-page--okolice-calendar-button-footer-refresh-progressive-loading-and-pl--en-switch">11</a> <a href="#task-group-12-render-setup-and-readme">12</a></span><span>serves requirements none</span></div>
+<div class="tg-two"><div><div class="over">Steps 4</div><ul class="tg-steps"><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>13.1</span></span><span class="tg-tx">Review tests from previous groups</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>13.2</span></span><span class="tg-tx">Analyze gaps for this feature only (merge of real ticket-site duplicate titles, poll ending, Okolice with no Trójmiasto city chosen, Teatr Wybrzeże with only Sopot chosen)</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>13.3</span></span><span class="tg-tx">Write up to 10 additional strategic tests</span></li><li><span class="tg-mk"><span class="tg-box ok" data-mark="done">☑</span><span>13.4</span></span><span class="tg-tx">Run <code>npm test</code> for the feature tests</span></li></ul></div><div class="tg-facts"><div><div class="over">Files 2</div><ul class="tg-files"><li><code>test/.test.js</code></li><li><code>test/fixtures/</code></li></ul></div><div><div class="over">Acceptance criteria 2</div><ul class="t-body">
+<li>All feature tests pass with no network access</li>
+<li>No more than 10 additional tests added</li>
+</ul></div></div></div>
+<details class="tg-notes"><summary class="fold"><span class="caret">▸</span><span class="doc-w">Notes</span></summary><div class="foldbody">
+<p class="t-read doc-col"><strong>Tier:</strong> standard — judging gaps across all layers</p>
+<p class="t-read doc-col"><strong>Estimated Steps:</strong> 4</p>
+<ul class="t-body md-tasks">
+<li class="md-task"><span class="md-box ok" data-mark="done">☑</span>13.0 Review and fill critical gaps</li>
+</ul>
+</div></details>
+</div>
+</article>
+</details>
+</div>
+<details class="fs-details">
+<summary class="fold"><span class="caret">▸</span><span class="doc-w">Details</span><span class="end">4 sections</span></summary>
+<div class="foldbody">
+<h2 class="t-sect" id="overview">Overview</h2>
+<p class="t-read doc-col">Total Steps: 88
+Task Groups: 13
+Expected Tests: 50-90 (2-8 per group, up to 10 in the review)</p>
+<h2 class="t-sect" id="execution-order">Execution Order</h2>
+<ol class="t-body">
+<li>Group 1: Test harness, region module and server hardening (8 steps) — wave 1</li>
+<li>Group 2: Aggregation core (8 steps, depends on 1) — wave 2</li>
+<li>Group 3: Ticket links for existing readers (5 steps, depends on 1) — wave 2</li>
+<li>Group 4: Four new Gdynia place readers (7 steps, depends on 1) — wave 2</li>
+<li>Group 5: Five ticket-site readers (8 steps, depends on 1) — wave 2</li>
+<li>Group 6: Gdańsk theatre and music readers (8 steps, depends on 1) — wave 2</li>
+<li>Group 7: Gdańsk club and culture-centre readers (7 steps, depends on 1) — wave 2</li>
+<li>Group 8: Sopot place readers (8 steps, depends on 1) — wave 2</li>
+<li>Group 9: Source registration and live check (4 steps, depends on 2, 4, 5, 6, 7, 8) — wave 3</li>
+<li>Group 10: Calendar file (5 steps, depends on 2) — wave 3</li>
+<li>Group 11: Page, with the PL | EN switch (11 steps, depends on 2, 9, 10) — wave 4</li>
+<li>Group 12: Render setup and README (5 steps, depends on 1, 9, 10) — wave 4</li>
+<li>Group 13: Test Review &amp; Gap Analysis (4 steps, depends on 1-12) — wave 5</li>
+</ol>
+<h2 class="t-sect" id="standards-compliance">Standards Compliance</h2>
+<p class="t-read doc-col">No dev-flow-lite standards found.</p>
+<ul class="t-body">
+<li>Group 1 (Test harness, region module and server hardening): none matched</li>
+<li>Group 2 (Aggregation core): none matched</li>
+<li>Group 3 (Ticket links): none matched</li>
+<li>Group 4 (Gdynia place readers): none matched</li>
+<li>Group 5 (Ticket-site readers): none matched</li>
+<li>Group 6 (Gdańsk theatre and music readers): none matched</li>
+<li>Group 7 (Gdańsk club and culture-centre readers): none matched</li>
+<li>Group 8 (Sopot place readers): none matched</li>
+<li>Group 9 (Registration): none matched</li>
+<li>Group 10 (Calendar file): none matched</li>
+<li>Group 11 (Page): none matched</li>
+<li>Group 12 (Render and README): none matched</li>
+<li>Group 13 (Test review): none matched</li>
+</ul>
+<h2 class="t-sect" id="notes">Notes</h2>
+<ul class="t-body">
+<li>Test-Driven: Each group starts with 2-8 tests</li>
+<li>Run Incrementally: Only new tests after each group</li>
+<li>Mark Progress: Check off steps as completed</li>
+<li>Reuse First: Prioritize existing components from spec</li>
+<li>No network in tests; new readers are probed live during implementation only</li>
+<li>Never edit anything under <code>.maister/docs/design-context</code></li>
+</ul>
+</div>
+</details>
+</div>
+<footer class="fs-foot t-meta">Source: <span class="fam-link" data-kind="source" data-href="implementation-plan.md"><code>implementation-plan.md</code></span></footer>
+</main>
+</div>
+<script>
+/*
+ * The family's script. It defines one global, MAISTER_FAMILY, and starts by itself only on a page
+ * whose <body> carries data-fam-name, which a drawn document page and a filled explainer do. A page
+ * is complete with no script: this only draws the bar (the run's title, the page's name, the "Pages"
+ * control and the light and dark switch), adds the dark side when the system is set to dark, marks
+ * the contents entry of the section being read and shows that entry's third-level headings alone,
+ * rewrites each <time> to the reader's local time and opens every fold for printing. It reads the
+ * run's data once by a script element, the way the dashboard reads it: when the data lists the run's
+ * pages, the title links to the dashboard, the menu lists the pages and the spans naming a sibling
+ * page or file become links; when it does not, each link to a sibling file becomes plain text. On
+ * the implementation plan's page it also hides the "Progress as recorded" line and reloads the page
+ * once the run's progress has moved. Anywhere else it starts nothing until its caller calls
+ * MAISTER_FAMILY.bar(options). It fetches nothing, keeps nothing and makes no network call.
+ */
+var MAISTER_FAMILY = (function () {
+  'use strict';
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /** The dark side when the system is set to dark; the page is light otherwise, and nothing is stored. */
+  function setSide(root) {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  }
+
+  /** The bar drawn so far, whether the first call has set the side, and whether the pages menu is open. */
+  var drawn = { bar: null, sided: false, open: false, close: null, anchor: null, listening: false };
+
+  function part(doc, tag, cls, text) {
+    var el = doc.createElement(tag);
+    el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  /** Whether the run's data lists its pages, which is how a page tells its siblings are there. */
+  function hasPages(data) {
+    return !!(data && Object.prototype.toString.call(data.pages) === '[object Array]');
+  }
+
+  /**
+   * The pages menu's lines from the data's `pages`, written entries only, in their order: the
+   * dashboard; each phase's title as a group label over its document rows; the group
+   * "Explainers"; the group "Mockups". A line is `{group}` or `{name, href, current}`, `current`
+   * on the row whose address is `page`.
+   */
+  function menuOf(data, page) {
+    var lines = [];
+    if (!hasPages(data)) return lines;
+    var titles = {};
+    var phases = data.phases || [];
+    for (var i = 0; i < phases.length; i++) {
+      if (phases[i] && phases[i].id !== undefined) titles[phases[i].id] = phases[i].name || phases[i].id;
+    }
+    var label = null;
+    for (var j = 0; j < data.pages.length; j++) {
+      var entry = data.pages[j];
+      if (!entry || !entry.written || typeof entry.href !== 'string') continue;
+      var group = null;
+      if (entry.kind === 'explainer') group = 'Explainers';
+      else if (entry.kind === 'mockups') group = 'Mockups';
+      else if (entry.kind !== 'dashboard') group = titles[entry.phase] || entry.phase || '';
+      if (group !== null && group !== label) lines.push({ group: group });
+      label = group;
+      lines.push({ name: entry.name || entry.href, href: entry.href, current: entry.href === page });
+    }
+    return lines;
+  }
+
+  /** The prefix that turns an address from the run directory into one from this page: the dashboard's folder. */
+  function prefixOf(home) {
+    if (typeof home !== 'string' || home === '') return '';
+    var at = home.lastIndexOf('/');
+    return at === -1 ? '' : home.slice(0, at + 1);
+  }
+
+  /** Whether `node` is `el` or sits inside it. */
+  function inside(node, el) {
+    for (var at = node; at; at = at.parentNode) {
+      if (at === el) return true;
+    }
+    return false;
+  }
+
+  /**
+   * The "Pages" control and its menu, closed unless it was open before this draw. The menu takes
+   * the keys its role names: opened by the control, or by the down arrow on it, it puts the focus
+   * on its first row, and on its last when the up arrow opened it; the arrows move between the
+   * rows and go round the ends, Home and End go to the first and the last row, Space follows a row
+   * as Enter does, Tab closes the menu and moves on, and Escape closes it with the focus back on
+   * the control, as closing it by the control does; a click anywhere outside the control and the menu
+   * closes it and leaves the focus where the click put it.
+   */
+  function pagesControl(doc, lines, prefix) {
+    var anchor = part(doc, 'div', 'fam-anchor');
+    var button = part(doc, 'button', 'fam-pages', 'Pages ');
+    button.setAttribute('type', 'button');
+    button.setAttribute('aria-haspopup', 'true');
+    button.appendChild(part(doc, 'span', 'fam-caret', '▾'));
+    var menu = part(doc, 'div', 'fam-menu');
+    menu.setAttribute('role', 'menu');
+    var rows = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (line.group !== undefined) {
+        menu.appendChild(part(doc, 'div', 'fam-group', line.group));
+        continue;
+      }
+      var row = part(doc, 'a', line.current ? 'fam-row fam-cur' : 'fam-row', line.name);
+      row.setAttribute('href', prefix + line.href);
+      row.setAttribute('role', 'menuitem');
+      row.setAttribute('tabindex', '-1');
+      if (line.current) {
+        row.setAttribute('aria-current', 'page');
+        row.appendChild(part(doc, 'span', 'fam-end', 'this page'));
+      }
+      rows.push(row);
+      menu.appendChild(row);
+    }
+    function show(open) {
+      drawn.open = open;
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    /** The focus on the row at `at`, counted round the ends. */
+    function reach(at) {
+      if (rows.length) rows[(at + rows.length) % rows.length].focus();
+    }
+    drawn.close = function () {
+      if (drawn.open) show(false);
+    };
+    drawn.anchor = anchor;
+    show(drawn.open);
+    button.addEventListener('click', function () {
+      show(!drawn.open);
+      if (drawn.open) reach(0);
+      else button.focus();
+    });
+    anchor.addEventListener('keydown', function (event) {
+      var key = event ? event.key : '';
+      var open = drawn.open;
+      var on = rows.indexOf(doc.activeElement);
+      if (key === 'Tab') {
+        if (open) show(false);
+        return;
+      }
+      if (key === 'Escape' && open) {
+        show(false);
+        button.focus();
+      } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+        var step = key === 'ArrowDown' ? 1 : -1;
+        if (!open) show(true);
+        reach(on === -1 ? (step === 1 ? 0 : -1) : on + step);
+      } else if (key === 'Home' && open) reach(0);
+      else if (key === 'End' && open) reach(-1);
+      else if ((key === ' ' || key === 'Spacebar') && on !== -1) rows[on].click();
+      else return;
+      // The key was the menu's: the page does not scroll by it, and nothing around the bar takes it too.
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    anchor.appendChild(button);
+    anchor.appendChild(menu);
+    return anchor;
+  }
+
+  /**
+   * What in the bar holds the focus, to hand it back once the bar is drawn again: the element's
+   * class, its address when it is a link, and how far the menu is scrolled; null when the focus
+   * is anywhere else.
+   */
+  function heldIn(doc, el) {
+    var at = doc.activeElement;
+    if (!el || !at || at === el || !inside(at, el)) return null;
+    var cls = String(at.className).split(' ')[0];
+    if (!cls) return null;
+    var menu = el.querySelector('.fam-menu');
+    return { cls: cls, href: at.getAttribute('href'), top: menu ? menu.scrollTop : 0 };
+  }
+
+  /**
+   * The focus handed back after a draw, the page left where it is scrolled: to the same menu row
+   * by its address, and to the menu's first row when that row is no longer listed; to the title,
+   * the control or the switch when one of them held it.
+   */
+  function handBack(el, held) {
+    var menu = el.querySelector('.fam-menu');
+    if (menu && held.top) menu.scrollTop = held.top;
+    var same = el.querySelectorAll('.' + held.cls);
+    var to = same[0] || null;
+    for (var i = 0; i < same.length; i++) {
+      if (same[i].getAttribute('href') === held.href) to = same[i];
+    }
+    if (to) to.focus({ preventScroll: true });
+  }
+
+  /**
+   * The bar at the top of the page: the run's title, the page's name, the "Pages" control and the
+   * light and dark switch. `options` are `data` (the run's data, or null), `name` (the page's
+   * name), `title` (the run's title, else the data's), `page` and `home` (the page's address and
+   * the dashboard's: `page` from the run directory, `home` from this page) and `theme` (false
+   * draws no switch). Once `data` lists the run's pages the title links to `home`, when there is
+   * one, and the menu lists the pages; before that the title is text and the control is absent.
+   * Called again it draws the bar again in place, the menu as open as it was and the focus where
+   * it was: on the same row of the menu, or on its first row when that row is gone. The first
+   * call sets the dark side by the system's setting; the switch changes the page while it is open
+   * and stores nothing. Inside another page's frame the bar is the "Pages" control only.
+   */
+  function bar(options) {
+    var opts = options || {};
+    var doc = document;
+    var root = doc.body;
+    if (!drawn.sided) {
+      drawn.sided = true;
+      setSide(root);
+    }
+    var data = opts.data || null;
+    var listed = hasPages(data);
+    var framed = window.self !== window.top;
+    if (framed && !listed) return null;
+    var title = opts.title || (data && data.task && data.task.title) || opts.name || '';
+    var el = drawn.bar;
+    if (!el) {
+      el = part(doc, 'div', 'fam-bar');
+      root.insertBefore(el, root.firstChild);
+      drawn.bar = el;
+    }
+    if (!drawn.listening) {
+      drawn.listening = true;
+      // A click anywhere outside the control and its menu closes the menu; the focus stays where the click put it.
+      window.addEventListener('click', function (event) {
+        if (drawn.open && drawn.close && !(event && inside(event.target, drawn.anchor))) drawn.close();
+      });
+    }
+    var held = heldIn(doc, el);
+    el.className = framed ? 'fam-bar fam-slim' : 'fam-bar';
+    el.textContent = '';
+    var prefix = prefixOf(opts.home);
+    if (framed) {
+      el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+      el.appendChild(part(doc, 'span', 'fam-grow'));
+      if (held) handBack(el, held);
+      return el;
+    }
+    var home = listed && typeof opts.home === 'string' && opts.home !== '';
+    var run = part(doc, home ? 'a' : 'span', 'fam-run', title);
+    if (home) run.setAttribute('href', opts.home);
+    el.appendChild(run);
+    if (opts.name && opts.name !== title) {
+      el.appendChild(part(doc, 'span', 'fam-sep', '›'));
+      el.appendChild(part(doc, 'span', 'fam-here', opts.name));
+    }
+    if (listed) el.appendChild(pagesControl(doc, menuOf(data, opts.page), prefix));
+    el.appendChild(part(doc, 'span', 'fam-grow'));
+    if (opts.theme !== false) {
+      var flip = part(doc, 'button', 'fam-switch', '\u25D0');
+      flip.setAttribute('type', 'button');
+      flip.setAttribute('aria-label', 'Light or dark');
+      flip.setAttribute('title', 'Light or dark');
+      flip.addEventListener('click', function () {
+        root.classList.toggle('dark');
+      });
+      el.appendChild(flip);
+    }
+    if (held) handBack(el, held);
+    return el;
+  }
+
+  function two(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  /** Each <time datetime> as the reader's local "D Mon, HH:MM", without the zone. */
+  function localTimes(doc) {
+    var times = doc.querySelectorAll('time[datetime]');
+    for (var i = 0; i < times.length; i++) {
+      var at = new Date(times[i].getAttribute('datetime'));
+      if (isNaN(at.getTime())) continue;
+      times[i].textContent = at.getDate() + ' ' + MONTHS[at.getMonth()] + ', ' + two(at.getHours()) + ':' + two(at.getMinutes());
+    }
+  }
+
+  /**
+   * The contents entry of the section being read is marked, and only its third-level headings
+   * show; with no script every entry shows its own.
+   */
+  function markContents(doc) {
+    var toc = doc.querySelector('.fs-toc');
+    if (!toc) return;
+    var rows = toc.querySelectorAll('a.row[data-section]');
+    var subs = toc.querySelectorAll('a.row[data-under]');
+    var heads = [];
+    for (var i = 0; i < rows.length; i++) {
+      var head = doc.getElementById(rows[i].getAttribute('data-section'));
+      if (head) heads.push({ row: rows[i], head: head, id: rows[i].getAttribute('data-section') });
+    }
+    if (!heads.length) return;
+    var current = null;
+    function update() {
+      var at = heads[0];
+      for (var j = 0; j < heads.length; j++) {
+        if (heads[j].head.getBoundingClientRect().top <= 80) at = heads[j];
+      }
+      if (at === current) return;
+      current = at;
+      for (var k = 0; k < heads.length; k++) heads[k].row.classList.toggle('cur', heads[k] === at);
+      for (var m = 0; m < subs.length; m++) subs[m].hidden = subs[m].getAttribute('data-under') !== at.id;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
+  /** A link to an anchor inside a closed fold opens the folds around it, on load and on every jump. */
+  function foldsForAnchors(doc) {
+    function reveal() {
+      var id = decodeURIComponent((window.location.hash || '').slice(1));
+      if (!id) return;
+      var target = doc.getElementById(id);
+      if (!target) return;
+      var opened = false;
+      for (var node = target.parentNode; node && node !== doc; node = node.parentNode) {
+        if (node.tagName === 'DETAILS' && !node.open) {
+          node.open = true;
+          opened = true;
+        }
+      }
+      if (opened) target.scrollIntoView();
+    }
+    window.addEventListener('hashchange', reveal);
+    reveal();
+  }
+
+  /** Every fold opened for printing, and closed again after, as each was. */
+  function foldsForPrint(doc) {
+    var opened = [];
+    window.addEventListener('beforeprint', function () {
+      var folds = doc.querySelectorAll('details:not([open])');
+      for (var i = 0; i < folds.length; i++) {
+        folds[i].open = true;
+        opened.push(folds[i]);
+      }
+    });
+    window.addEventListener('afterprint', function () {
+      while (opened.length) opened.pop().open = false;
+    });
+  }
+
+  /**
+   * The progress a plan's page is drawn with, from the run's data: the implementation phase's count
+   * of groups done and the last wave started, as "<done>:<wave>"; null when no phase carries one.
+   */
+  function progressOf(data) {
+    var phases = data && data.phases;
+    if (!phases || !phases.length) return null;
+    for (var i = 0; i < phases.length; i++) {
+      var p = phases[i] && phases[i].progress;
+      if (!p || typeof p.groups_done !== 'number') continue;
+      var last = 0;
+      var waves = p.waves || [];
+      for (var j = 0; j < waves.length; j++) {
+        if (waves[j] && waves[j].started !== null && waves[j].wave > last) last = waves[j].wave;
+      }
+      return p.groups_done + ':' + last;
+    }
+    return null;
+  }
+
+  /** The run's data read once, by a script element for <root>/dashboard-data.js; `done` gets it, or null. */
+  function readData(doc, root, done) {
+    var tag = doc.createElement('script');
+    tag.src = root + '/dashboard-data.js?t=' + Date.now();
+    tag.onload = function () {
+      tag.remove();
+      done(window.MAISTER_DATA || null);
+    };
+    tag.onerror = function () {
+      tag.remove();
+      done(null);
+    };
+    doc.body.appendChild(tag);
+  }
+
+  /**
+   * On the plan's page: the "Progress as recorded" line hidden, the run's data read every five
+   * seconds, and the page reloaded when the progress there no longer matches the page's own, since
+   * the engine has by then drawn the page again.
+   */
+  function followProgress(doc) {
+    var drawn = doc.body.getAttribute('data-fam-progress');
+    if (drawn === null) return;
+    var lines = doc.querySelectorAll('.pl-asof');
+    for (var i = 0; i < lines.length; i++) lines[i].hidden = true;
+    var root = doc.body.getAttribute('data-fam-root') || '.';
+    setInterval(function () {
+      readData(doc, root, function (data) {
+        var now = progressOf(data);
+        if (now !== null && now !== drawn) window.location.reload();
+      });
+    }, 5000);
+  }
+
+  /**
+   * Whether an address leads to a sibling file: a relative path, neither an in-page anchor nor
+   * an address with a scheme (a web address among them), nor one from the root of a host.
+   */
+  function isSibling(href) {
+    if (typeof href !== 'string') return false;
+    var value = href.replace(/^\s+|\s+$/g, '');
+    if (value === '' || value.charAt(0) === '#' || value.charAt(0) === '/' || value.charAt(0) === '\\') return false;
+    return !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value);
+  }
+
+  /** One element put in place of another, the old one's children moved into it. */
+  function swap(old, el) {
+    while (old.firstChild) el.appendChild(old.firstChild);
+    old.parentNode.replaceChild(el, old);
+  }
+
+  /** A span carrying a link turned into the link, in a new tab with the new-tab mark. */
+  function linkSpan(doc, span) {
+    var a = part(doc, 'a', span.className);
+    a.setAttribute('href', span.getAttribute('data-href'));
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener');
+    swap(span, a);
+    a.appendChild(doc.createTextNode(' '));
+    a.appendChild(part(doc, 'span', 'fam-nt', '↗'));
+  }
+
+  /** The spans of the given kinds turned into links. */
+  function linkSpans(doc, kinds) {
+    var spans = doc.querySelectorAll('span.fam-link[data-href]');
+    for (var i = 0; i < spans.length; i++) {
+      if (kinds.indexOf(spans[i].getAttribute('data-kind')) !== -1) linkSpan(doc, spans[i]);
+    }
+  }
+
+  /** Each link to a sibling file turned into its own text, for a page that cannot tell its siblings are there. */
+  function plainSiblings(doc) {
+    var links = doc.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      if (isSibling(links[i].getAttribute('href'))) swap(links[i], part(doc, 'span', 'fs-plain'));
+    }
+  }
+
+  function start() {
+    var doc = document;
+    var body = doc.body;
+    var root = body.getAttribute('data-fam-root');
+    var facts = {
+      data: null,
+      name: body.getAttribute('data-fam-name'),
+      title: body.getAttribute('data-fam-title'),
+      page: body.getAttribute('data-fam-page'),
+      home: root === null ? null : root + '/dashboard.html',
+    };
+    bar(facts);
+    linkSpans(doc, ['web']);
+    localTimes(doc);
+    markContents(doc);
+    foldsForPrint(doc);
+    foldsForAnchors(doc);
+    followProgress(doc);
+    function arrived(data) {
+      if (!hasPages(data)) {
+        plainSiblings(doc);
+        return;
+      }
+      facts.data = data;
+      bar(facts);
+      linkSpans(doc, ['page', 'file', 'source']);
+    }
+    if (root === null) arrived(null);
+    else readData(doc, root, arrived);
+  }
+
+  if (typeof document !== 'undefined' && document.body && document.body.hasAttribute('data-fam-name')) start();
+
+  return { start: start, bar: bar, progressOf: progressOf, menuOf: menuOf, isSibling: isSibling };
+})();
+</script>
+</body>
+</html>

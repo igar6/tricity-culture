@@ -1,0 +1,492 @@
+orchestrator:
+  completed_phases: [intake, gap-analysis, ui-mockups, specification, implementation, verification, finalization]
+  failed_phases: []
+  task_ids: {}
+  started_phase: finalization
+  created: "2026-12-06T10:35:09Z"
+  policy_hash: "sha256:2430f1a2ad2982d0067885488a4c89e21ad1d7c83b115ba8f1b20acc88dfaea8"
+  options: {inputs: {task_description: "zrob mi aplikacje webowa ktora bedzie brala info z roznych stron (teatry, centra kultury, wydarzenia, bilety) i bedzie mi dawala opcje kulturalne\n  na dany czas. trojmiasto. najchetniej gdynia.", context: .maister/tasks/development/2026-12-06-kultura-trojmiasto-wydarzenia-gdynia/analysis}, html_output: true, mockup_format: html, delegation: {mode: nested, depth: 3, source: "claude default"}, e2e_enabled: true, sequential: false, skip_test_suite: true}
+  task_path: .maister/tasks/development/2026-12-06-kultura-gdynia-bilety-okolice
+  updated: "2026-12-06T16:20:37Z"
+
+task:
+  title: "Aplikacja webowa z wydarzeniami kulturalnymi w Trójmieście (głównie Gdynia)"
+  description: "zrob mi aplikacje webowa ktora bedzie brala info z roznych stron (teatry, centra kultury, wydarzenia, bilety) i bedzie mi dawala opcje kulturalne\n  na dany czas. trojmiasto. najchetniej gdynia."
+  status: completed
+
+workflow:
+  source: 'C:\Users\rygie\projects\dev-flow-lite\skills\workflow-engine\workflows\development.yml'
+  overlays: []
+  profile: null
+  graph_hash: "sha256:98cbc9896822eba25e1535a33752a809aa4f52eb4662a5bf5021c9025db5290d"
+  grammar_version: 1
+  name: development
+  nodes:
+    intake: {kind: task, status: completed, started: "2026-12-06T10:35:14Z", completed: "2026-12-06T10:44:10Z", needs: []}
+    gap-analysis: {kind: task, status: completed, started: "2026-12-06T10:44:10Z", completed: "2026-12-06T11:11:00Z", needs: [intake], values: {has_reproducible_defect: false, mockups_needed: true, risk_level: medium}}
+    tdd-red: {kind: task, status: skipped, completed: "2026-12-06T11:11:00Z", needs: [gap-analysis]}
+    tdd-red-approval: {kind: gate, status: skipped, completed: "2026-12-06T11:11:00Z", needs: [tdd-red]}
+    ui-mockups: {kind: task, status: completed, started: "2026-12-06T11:11:00Z", completed: "2026-12-06T11:16:53Z", needs: [tdd-red-approval]}
+    mockup-approval: {kind: gate, status: completed, completed: "2026-12-06T11:31:47Z", needs: [ui-mockups], reruns: {revise-mockups: ui-mockups}}
+    specification: {kind: task, status: completed, attempt: 2, started: "2026-12-06T15:29:31Z", completed: "2026-12-06T15:33:05Z", needs: [mockup-approval]}
+    planning-approval: {kind: gate, status: completed, attempt: 2, completed: "2026-12-06T15:33:55Z", needs: [specification], reruns: {revise-plan: specification}}
+    planning-approval-publish: {kind: gate, status: skipped, completed: "2026-12-06T15:33:56Z", needs: [planning-approval], reruns: {revise-plan: specification}}
+    implementation: {kind: task, status: completed, started: "2026-12-06T15:33:56Z", completed: "2026-12-06T16:19:52Z", needs: [planning-approval-publish]}
+    tdd-green: {kind: task, status: skipped, completed: "2026-12-06T16:19:52Z", needs: [implementation]}
+    verification: {kind: task, status: completed, started: "2026-12-06T16:19:52Z", completed: "2026-12-06T16:20:01Z", needs: [tdd-green]}
+    verification-approval: {kind: gate, status: completed, completed: "2026-12-06T16:20:21Z", needs: [verification], reruns: {fix-findings: verification}, sets: {continue-past-verification: {browser_tests_enabled: false}, continue-to-browser-checks: {browser_tests_enabled: true}}, values: {browser_tests_enabled: false}}
+    e2e-verification: {kind: task, status: skipped, completed: "2026-12-06T16:20:21Z", needs: [verification-approval]}
+    e2e-approval: {kind: gate, status: skipped, completed: "2026-12-06T16:20:21Z", needs: [e2e-verification]}
+    finalization: {kind: task, status: completed, started: "2026-12-06T16:20:22Z", completed: "2026-12-06T16:20:37Z", needs: [e2e-approval]}
+
+task_context:
+  work_reference:
+    path: .maister/tasks/development/2026-12-06-kultura-trojmiasto-wydarzenia-gdynia/analysis
+  task_characteristics:
+    has_reproducible_defect: false
+    modifies_existing_code: true
+    creates_new_entities: true
+    involves_data_operations: true
+    ui_heavy: true
+  risk_level: medium
+  clarifications_resolved: true
+  scope_expanded: false
+  design_resources:
+    grounding_digest: 42991afa3530f7ea2c361fac4006785ef421bd49
+    stale: false
+    bound_to:
+      - grounding pack .maister/docs/design-context (tokens from public/style.css, shell from public/index.html)
+    standards: []
+    design_skills: []
+  tech_clarified: true
+  architecture_decision: "Extend the existing zero-dependency Node app: one reader per source declaring meta.cities, read only for chosen cities; per-event city filtering with Okolice; first answer waits only for Gdynia places (~4 s) and returns pending/complete, the page polls every 2 s until complete; a front-end-only PL | EN switch from one dictionary file."
+
+node_summaries:
+  intake:
+    headline: "Brought in the earlier run's code analysis and all your answers as background."
+    summary: "The earlier run's analysis folder (code analysis, gap analysis, your clarification and scope answers) was copied in as background for this run, so those questions need not be asked again. No mockups, design links or architecture document were given, and the project has no documentation index."
+    decisions: []
+    risks: []
+    absent:
+      design_index: No mockup page or design-tool link was given.
+      architecture_context: No architecture document was given.
+    status: completed
+    artifacts:
+      - path: analysis/work-context
+        label: null
+        html: null
+  gap-analysis:
+    headline: The app works but lacks the agreed Gdynia places, ticket sites, Okolice switch and online readiness.
+    summary: "The code is unchanged since the earlier run, so its findings hold: the app assumes every extra source is in Gdynia, lets nearby towns through, shows a tick for empty sources, loses all trojmiasto.pl results when one day fails, and has no tests. No reproducible defect, so no failing test first; mockups are on because the page changes (Okolice switch, calendar button, source warnings, progressive loading) and no mockups were imported. The free hosting plan raised one new choice, answered: show the Gdynia places first after a wake-up."
+    key_files:
+      - server.js
+      - src/aggregate.js
+      - src/sources/trojmiasto.js
+      - src/sources/muzyczny.js
+      - src/sources/miejski.js
+      - src/sources/gdyniaGlowna.js
+      - src/sources/gck.js
+      - src/util.js
+      - public/app.js
+      - public/index.html
+      - public/style.css
+      - scripts/check-sources.js
+      - package.json
+      - README.md
+    primary_language: JavaScript
+    integration_points:
+      - "src/aggregate.js VENUE_SOURCES plus a ticket-source list: register 4 venue and 5 ticket readers"
+      - "src/aggregate.js getEvents: per-event city filtering with Okolice instead of the all-Gdynia assumption"
+      - "src/aggregate.js merge: priority venue > ticket site > trojmiasto.pl"
+      - "src/aggregate.js runSource: empty-source status"
+      - "src/sources/trojmiasto.js fetchRange / util.js pool: keep successful results"
+      - "src/sources/gdyniaGlowna.js, gck.js: ticket links"
+      - "server.js: okolice param, .ics, refresh throttle, Object.hasOwn, binary-safe static files, module-relative paths, progressive loading"
+      - "public/app.js + index.html: Okolice chip, city filter, prefs, calendar button, footer warning, refresh, progressive render"
+      - scripts/check-sources.js, README.md, package.json test script
+    scope_expanded: false
+    artifacts:
+      - path: analysis/gap-analysis.md
+        role: primary
+      - path: analysis/clarifications.md
+        role: review
+      - path: analysis/scope-clarifications.md
+        role: review
+    decisions:
+      - decision: "After the free host wakes up, show the Gdynia places first and add the rest as it arrives, with a 'still loading' note."
+        by: operator
+        question_id: scope-cold-start
+        question: What should the phone show while a sleeping free host reads all sites again?
+        answer: Show what is ready first, the rest arrives
+        recommended: Show what is ready first, the rest arrives
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: "Keep saved events on the app's own disk only and re-read after each restart."
+        by: operator
+        question_id: hosting-cache-store
+        question: Where to keep saved events on the free host?
+        answer: "Only the app's own disk"
+        recommended: "Only the app's own disk"
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+      - decision: "Build on the existing app: plain Node, no framework, no added libraries, one reader file per source."
+        by: run
+        rationale: "Earlier run's answer (work context scope-clarifications.md); package.json lists no dependencies."
+        question_id: scope-architecture
+      - decision: Also ingest events from ticket-selling sites.
+        by: run
+        rationale: Your earlier answer in the work context clarifications.md.
+        question_id: clarifications-tickets
+      - decision: "Ticket sites: Ebilet, Biletyna, Eventim, Kupbilecik and Alebilet."
+        by: run
+        rationale: Your earlier answer in the work context scope-clarifications.md.
+        question_id: scope-ticket-sites
+      - decision: "Nearby towns hidden unless an 'Okolice' toggle is on, off by default, saved in preferences."
+        by: run
+        rationale: Your earlier answer in the work context clarifications.md.
+        question_id: clarifications-nearby-towns
+      - decision: Ticket-site events from towns outside Trójmiasto and the six Okolice towns are dropped.
+        by: run
+        rationale: The task asks for Trójmiasto and the Okolice answer names the only extra towns.
+        question_id: scope-region-bounds
+      - decision: Online on a free hosting plan, usable on a phone; no phone redesign needed.
+        by: run
+        rationale: Your earlier answers in the work context; index.html has a viewport meta and style.css a phone layout.
+        question_id: scope-hosting
+      - decision: Add GCF cinema, Muzeum Miasta Gdyni, Muzeum Emigracji and Gdynia Arena.
+        by: run
+        rationale: Your earlier answer in the work context scope-clarifications.md.
+        question_id: scope-venues
+      - decision: "An 'add to calendar' button on each event."
+        by: run
+        rationale: Your earlier answer in the work context scope-clarifications.md.
+        question_id: scope-ics
+      - decision: The refresh button stays but works at most once every few minutes.
+        by: run
+        rationale: Your earlier answer in the work context scope-clarifications.md.
+        question_id: scope-refresh
+      - decision: Ticket links for Teatr Gdynia Główna and GCK where their sites give them.
+        by: run
+        rationale: Your earlier answer in the work context scope-clarifications.md.
+        question_id: scope-ticket-links-existing
+      - decision: A footer warning when a source returns no events.
+        by: run
+        rationale: Your earlier answer in the work context scope-clarifications.md.
+        question_id: scope-empty-source
+      - decision: Ticket-site events carry their own city and obey the city choice and Okolice.
+        by: run
+        rationale: "Follows from the Okolice answer; aggregate.js:107 assumes extra sources are in Gdynia."
+        question_id: ticket-events-city
+      - decision: No new time-picking work.
+        by: run
+        rationale: public/index.html time chips and app.js rangeFor/timeOk already cover it.
+        question_id: time-selection
+    risks:
+      - risk: On the free plan the first visit after a quiet spell is slow and saved events are lost on every restart.
+        tag: tradeoff
+      - risk: Five ticket sites bring many duplicates of the same show and some may block automated reading.
+        tag: later
+        step: specification
+        change: The specification sets the merge priority and how a blocked site degrades, and probes each site.
+      - risk: The scrapers read page layouts directly, so a site redesign silently empties a source.
+        tag: later
+        step: specification
+        change: Saved-page tests plus the footer warning for an empty source.
+    status: completed
+  ui-mockups:
+    headline: "v001 of the mockups — six screens: main page, loading after wake-up (each also on phone), event card and footer."
+    summary: "Open analysis/design-context/mockups/versions/v001/index.html. The main page gains a dashed '+ Okolice' chip after the cities and a '📅 Do kalendarza' button on every card; the loading screen shows Gdynia places first with a 'Wczytuję dalej…' bar naming the sources still loading; the card page shows every card state including Teatr Gdynia Główna with Bilety; the footer groups Gdynia places and listing/ticket sites, marks an empty source with '⚠ 0 wydarzeń' and locks the refresh button for a few minutes after use. Pictures of v001: 0 taken, 0 copied, 6 not pictured (6 no-browser-tool)."
+    format: html
+    fidelity: sketch
+    components:
+      - chip-okolice
+      - tag-okolice
+      - partial-loading-bar
+      - btn-calendar
+      - source-warning
+      - refresh-throttled
+    screen_count: 6
+    component_count: 6
+    index_path: analysis/design-context/INDEX.md
+    notes:
+      - Built the grounding pack at .maister/docs/design-context; commit it so later turns and machines reuse it.
+      - Bound to the grounding pack (digest 42991afa); no standards index and no design skills.
+      - Sources on cards and in the footer are illustrative.
+      - "No browser tool: every screen was compared with its reference page in the markup; dropped states were put back."
+    artifacts:
+      - path: analysis/design-context/mockups/versions/v001/index.html
+        role: primary
+      - path: analysis/design-context/INDEX.md
+        role: review
+      - path: analysis/design-context
+        label: null
+        html: null
+    decisions: []
+    risks:
+      - risk: "Pictures of v001: 0 taken, 0 copied, 6 not pictured (6 no-browser-tool)."
+        tag: followup
+        change: "Run /dev-flow-lite:mockup-studio --capture to take the pictures where a browser tool is available."
+      - risk: The pages were not looked at in a browser, so a layout slip at phone width could go unnoticed.
+        tag: open
+        change: Open the gallery and send the screens back with a note on anything that looks wrong.
+    status: completed
+  mockup-approval:
+    decisions:
+      - option: continue-to-specification
+        decision: Continue to the specification
+        by: operator
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+    status: completed
+  specification:
+    headline: "20 requirements in 13 task groups over 5 waves, now with a simple PL | EN switch for the page's own texts."
+    summary: "Changed after your note: a 'PL | EN' switch in the header translates every interface text (filters, buttons, footer, messages, dates) from one small dictionary file, Polish by default and saved in the browser; event titles and venues stay as the sources give them; no server change. It is folded into the page group (11), which now has 11 steps. Everything else is unchanged: 4 new Gdynia, 9 Gdańsk and 5 Sopot places, 5 ticket sites, Okolice, calendar button, ticket links for Teatr Gdynia Główna and GCK, empty-source warnings, a 5-minute refresh lock, Gdynia-first loading and Render setup. Groups: 1 test setup and server fixes; 2 aggregation core; 3 ticket links; 4 Gdynia places; 5 ticket sites; 6 Gdańsk theatres and music; 7 Gdańsk clubs and culture centres; 8 Sopot places; 9 source registration; 10 calendar file; 11 the page and PL | EN switch; 12 Render and README; 13 test review. Complexity high."
+    task_group_count: 13
+    stories: []
+    artifacts:
+      - path: implementation/spec.md
+        role: primary
+        html: implementation/spec.html
+      - path: implementation/implementation-plan.md
+        role: primary
+        html: implementation/implementation-plan.html
+      - path: implementation/visual-coverage.md
+        role: review
+      - path: analysis/requirements.md
+        role: review
+      - path: analysis/technical-clarifications.md
+        role: review
+    decisions:
+      - decision: Read JavaScript-rendered sites through internal JSON or JSON-LD, never a headless browser.
+        by: operator
+        question_id: tech-js-sources
+        question: What to do with pages that only show events after running JavaScript?
+        answer: Look for their internal JSON data, no browser
+        recommended: Look for their internal JSON data, no browser
+        as_recommended: true
+        actor:
+          kind: person
+          id: Iga Rygielska
+        answered_by: Iga Rygielska
+        via: terminal
+      - decision: "Prepare the app for Render's free plan."
+        by: operator
+        question_id: tech-hosting-target
+        question: Which free host to prepare the app for?
+        answer: Render
+        recommended: Render
+        as_recommended: true
+        actor:
+          kind: person
+          id: Iga Rygielska
+        answered_by: Iga Rygielska
+        via: terminal
+      - decision: "Add Gdańsk places as their own sources: Teatr Wybrzeże, Gdański Teatr Szekspirowski, Opera Bałtycka, Filharmonia Bałtycka, Teatr Miniatura, Klub Żak, Nadbałtyckie Centrum Kultury, B90, Stary Maneż."
+        by: operator
+        question_id: scope-gdansk-venues
+        question: Should Gdańsk places get their own sources, beyond trojmiasto.pl and ticket sites?
+        answer: "Yes: the seven suggested plus B90 and Stary Maneż"
+        recommended: Leave Gdańsk to trojmiasto.pl and ticket sites for now
+        as_recommended: false
+        actor:
+          kind: person
+          id: Iga Rygielska
+        answered_by: Iga Rygielska
+        via: terminal
+      - decision: "Add Sopot places as their own sources: Teatr Atelier, Państwowa Galeria Sztuki, Opera Leśna, Muzeum Sopotu, Dworek Sierakowskich; Wybrzeże's Scena Kameralna counts as Sopot."
+        by: operator
+        question_id: scope-sopot-venues
+        question: Same for Sopot?
+        answer: Yes, the same for Sopot
+        recommended: Leave Sopot to trojmiasto.pl and ticket sites for now
+        as_recommended: false
+        actor:
+          kind: person
+          id: Iga Rygielska
+        answered_by: Iga Rygielska
+        via: terminal
+      - decision: Place readers declare their cities and are read only when one is chosen; every event is filtered by its own city plus Okolice.
+        by: run
+        rationale: Follows from the Okolice and Gdynia-first answers; keeps Gdynia-only visits as fast as today.
+        question_id: approach-city-scoped-readers
+      - decision: Readers never edit aggregate.js; one small group registers all sources after the readers are built.
+        by: run
+        rationale: Lets the seven reader groups run in parallel without touching the same file.
+        question_id: plan-registration-order
+      - decision: The calendar file waits for the aggregation core, and the whole page, language switch included, is one group.
+        by: run
+        rationale: Both calendar and core edit server.js; every page change, the switch included, edits public/app.js and index.html.
+        question_id: plan-shared-files
+    risks:
+      - risk: "Some of the 23 new sites may be unreadable without a browser and will show '⚠ 0 wydarzeń' from the start."
+        tag: later
+        step: implementation
+        change: Each reader is probed live; an unreadable one ships empty and is listed as deferred in the README.
+      - risk: The same show on several ticket sites may still appear twice, or two different shows may be joined.
+        tag: later
+        step: verification
+        change: Merge tests use real titles from saved pages.
+      - risk: With Okolice on, nearby towns may look thin, because trojmiasto.pl is not read for them; only ticket sites bring their events.
+        tag: open
+        change: Also read trojmiasto.pl for Rumia, Reda, Wejherowo, Pruszcz, Kosakowo and Żukowo when Okolice is on.
+      - risk: "The 4-second first answer, 2-second polling and 90-second polling cap are the specification's own choices."
+        tag: open
+        change: Change the numbers if loading feels too slow or too chatty on the phone.
+      - risk: In English, event titles, venues and source names stay Polish, and an interface text the dictionary misses shows in Polish.
+        tag: tradeoff
+      - risk: The PL | EN switch and the Gdańsk and Sopot footer groups are not drawn in the mockups; they reuse the existing chip and footer styles.
+        tag: tradeoff
+      - risk: "Many readers mean ongoing upkeep: a site redesign empties its source until the reader is fixed."
+        tag: tradeoff
+    delegated:
+      - specification-creator
+    status: completed
+  planning-approval:
+    decisions:
+      - option: revise-plan
+        answered_by: Iga Rygielska
+        via: terminal
+        at: "2026-12-06T15:29:28Z"
+        attempt: 1
+        reruns: specification
+        note: chce tez zeby byla opcja zmiany jezyka na angielski (na froncie tylko). prosto to zrob.
+        actor:
+          kind: person
+          id: Iga Rygielska
+        decision: Revise the specification or plan
+        by: operator
+      - option: continue-to-implementation
+        decision: Continue to the implementation
+        by: operator
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+    status: completed
+  implementation:
+    task_groups:
+      - group: 1
+        wave: 1
+        standards_applied: null
+      - group: 2
+        wave: 2
+        standards_applied: null
+      - group: 3
+        wave: 2
+        standards_applied: []
+      - group: 4
+        wave: 2
+        standards_applied: []
+      - group: 5
+        wave: 2
+        standards_applied: []
+      - group: 6
+        wave: 2
+        standards_applied: []
+      - group: 7
+        wave: 2
+        standards_applied: []
+      - group: 8
+        wave: 2
+        standards_applied: []
+      - group: 9
+        wave: 3
+        standards_applied: []
+      - group: 10
+        wave: 3
+        standards_applied: []
+      - group: 11
+        wave: 4
+        standards_applied: []
+      - group: 12
+        wave: 4
+        standards_applied: []
+    headline: All 13 task groups landed; 78 of 79 tests pass, 1 marked as a known limitation, 0 fail.
+    summary: "Groups 1-13 done: test setup and server fixes, aggregation core, ticket links, 4 Gdynia, 9 Gdańsk and 5 Sopot places, 5 ticket sites, registration, calendar file, the page with PL | EN, Render and README, test review. Full suite run in the main session: 79 tests, 78 pass, 0 fail, 1 todo. Models: host default for all groups (dispatch-model failed to load)."
+    decisions: []
+    risks:
+      - risk: The same show can appear twice when a ticket site adds the company name to the title (e.g. Między nami psami from GCK and Biletyna).
+        tag: followup
+        change: Improve titlesMatch to strip company names or compare shared words, then remove the todo in test/gaps.test.js.
+      - risk: The page has not been seen in a real browser against the running server.
+        tag: open
+        change: "Run npm start and open http://localhost:3000."
+    status: completed
+    artifacts:
+      - path: implementation/work-log.md
+        label: null
+        html: null
+  verification:
+    headline: Tests pass (78 of 79, 0 fail); the code reviews were not run because the budget ran out.
+    summary: "The full suite ran in the main session: 79 tests, 78 pass, 0 fail, 1 todo for a known duplicate-title limitation. You asked to close the flow on the remaining budget, so the three code reviews (spec conformance, code risk, simplicity) and their fix loop were not run. No browser tool in this session."
+    decisions:
+      - decision: Close verification on the test suite alone, without the code reviews, to finish on the remaining budget.
+        by: operator
+        question_id: verification-go-on
+        question: How to go on with almost no budget left?
+        answer: Go on and close the whole flow
+        recommended: Go on and close the whole flow
+        as_recommended: true
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+    risks:
+      - risk: No code review checked the change against the spec, for risks or for needless complexity.
+        tag: followup
+        change: Run a verification later, for example /code-review on the change.
+      - risk: The same show can still appear twice when a ticket site adds the company name to the title.
+        tag: followup
+        change: Improve titlesMatch and remove the todo in test/gaps.test.js.
+    recommends:
+      option: continue-past-verification
+      reason: No browser tool in this session, and you asked to close the flow on the remaining budget.
+    status: completed
+  verification-approval:
+    decisions:
+      - option: continue-past-verification
+        decision: Continue without browser checks
+        by: operator
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+    status: completed
+  finalization:
+    headline: The app is extended and its tests pass; code reviews and a browser check are left for later.
+    summary: All 13 task groups landed and 78 of 79 tests pass (1 known limitation). The code reviews, browser checks and the change explainer were skipped to finish on the remaining budget, at your request. The commit message is in commit-message.txt; the project is not a git repository yet.
+    decisions:
+      - decision: Skip the change explainer and the standard-candidate consolidation to save budget.
+        by: operator
+        answered_by: Iga Rygielska
+        via: terminal
+        actor:
+          kind: person
+          id: Iga Rygielska
+    risks:
+      - risk: No code review checked the change.
+        tag: followup
+      - risk: The page has not been seen in a real browser against the running server.
+        tag: open
+      - risk: One standard candidate from the work log (browser scripts testable without the DOM) was not filed.
+        tag: open
+    absent:
+      explainer: Skipped to finish on the remaining budget, at your request.
+    status: completed
+
+project_context:
+  project_doc_paths: []

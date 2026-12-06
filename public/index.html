@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="page.title">Kultura Trójmiasto – co dziś w Gdyni?</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div>
+        <h1>Kultura <span>Trójmiasto</span></h1>
+        <p class="sub" data-i18n="page.sub">Teatry, koncerty, wystawy i wydarzenia z kilku źródeł naraz. Najpierw Gdynia.</p>
+      </div>
+      <div class="chips lang" id="lang" role="group" data-i18n-attr="aria-label:lang.label" aria-label="Język">
+        <button data-lang="pl" lang="pl">PL</button><span class="bar" aria-hidden="true">|</span><button data-lang="en" lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="wrap">
+      <div class="row">
+        <span class="label" data-i18n="label.when">Kiedy</span>
+        <div class="chips" id="when">
+          <button data-when="now" data-i18n="when.now">Teraz</button>
+          <button data-when="today" data-i18n="when.today">Dziś</button>
+          <button data-when="tomorrow" data-i18n="when.tomorrow">Jutro</button>
+          <button data-when="weekend" data-i18n="when.weekend">Weekend</button>
+          <button data-when="week" data-i18n="when.week">7 dni</button>
+          <button data-when="custom" data-i18n="when.custom">Zakres…</button>
+        </div>
+        <div class="range" id="customRange" hidden>
+          <input type="date" id="from"> – <input type="date" id="to">
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label" data-i18n="label.part">Pora</span>
+        <div class="chips" id="daypart">
+          <button data-part="all" data-i18n="part.all">Cały dzień</button>
+          <button data-part="morning" data-i18n="part.morning">Rano (do 12)</button>
+          <button data-part="afternoon" data-i18n="part.afternoon">Popołudnie (12–17)</button>
+          <button data-part="evening" data-i18n="part.evening">Wieczór (od 17)</button>
+        </div>
+        <div class="range">
+          <span data-i18n="range.from">od</span> <input type="time" id="tFrom"> <span data-i18n="range.to">do</span> <input type="time" id="tTo">
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label" data-i18n="label.where">Gdzie</span>
+        <div class="chips" id="cities">
+          <button data-city="gdynia">Gdynia</button>
+          <button data-city="sopot">Sopot</button>
+          <button data-city="gdansk">Gdańsk</button>
+          <span class="sep"></span>
+          <button id="okolice" class="okolice" data-i18n="okolice.chip" data-i18n-attr="title:okolice.title" title="Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo">+ Okolice</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="label" data-i18n="label.what">Co</span>
+        <div class="chips small" id="cats"></div>
+      </div>
+
+      <div class="row">
+        <input type="search" id="q" data-i18n-attr="placeholder:search.placeholder" placeholder="Szukaj: tytuł, miejsce…">
+        <label class="tog"><input type="checkbox" id="kids"> <span data-i18n="tog.kids">dla dzieci</span></label>
+        <label class="tog"><input type="checkbox" id="tickets"> <span data-i18n="tog.tickets">tylko z biletem online</span></label>
+        <label class="tog"><input type="checkbox" id="hideClosed" checked> <span data-i18n="tog.hideClosed">ukryj pokazy szkolne</span></label>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div id="summary" class="summary"></div>
+    <div id="partial" class="partial" hidden></div>
+    <details id="ongoingBox" class="ongoing" hidden>
+      <summary></summary>
+      <ul id="ongoing" class="list"></ul>
+    </details>
+    <div id="results"></div>
+  </main>
+
+  <footer class="wrap foot">
+    <div id="sources"></div>
+    <div class="refresh-box">
+      <button id="refresh" class="ghost" data-i18n="refresh">Odśwież dane ze stron</button>
+      <small id="refreshNote"></small>
+    </div>
+  </footer>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
