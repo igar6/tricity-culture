@@ -1,0 +1,20 @@
+{
+  "latest": "v001",
+  "versions": [
+    {
+      "version": "v001",
+      "created": "2026-12-06T11:16:34Z",
+      "note": "Okolice chip, add-to-calendar button, ticket sites and empty-source warning in the footer, throttled refresh, progressive loading after a wake-up. Phone-first; Polish UI.",
+      "parent": null,
+      "changed": [
+        "strona-glowna",
+        "strona-glowna-telefon",
+        "wczytywanie-po-wybudzeniu",
+        "wczytywanie-po-wybudzeniu-telefon",
+        "karta-wydarzenia",
+        "stopka-ze-statusem-zrodel"
+      ],
+      "format": "html"
+    }
+  ]
+}

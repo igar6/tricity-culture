@@ -1,0 +1,107 @@
+{
+  "version": "v001",
+  "created": "2026-12-06T11:16:34Z",
+  "note": "Okolice chip, add-to-calendar button, ticket sites and empty-source warning in the footer, throttled refresh, progressive loading after a wake-up. Phone-first; Polish UI.",
+  "parent": null,
+  "format": "html",
+  "fidelity": "sketch",
+  "screens": [
+    {
+      "slug": "strona-glowna",
+      "title": "Strona główna",
+      "changed": true,
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "phone": "strona-glowna-telefon",
+      "page": "strona-glowna.html",
+      "captures": [
+        {
+          "width": 1280,
+          "file": "captures/strona-glowna-1280.png"
+        }
+      ],
+      "notes": "Main page with the \"+ Okolice\" chip after the cities, the new venues and ticket sites in results, a calendar button on each card and the grouped source footer."
+    },
+    {
+      "slug": "strona-glowna-telefon",
+      "title": "Strona główna na telefonie",
+      "changed": true,
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "page": "strona-glowna-telefon.html",
+      "captures": [
+        {
+          "width": 390,
+          "file": "captures/strona-glowna-telefon-390.png"
+        }
+      ],
+      "notes": "The same main page at 390 wide: labels above the chips, card actions in a row under the text."
+    },
+    {
+      "slug": "wczytywanie-po-wybudzeniu",
+      "title": "Wczytywanie po uśpieniu hostingu",
+      "changed": true,
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "phone": "wczytywanie-po-wybudzeniu-telefon",
+      "page": "wczytywanie-po-wybudzeniu.html",
+      "captures": [
+        {
+          "width": 1280,
+          "file": "captures/wczytywanie-po-wybudzeniu-1280.png"
+        }
+      ],
+      "notes": "First visit after the free host slept: Gdynia places show within seconds, a \"Wczytuję dalej…\" bar names the sources still loading."
+    },
+    {
+      "slug": "wczytywanie-po-wybudzeniu-telefon",
+      "title": "Wczytywanie po uśpieniu na telefonie",
+      "changed": true,
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "page": "wczytywanie-po-wybudzeniu-telefon.html",
+      "captures": [
+        {
+          "width": 390,
+          "file": "captures/wczytywanie-po-wybudzeniu-telefon-390.png"
+        }
+      ],
+      "notes": "The progressive-loading state at 390 wide."
+    },
+    {
+      "slug": "karta-wydarzenia",
+      "title": "Karta wydarzenia",
+      "changed": true,
+      "existing": "Karta wydarzenia",
+      "base": "karta-wydarzenia",
+      "page": "karta-wydarzenia.html",
+      "captures": [
+        {
+          "width": 1280,
+          "file": "captures/karta-wydarzenia-1280.png"
+        }
+      ],
+      "notes": "Card states: tickets with price and calendar, Teatr Gdynia Główna now with Bilety, no online ticket, cancelled, and a nearby-town card."
+    },
+    {
+      "slug": "stopka-ze-statusem-zrodel",
+      "title": "Stopka ze statusem źródeł",
+      "changed": true,
+      "existing": "Stopka ze statusem źródeł",
+      "base": "stopka-ze-statusem-zrodel",
+      "page": "stopka-ze-statusem-zrodel.html",
+      "captures": [
+        {
+          "width": 1280,
+          "file": "captures/stopka-ze-statusem-zrodel-1280.png"
+        }
+      ],
+      "notes": "Footer: sources grouped into Gdynia places and listing/ticket sites, ⚠ for a source with 0 events, ✗ for an error, refresh button locked for a few minutes after use."
+    }
+  ],
+  "grounding_digest": "42991afa3530f7ea2c361fac4006785ef421bd49",
+  "grounding_stale": false,
+  "reuse": [
+    "Chips, tags, Bilety button, card grid and footer come from public/style.css unchanged; the calendar button is a new outlined variant of .buy."
+  ]
+}

@@ -1,0 +1,13 @@
+Rozbudowa: więcej miejsc w Trójmieście, serwisy biletowe, Okolice, kalendarz, PL | EN
+
+- Nowe źródła: 4 miejsca w Gdyni (GCF, Muzeum Miasta Gdyni, Muzeum Emigracji,
+  Gdynia Arena), 9 w Gdańsku, 5 w Sopocie oraz Ebilet, Biletyna, Eventim,
+  Kupbilecik i Alebilet.
+- Każde wydarzenie ma własne miasto; przełącznik „Okolice” (Rumia, Reda,
+  Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo), domyślnie wyłączony.
+- Scalanie duplikatów: miejsce > serwis biletowy > trojmiasto.pl.
+- Przycisk „Do kalendarza” (.ics), linki do biletów dla Teatru Gdynia Główna
+  i GCK, ostrzeżenie „⚠ 0 wydarzeń”, odświeżanie najwyżej raz na 5 minut.
+- Stopniowe wczytywanie: najpierw Gdynia, reszta dochodzi.
+- Przełącznik języka PL | EN (tylko interfejs).
+- Poprawki serwera, testy node --test (79), render.yaml i README.

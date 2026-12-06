@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strona główna</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+    /* Mockup content: the viewer's container only, never a screen's own <main>.
+       It draws nothing around a screen, so the screen fills the page at the app's own width and background.
+       Each value is stated because the container is a <main> too: a screen's own main rule would else reach it. */
+    #mockup-container {
+      display: block;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      min-height: 300px;
+      position: relative;
+    }
+    /* A screen's phone version is drawn at a phone's width, centred, however wide the window. */
+    body.phone > #mockup-container { width: 390px; max-width: 100%; margin: 0 auto; }
+    /* A bare fragment has no frame of its own: only it keeps off the page's edge. */
+    #mockup-content:not(:has(header, main)) { padding: 1.5rem; }
+
+    /* A page opened at its still, <slug>.html#still, is the page after its motion has ended: every animation
+       has run to its end at once, once, with no delay, and nothing eases or scrolls smoothly. The same holds
+       under the system's reduced-motion setting. A style rule and no script, so it holds where no script runs. */
+    :root:has(#still:target), :root:has(#still:target) *,
+    :root:has(#still:target) *::before, :root:has(#still:target) *::after {
+      animation-delay: 0s !important;
+      animation-duration: 0.001s !important;
+      animation-iteration-count: 1 !important;
+      transition-delay: 0s !important;
+      transition-duration: 0s !important;
+      scroll-behavior: auto !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-delay: 0s !important;
+        animation-duration: 0.001s !important;
+        animation-iteration-count: 1 !important;
+        transition-delay: 0s !important;
+        transition-duration: 0s !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="still"></div>
+  <main id="mockup-container"><style>:root {
+  --bg: #f6f4ef; --card: #fff; --ink: #1d2433; --muted: #667085; --line: #e4e1d8;
+  --accent: #0b6e8a; --accent-soft: #e3f1f5; --warm: #c2551b; --radius: 12px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink); background: var(--bg);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+a { color: var(--accent); }
+.top { background: var(--accent); color: #fff; padding: 22px 0 18px; }
+.top h1 { margin: 0; font-size: 1.7rem; letter-spacing: -.01em; }
+.top h1 span { font-weight: 400; opacity: .8; }
+.top .sub { margin: 4px 0 0; opacity: .85; }
+.controls { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 4px 0; }
+.label { width: 52px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button, .ghost { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .9rem; }
+.chips.small button { padding: 4px 10px; font-size: .84rem; }
+.chips button:hover, .ghost:hover { border-color: var(--accent); }
+.chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chips button .n { opacity: .6; margin-left: 4px; font-size: .8em; }
+.chips .sep { width: 1px; background: var(--line); margin: 2px 4px; }
+.chips button.okolice { border-style: dashed; color: var(--muted); }
+.chips button.okolice.on { border-style: solid; color: #fff; }
+.range { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; }
+input[type=date], input[type=time], input[type=search] { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+input[type=search] { flex: 1 1 220px; min-width: 180px; }
+.tog { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.summary { margin: 18px 0 8px; color: var(--muted); }
+.summary.loading::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.partial { margin: 8px 0; padding: 8px 12px; background: var(--accent-soft); color: var(--accent); border-radius: 8px; font-size: .88rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.partial::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+.partial .pend { color: var(--muted); }
+.day { margin: 22px 0 8px; font-size: 1.05rem; background: var(--bg); padding: 6px 0; }
+.day small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ev { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.ev.cancelled { opacity: .5; }
+.ev.cancelled .title { text-decoration: line-through; }
+.time { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.time small { display: block; font-weight: 400; color: var(--muted); font-size: .75rem; }
+.title { font-weight: 600; text-decoration: none; color: var(--ink); }
+.title:hover { color: var(--accent); }
+.meta { margin-top: 3px; color: var(--muted); font-size: .88rem; }
+.tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: .74rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tag.src { background: #f0eee8; color: var(--muted); text-decoration: none; }
+.tag.src:hover { color: var(--ink); }
+.tag.kid { background: #fdeee4; color: var(--warm); }
+.side { text-align: right; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.price { font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.buy { font-size: .85rem; text-decoration: none; background: var(--warm); color: #fff; padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
+.buy:hover { filter: brightness(1.1); }
+.cal { font-size: .85rem; text-decoration: none; background: var(--card); color: var(--accent); border: 1px solid var(--line); padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+.cal:hover { border-color: var(--accent); }
+.ongoing { margin: 10px 0 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+.ongoing summary { cursor: pointer; font-weight: 600; }
+.ongoing .list { margin-top: 10px; }
+.ongoing .ev { grid-template-columns: 1fr auto; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0 4px; }
+.empty { padding: 30px; text-align: center; color: var(--muted); background: var(--card); border-radius: var(--radius); border: 1px dashed var(--line); }
+.foot { margin: 40px auto 30px; color: var(--muted); font-size: .82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+.foot .ok { color: #2f7d32; }
+.foot .err { color: #b42318; }
+.foot .warn { color: var(--warm); }
+.foot .grp { display: block; margin-top: 4px; }
+.foot .grp b { font-weight: 600; color: var(--ink); }
+.ghost[disabled] { opacity: .55; cursor: not-allowed; }
+.ghost[disabled]:hover { border-color: var(--line); }
+.refresh-box { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.refresh-box small { color: var(--muted); }
+.ref-state { margin: 34px 0 6px; font: 600 .72rem/1.4 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; color: #9a8f7a; border-top: 1px dashed #cfc8b8; padding-top: 10px; }
+@media (max-width: 640px) {
+  .label { width: 100%; }
+  .ev { grid-template-columns: 52px 1fr; }
+  .side { grid-column: 2; flex-direction: row; justify-content: flex-start; align-items: center; flex-wrap: wrap; }
+  .controls { position: static; }
+  .refresh-box { align-items: flex-start; }
+}
+</style>
+<div id="mockup-content"><header class="top"><div class="wrap"><h1>Kultura <span>Trójmiasto</span></h1><p class="sub">Teatry, koncerty, wystawy i wydarzenia z kilku źródeł naraz. Najpierw Gdynia.</p></div></header><section class="controls"><div class="wrap">
+<div class="row"><span class="label">Kiedy</span><div class="chips"><button>Teraz</button><button class="on">Dziś</button><button>Jutro</button><button>Weekend</button><button>7 dni</button><button>Zakres…</button></div></div>
+<div class="row"><span class="label">Pora</span><div class="chips"><button class="on">Cały dzień</button><button>Rano (do 12)</button><button>Popołudnie (12–17)</button><button>Wieczór (od 17)</button></div><div class="range">od <input type="time"> do <input type="time"></div></div>
+<div class="row"><span class="label">Gdzie</span><div class="chips"><button class="on">Gdynia</button><button>Sopot</button><button>Gdańsk</button><span class="sep"></span><button class="okolice" title="Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo">+ Okolice</button></div></div>
+<div class="row"><span class="label">Co</span><div class="chips small" style="flex:1"><button>Teatr<span class="n">11</span></button><button>Koncerty<span class="n">6</span></button><button>Wystawy<span class="n">5</span></button><button>Film<span class="n">4</span></button><button>Dla dzieci<span class="n">5</span></button><button>Spotkania<span class="n">2</span></button><button>Sport<span class="n">1</span></button></div></div>
+<div class="row"><input type="search" placeholder="Szukaj: tytuł, miejsce…"><label class="tog"><input type="checkbox"> dla dzieci</label><label class="tog"><input type="checkbox"> tylko z biletem online</label><label class="tog"><input type="checkbox" checked> ukryj pokazy szkolne</label></div>
+</div></section><main class="wrap">
+<div class="summary">14 wydarzeń o konkretnej godzinie + 4 trwających · niedziela, 6 grudnia</div>
+<details class="ongoing"><summary>Trwające w tym czasie: wystawy, iluminacje, jarmarki… (4)</summary><ul class="list">
+<li class="ev"><div><a class="title" href="#">Wystawa MODLITWA O WSCHODZIE SŁOŃCA</a><div class="meta">Konsulat Kultury · Gdynia · do 31 grudnia</div><div class="tags"><span class="tag">Wystawy</span><a class="tag src" href="#">Gdyńskie Centrum Kultury / Konsulat Kultury ↗</a></div></div><div class="side"><span class="price">wstęp wolny</span><a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a></div></li>
+<li class="ev"><div><a class="title" href="#">Gdynia – miasto z morza i marzeń (wystawa stała)</a><div class="meta">Muzeum Miasta Gdyni · Gdynia</div><div class="tags"><span class="tag">Wystawy</span><a class="tag src" href="#">Muzeum Miasta Gdyni ↗</a></div></div><div class="side"><span class="price">15 zł</span></div></li>
+<li class="ev"><div><a class="title" href="#">Wystawa stała: Dworzec Morski</a><div class="meta">Muzeum Emigracji · Gdynia</div><div class="tags"><span class="tag">Wystawy</span><a class="tag src" href="#">Muzeum Emigracji ↗</a></div></div><div class="side"><span class="price">20 zł</span><a class="buy" href="#">Bilety</a></div></li>
+</ul></details>
+<div id="results"><h2 class="day">Dziś, niedziela, 6 grudnia<small>6 wydarzeń</small></h2><ul class="list"><li class="ev"><div class="time">11:00</div><div><a class="title" href="#">Mikołajki z muzyczną bajką „Majka z Kajtkiem jadą trajtkiem”</a><div class="meta">Konsulat Kultury · Gdynia</div><div class="tags"><span class="tag">Dla dzieci</span><a class="tag src" href="#">Gdyńskie Centrum Kultury / Konsulat Kultury ↗</a><a class="tag src" href="#">trojmiasto.pl ↗</a></div></div><div class="side"><a class="buy" href="#">Bilety</a><a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a></div></li><li class="ev"><div class="time">12:00</div><div><a class="title" href="#">Piotruś pan</a><div class="meta">Teatr Muzyczny · Duża Scena · Gdynia</div><div class="tags"><span class="tag">Teatr</span><a class="tag src" href="#">Teatr Muzyczny Gdynia ↗</a><a class="tag src" href="#">Ebilet ↗</a></div></div><div class="side"><span class="price">od 79 zł</span><a class="buy" href="#">Bilety</a><a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a></div></li><li class="ev"><div class="time">16:30</div><div><a class="title" href="#">Pokaz filmowy: „Rejs”</a><div class="meta">Gdyńskie Centrum Filmowe · Sala Warszawa · Gdynia</div><div class="tags"><span class="tag">Film</span><a class="tag src" href="#">Gdyńskie Centrum Filmowe ↗</a></div></div><div class="side"><span class="price">22 zł</span><a class="buy" href="#">Bilety</a><a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a></div></li><li class="ev"><div class="time">17:00</div><div><a class="title" href="#">Bankiet</a><div class="meta">Teatr Miejski · mała scena · Gdynia</div><div class="tags"><span class="tag">Teatr</span><a class="tag src" href="#">Teatr Miejski Gdynia ↗</a><a class="tag src" href="#">trojmiasto.pl ↗</a><a class="tag src" href="#">Biletyna ↗</a></div></div><div class="side"><span class="price">od 90 zł</span><a class="buy" href="#">Bilety</a><a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a></div></li><li class="ev"><div class="time">19:00<small>do 21:30</small></div><div><a class="title" href="#">Kwiat Jabłoni – trasa zimowa</a><div class="meta">Gdynia Arena · Gdynia</div><div class="tags"><span class="tag">Koncerty</span><a class="tag src" href="#">Gdynia Arena ↗</a><a class="tag src" href="#">Eventim ↗</a><a class="tag src" href="#">Kupbilecik ↗</a></div></div><div class="side"><span class="price">od 129 zł</span><a class="buy" href="#">Bilety</a><a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a></div></li><li class="ev cancelled"><div class="time">18:00<small>do 20:00</small></div><div><a class="title" href="#">Warsztaty ceramiczne – bombki</a><div class="meta">Klub Garnizon · Gdynia</div><div class="tags"><span class="tag">Warsztaty</span><span class="tag kid">odwołane</span><a class="tag src" href="#">trojmiasto.pl ↗</a></div></div><div class="side"><span class="price">od 60 zł</span></div></li></ul></div>
+<div class="ref-state">Stan: włączone „Okolice” — dochodzą wydarzenia z Rumi, Redy, Wejherowa, Pruszcza, Kosakowa i Żukowa, oznaczone tagiem „okolice”</div>
+<div class="row"><span class="label">Gdzie</span><div class="chips"><button class="on">Gdynia</button><button>Sopot</button><button>Gdańsk</button><span class="sep"></span><button class="okolice on">+ Okolice</button></div></div>
+<ul class="list"><li class="ev"><div class="time">18:30</div><div><a class="title" href="#">Koncert kolęd – Chór Akord</a><div class="meta">Stacja Kultura · Rumia</div><div class="tags"><span class="tag">Koncerty</span><span class="tag kid">okolice</span><a class="tag src" href="#">Alebilet ↗</a></div></div><div class="side"><span class="price">od 30 zł</span><a class="buy" href="#">Bilety</a><a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a></div></li></ul>
+<div class="ref-state">Stan: pusta lista (żadne wydarzenie nie pasuje do filtrów)</div>
+<div class="summary">0 wydarzeń o konkretnej godzinie + 0 trwających · niedziela, 6 grudnia</div>
+<div class="empty">Nic nie pasuje do filtrów. Spróbuj poszerzyć porę dnia, dodać miasto, włączyć „Okolice” albo wyczyścić kategorie.</div>
+<div class="ref-state">Stan: Kiedy = Zakres… (pole zakresu dat widoczne), kategoria wybrana</div>
+<div class="row"><span class="label">Kiedy</span><div class="chips"><button>Teraz</button><button>Dziś</button><button>Jutro</button><button>Weekend</button><button>7 dni</button><button class="on">Zakres…</button></div><div class="range"><input type="date" value="2026-12-06"> – <input type="date" value="2026-12-12"></div></div>
+<div class="row"><span class="label">Co</span><div class="chips small" style="flex:1"><button class="on">Teatr<span class="n">11</span></button><button>Koncerty<span class="n">6</span></button><button>Wystawy<span class="n">5</span></button></div></div>
+</main><footer class="wrap foot"><div id="sources">
+<span class="grp"><b>Miejsca w Gdyni:</b> <a href="#">Teatr Miejski</a> <span class="ok">✓</span> · <a href="#">Teatr Muzyczny</a> <span class="ok">✓</span> · <a href="#">Teatr Gdynia Główna</a> <span class="ok">✓</span> · <a href="#">GCK / Konsulat Kultury</a> <span class="ok">✓</span> · <a href="#">Gdyńskie Centrum Filmowe</a> <span class="ok">✓</span> · <a href="#">Muzeum Miasta Gdyni</a> <span class="ok">✓</span> · <a href="#">Muzeum Emigracji</a> <span class="ok">✓</span> · <a href="#">Gdynia Arena</a> <span class="warn" title="Strona odpowiedziała, ale nie znaleziono żadnych wydarzeń">⚠ 0 wydarzeń</span></span>
+<span class="grp"><b>Serwisy:</b> <a href="#">trojmiasto.pl</a> <span class="ok">✓</span> · <a href="#">Ebilet</a> <span class="ok">✓</span> · <a href="#">Biletyna</a> <span class="ok">✓</span> · <a href="#">Eventim</a> <span class="err">✗ błąd</span> · <a href="#">Kupbilecik</a> <span class="ok">✓</span> · <a href="#">Alebilet</a> <span class="ok">✓</span></span>
+</div><div class="refresh-box"><button class="ghost">Odśwież dane ze stron</button><small>Dane z 14:20</small></div></footer></div></main>
+</body>
+</html>

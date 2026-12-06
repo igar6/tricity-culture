@@ -1,0 +1,119 @@
+const UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+
+export async function fetchText(url) {
+  const res = await fetch(url, {
+    headers: { 'User-Agent': UA, 'Accept-Language': 'pl-PL,pl;q=0.9' },
+    signal: AbortSignal.timeout(25000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} dla ${url}`);
+  return res.text();
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', bdquo: '„', rdquo: '”', ldquo: '“', oacute: 'ó', Oacute: 'Ó' };
+
+export function decodeEntities(s = '') {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n] ?? m);
+}
+
+export function stripTags(s = '') {
+  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+
+export const pad = (n) => String(n).padStart(2, '0');
+
+/** Dzisiejsza data w strefie Europe/Warsaw jako YYYY-MM-DD. */
+export function todayWarsaw() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
+}
+
+export function addDays(iso, n) {
+  const d = new Date(iso + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+export function daysBetween(from, to) {
+  const out = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+export const MONTHS_GEN = {
+  stycznia: 1, lutego: 2, marca: 3, kwietnia: 4, maja: 5, czerwca: 6,
+  lipca: 7, sierpnia: 8, września: 9, października: 10, listopada: 11, grudnia: 12,
+};
+export const MONTHS_NOM = {
+  styczeń: 1, luty: 2, marzec: 3, kwiecień: 4, maj: 5, czerwiec: 6,
+  lipiec: 7, sierpień: 8, wrzesień: 9, październik: 10, listopad: 11, grudzień: 12,
+};
+
+/** Dla dat bez roku (np. "06.12") wybiera rok najbliższy dzisiejszej dacie. */
+export function inferYear(month, day, today = todayWarsaw()) {
+  const y = +today.slice(0, 4);
+  let best = null;
+  for (const cand of [y - 1, y, y + 1]) {
+    const iso = `${cand}-${pad(month)}-${pad(day)}`;
+    const diff = Math.abs(new Date(iso) - new Date(today));
+    if (!best || diff < best.diff) best = { iso, diff };
+  }
+  return best.iso;
+}
+
+/** "19.00" / "19:00" -> "19:00" */
+export function normTime(t) {
+  const m = /(\d{1,2})[.:](\d{2})/.exec(t || '');
+  return m ? `${pad(m[1])}:${m[2]}` : null;
+}
+
+export function normTitle(t = '') {
+  return t
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/ł/g, 'l')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Zamienia "SKRZYPEK NA DACHU" na "Skrzypek na dachu", zostawia tytuły pisane normalnie. */
+export function prettyTitle(t) {
+  const letters = t.replace(/[^\p{L}]/gu, '');
+  if (letters && letters === letters.toUpperCase() && letters.length > 3) {
+    const s = t.toLowerCase();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  return t;
+}
+
+/** Proste mapowanie kategorii z różnych źródeł na wspólny zestaw. */
+export function mapCategory(raw = '', title = '') {
+  const s = (raw + ' ' + title).toLowerCase();
+  if (/dzieci|rodzin|malucha|bajk/.test(raw.toLowerCase())) return 'dzieci';
+  if (/spektak|teatr|kabaret|stand.?up|musical|opera|balet|przedstaw/.test(s)) return 'teatr';
+  if (/koncert|muzyk|jazz|rock|recital|filharmon|dj|potańc|potanc/.test(s)) return 'koncert';
+  if (/wystaw|galeri|sztuk|muze|ekspozyc/.test(s)) return 'wystawa';
+  if (/film|kino|seans|imax/.test(s)) return 'film';
+  if (/warsztat|kurs|zajęci|zajeci|lekcj/.test(s)) return 'warsztaty';
+  if (/spotkan|wykład|wyklad|debat|dyskusj|literat|poezj|ksiaz|książ|autor/.test(s)) return 'spotkanie';
+  if (/sport|mecz|koszyk|siatk|bieg|boks/.test(s)) return 'sport';
+  if (/festiwal|jarmark|targi|iluminac|plener/.test(s)) return 'festiwal';
+  return 'inne';
+}
+
+/** Ogranicza liczbę równoległych zadań. */
+export async function pool(items, limit, fn) {
+  const results = new Array(items.length);
+  let i = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (i < items.length) {
+      const idx = i++;
+      results[idx] = await fn(items[idx], idx);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}

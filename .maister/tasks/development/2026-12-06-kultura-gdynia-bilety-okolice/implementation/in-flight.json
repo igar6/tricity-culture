@@ -1,0 +1,97 @@
+{
+  "node": "implementation",
+  "attempt": 1,
+  "agents": {
+    "group-1": {
+      "output": "implementation/group-reports/group-1.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:34:55Z",
+      "agent": "a5b7de9f5493bd0c5"
+    },
+    "group-2": {
+      "output": "implementation/group-reports/group-2.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:39:13Z",
+      "agent": "a6b2f602223c1d202"
+    },
+    "group-3": {
+      "output": "implementation/group-reports/group-3.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:39:13Z",
+      "agent": "a5e38477dfca343f9"
+    },
+    "group-4": {
+      "output": "implementation/group-reports/group-4.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:39:13Z",
+      "agent": "abaffc49eea709adf"
+    },
+    "group-5": {
+      "output": "implementation/group-reports/group-5.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:39:13Z",
+      "agent": "ae802c52e4b7f3941"
+    },
+    "group-6": {
+      "output": "implementation/group-reports/group-6.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:39:13Z",
+      "agent": "a23f9bd26735e2096"
+    },
+    "group-7": {
+      "output": "implementation/group-reports/group-7.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:39:13Z",
+      "agent": "a59f28c8ed34c3ce7"
+    },
+    "group-8": {
+      "output": "implementation/group-reports/group-8.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:39:13Z",
+      "agent": "a1c491567ca3624cc"
+    },
+    "group-9": {
+      "output": "implementation/group-reports/group-9.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:56:29Z",
+      "agent": "a6dd91abf7cce81aa"
+    },
+    "group-10": {
+      "output": "implementation/group-reports/group-10.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:56:29Z",
+      "agent": "afbd455ba9390e484"
+    },
+    "group-11": {
+      "output": "implementation/group-reports/group-11.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:59:03Z",
+      "agent": "a1961c18e83835b23"
+    },
+    "group-12": {
+      "output": "implementation/group-reports/group-12.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T15:59:03Z",
+      "agent": "af821b05faebe0006"
+    },
+    "group-13": {
+      "output": "implementation/group-reports/group-13.md",
+      "session": "ce8e1e52-6620-4d9e-bc5a-6956b75f040b",
+      "host_pid": 22932,
+      "dispatched": "2026-12-06T16:08:48Z",
+      "agent": "ac75235fe26f1ed80"
+    }
+  }
+}
