@@ -80,6 +80,21 @@ function minusMinutes(hm, m) {
 // ---------- czyste pomocnicze (testowane w test/client.test.js) ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/** lowercase, ł -> l, strip diacritics ("Łódź" -> "lodz") */
+function fold(s) {
+  return String(s ?? '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+// Polish inflection endings, longest first; applied to folded words
+const SEARCH_SUFFIXES = ['owego', 'owymi', 'owych', 'owej', 'owym', 'ego', 'emu', 'ich', 'ych', 'imi', 'ymi', 'ami', 'ach', 'owi', 'owy', 'owa', 'owe',
+  'om', 'em', 'ej', 'ym', 'im', 'ow', 'ie', 'a', 'e', 'i', 'o', 'u', 'y'];
+
+/** strips the first matching ending that leaves at least 4 letters; otherwise returns the word unchanged */
+function searchStem(w) {
+  const suffix = SEARCH_SUFFIXES.find((x) => w.endsWith(x) && w.length - x.length >= 4);
+  return suffix ? w.slice(0, -suffix.length) : w;
+}
+
 /** filtry poza porą dnia; st – stan filtrów */
 function matches(e, st) {
   if (e.nearby && !st.okolice) return false;
@@ -91,10 +106,18 @@ function matches(e, st) {
   const wanted = [...st.cities].map((c) => cityName[c]);
   if (e.city && ['Gdynia', 'Sopot', 'Gdańsk'].includes(e.city) && !wanted.includes(e.city)) return false;
   if (st.q) {
-    const hay = `${e.title} ${e.venue} ${e.city} ${e.note || ''} ${e.stage || ''}`.toLowerCase();
-    if (!st.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
+    const hay = fold(`${e.title} ${e.venue} ${e.city} ${e.note || ''} ${e.stage || ''}`);
+    const words = fold(st.q).split(/\s+/).filter(Boolean);
+    // every typed word (reduced to its stem) must occur somewhere in the event text
+    if (!words.every((w) => hay.includes(searchStem(w)))) return false;
   }
   return true;
+}
+
+/** komunikat o pustej liście; q – szukany tekst (pusty, gdy nie ma wyszukiwania) */
+function emptyHtml(q, lang) {
+  if (!q) return `<div class="empty">${esc(I18N.t(lang, 'empty'))}</div>`;
+  return `<div class="empty">${esc(I18N.t(lang, 'empty.search', { q }))}<br><button class="ghost" data-clear-search>${esc(I18N.t(lang, 'search.clear'))}</button></div>`;
 }
 
 /** link do /api/ics z polami wydarzenia (puste pomijane) */
@@ -146,7 +169,7 @@ function refreshLabel({ loading, refresh, dataAt }, lang, now = Date.now()) {
   return { disabled: false, text: dataAt ? I18N.t(lang, 'refresh.dataAt', { time: fmtHM(dataAt, lang) }) : '' };
 }
 
-globalThis.kulturaApp = { matches, calendarHref, sourceStatus, footerHtml, refreshLabel };
+globalThis.kulturaApp = { matches, fold, searchStem, emptyHtml, calendarHref, sourceStatus, footerHtml, refreshLabel };
 
 // ---------- pobieranie ----------
 function load(refresh = false) {
@@ -283,7 +306,7 @@ function render() {
     html += `<h2 class="day">${esc(label ? label + ', ' : '')}${esc(fmtDay(day))}<small>${esc(plural(evs.length, 'events') + soFar)}</small></h2>`;
     html += `<ul class="list">${evs.map((e) => card(e)).join('')}</ul>`;
   }
-  $('#results').innerHTML = html || `<div class="empty">${esc(t('empty'))}</div>`;
+  $('#results').innerHTML = html || emptyHtml(state.q, state.lang);
 
   if (phase === 'ready') {
     const span = data.from === data.to ? fmtDay(data.from) : `${fmtShort(data.from)} – ${fmtShort(data.to)}`;
@@ -373,6 +396,15 @@ function init() {
   }
   let qTimer;
   $('#q').addEventListener('input', (ev) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = ev.target.value.trim(); render(); }, 150); });
+  // przycisk „Wyczyść wyszukiwanie” w pustej liście; #results jest przerysowywane, więc nasłuch jest na kontenerze
+  $('#results').addEventListener('click', (ev) => {
+    if (!ev.target.closest('[data-clear-search]')) return;
+    clearTimeout(qTimer);
+    $('#q').value = '';
+    state.q = '';
+    render();
+    $('#q').focus();
+  });
   for (const id of ['kids', 'tickets', 'hideClosed']) {
     $('#' + id).addEventListener('change', (ev) => { state[id] = ev.target.checked; render(); });
   }

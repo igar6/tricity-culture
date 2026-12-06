@@ -52,6 +52,14 @@ input[type=date], input[type=time], input[type=search] {
 input[type=search] { flex: 1 1 220px; min-width: 180px; }
 .tog { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: 4px; cursor: pointer; }
 
+/* search box: first row of the filter bar, full width */
+.search-row { padding: 4px 0 8px; }
+.search { position: relative; display: flex; flex: 1; align-items: center; color: var(--muted); }
+.search .ico { position: absolute; left: 12px; width: 18px; height: 18px; pointer-events: none; }
+.search:focus-within { color: var(--accent); }
+.controls .search input[type=search] { flex: 1; min-width: 0; font-size: 1rem; padding: 10px 12px 10px 40px; border-radius: 8px; color: var(--ink); }
+.controls .search input[type=search]:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+
 .summary { margin: 18px 0 8px; color: var(--muted); }
 .summary.loading::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -92,6 +100,7 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
 .ongoing .ev { grid-template-columns: 1fr auto; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0 4px; }
 
 .empty { padding: 30px; text-align: center; color: var(--muted); background: var(--card); border-radius: var(--radius); border: 1px dashed var(--line); }
+.empty .ghost { margin-top: 12px; }
 
 .foot { margin: 40px auto 30px; color: var(--muted); font-size: .82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
 .foot .ok { color: #2f7d32; }

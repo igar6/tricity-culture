@@ -75,3 +75,72 @@ test('matches: wydarzenia z okolic tylko z włączonymi „Okolicami”, miasta 
   assert.equal(A.matches(gdynia, st()), true);
   assert.equal(A.matches(gdynia, st({ cats: new Set(['koncert']) })), false);
 });
+
+// ---------- search (non-empty q) ----------
+const sst = (q) => ({ cats: new Set(), cities: new Set(['gdynia', 'gdansk', 'sopot']), okolice: true, q, kids: false, tickets: false, hideClosed: true });
+const ev = (extra) => ({ title: 'Koncert', venue: 'Sala', city: 'Gdynia', category: 'koncert', ...extra });
+
+test('search: case and Polish letters are ignored (lodz -> Łódź, zak -> Żak)', () => {
+  assert.equal(A.matches(ev({ city: 'Łódź' }), sst('lodz')), true);
+  assert.equal(A.matches(ev({ venue: 'Klub Żak' }), sst('ZAK')), true);
+  assert.equal(A.matches(ev({ venue: 'Klub Żak' }), sst('kino')), false);
+});
+
+test('search: inflected forms match in both directions', () => {
+  assert.equal(A.matches(ev({ venue: 'Teatr Muzyczny' }), sst('muzyczny')), true);
+  assert.equal(A.matches(ev({ venue: 'Teatru Muzycznego' }), sst('muzyczny')), true);
+  assert.equal(A.matches(ev({ venue: 'Teatr Muzyczny' }), sst('Muzycznego')), true);
+});
+
+test('search: every typed word is required', () => {
+  const gdynia = ev({ title: 'Wesele', venue: 'Teatr Miejski', city: 'Gdynia' });
+  assert.equal(A.matches(gdynia, sst('teatr gdynia')), true);
+  assert.equal(A.matches(gdynia, sst('teatr sopot')), false);
+});
+
+test('search: artist is found through note and stage', () => {
+  assert.equal(A.matches(ev({ note: 'Koncert Podsiadło i goście' }), sst('podsiadlo')), true);
+  assert.equal(A.matches(ev({ stage: 'Scena Kameralna' }), sst('kameralna')), true);
+  assert.equal(A.matches(ev({ note: 'Inny wykonawca' }), sst('podsiadlo')), false);
+});
+
+test('search: short words are not shortened, so "kino" does not match "Kinga"', () => {
+  assert.equal(A.searchStem('kino'), 'kino');
+  assert.equal(A.searchStem('muzycznymi'), 'muzyczn');
+  assert.equal(A.fold('Łódź Żak'), 'lodz zak');
+  assert.equal(A.matches(ev({ title: 'Kinga Rusin' }), sst('kino')), false);
+});
+
+// ---------- empty state ----------
+test('emptyHtml bez wyszukiwania zostawia dotychczasowy komunikat', () => {
+  assert.equal(A.emptyHtml('', 'pl'),
+    '<div class="empty">Nic nie pasuje do filtrów. Spróbuj poszerzyć porę dnia, dodać miasto, włączyć „Okolice” albo wyczyścić kategorie.</div>');
+});
+
+test('emptyHtml z wyszukiwaniem nazywa szukany tekst i ma przycisk czyszczenia', () => {
+  const html = A.emptyHtml('Podsiadło', 'pl');
+  assert.match(html, /^<div class="empty">Nic nie pasuje do wyszukiwania „Podsiadło” i filtrów\. Wyczyść wyszukiwanie albo /);
+  assert.match(html, /<br><button class="ghost" data-clear-search>Wyczyść wyszukiwanie<\/button><\/div>$/);
+});
+
+test('emptyHtml escapuje szukany tekst', () => {
+  const html = A.emptyHtml('<img src=x onerror=alert(1)>', 'pl');
+  assert.equal(html.includes('<img'), false);
+  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
+});
+
+test('emptyHtml po angielsku: „Clear search” na przycisku i zdanie z szukanym tekstem', () => {
+  const html = A.emptyHtml('Podsiadło', 'en');
+  assert.match(html, /Nothing matches the search “Podsiadło”/);
+  assert.match(html, /data-clear-search>Clear search<\/button>/);
+});
+
+// ---------- search gaps ----------
+test('search: a stem keeps at least 4 letters ("gala" stays whole, "kinie" becomes "kini")', () => {
+  assert.equal(A.searchStem('gala'), 'gala');
+  assert.equal(A.searchStem('kinie'), 'kini');
+});
+
+test('search: a capitalised inflected adjective with Polish letters matches ("Kolędowy" finds "Koncert kolęd")', () => {
+  assert.equal(A.matches(ev({ title: 'Koncert kolęd' }), sst('Kolędowy')), true);
+});
