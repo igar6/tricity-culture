@@ -1,4 +1,5 @@
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,10 +39,26 @@ export function parseCities(param) {
   return cities.length ? cities : ['gdynia'];
 }
 
+const digest = (s) => crypto.createHash('sha256').update(s).digest();
+
+/** Basic Auth z APP_USER / APP_PASSWORD (zmienne środowiskowe, nie w repo). Bez nich – brak ochrony (testy). */
+function authorized(req) {
+  const user = process.env.APP_USER, pass = process.env.APP_PASSWORD;
+  if (!user || !pass) return true;
+  const m = /^Basic (.+)$/.exec(req.headers.authorization || '');
+  if (!m) return false;
+  const given = Buffer.from(m[1], 'base64').toString('utf8');
+  return crypto.timingSafeEqual(digest(given), digest(`${user}:${pass}`));
+}
+
 /** Obsługa żądań; publicDir – katalog plików statycznych (testy podają własny). */
 export function createHandler(publicDir = PUBLIC) {
   const root = path.resolve(publicDir);
   return async (req, res) => {
+    if (!authorized(req)) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Kultura", charset="UTF-8"', 'Cache-Control': 'no-store' });
+      return res.end('Wymagane logowanie');
+    }
     const url = new URL(req.url, `http://${req.headers.host}`);
     try {
       if (url.pathname === '/api/events') {
@@ -100,6 +117,10 @@ function isMain() {
 }
 
 if (isMain()) {
+  if (!process.env.APP_USER || !process.env.APP_PASSWORD) {
+    console.error('Brak APP_USER / APP_PASSWORD – ustaw je w zmiennych środowiskowych.');
+    process.exit(1);
+  }
   http.createServer(handler).listen(PORT, () => {
     console.log(`Kultura Trójmiasto: http://localhost:${PORT}`);
     // rozgrzewamy cache na najbliższy tydzień w Gdyni, żeby pierwsze wejście było szybkie
