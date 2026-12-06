@@ -43,3 +43,21 @@ test('trojmiasto.pl: klucze miast to Trójmiasto z modułu regionu', () => {
   assert.deepEqual(Object.keys(CITY_SLUGS).sort(), ['gdansk', 'gdynia', 'sopot']);
   assert.equal(CITY_SLUGS.gdansk, 'gda%C5%84sk');
 });
+
+test('trojmiasto.pl: HTTP 429 is retried after Retry-After instead of failing the day', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const seen = new Set();
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const u = String(url);
+    if (!seen.has(u)) {
+      seen.add(u);
+      return new Response('Too Many Requests', { status: 429, headers: { 'Retry-After': '0' } });
+    }
+    if (u.includes('strona=')) return new Response('<html></html>');
+    return new Response(page);
+  });
+  const cache = memoryCache();
+  const events = await fetchRange([DAY], ['gdynia'], cache);
+  assertEvents(events);
+  assert.deepEqual(cache.keys(), [`trojmiasto:gdynia:${DAY}`]);
+});

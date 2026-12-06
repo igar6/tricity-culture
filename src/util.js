@@ -1,13 +1,32 @@
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
+// Statuses that mean "slow down / try again later" (trojmiasto.pl rate-limits bursts with 429).
+const RETRY_STATUSES = new Set([429, 503]);
+const RETRY_DELAYS_MS = [1000, 2000, 4000];
+const MAX_RETRY_AFTER_MS = 10000;
+
+/** Wait time from the Retry-After header (seconds), capped; fallback when missing or not a number. */
+function retryDelay(res, fallbackMs) {
+  const sec = Number(res.headers.get('retry-after'));
+  return res.headers.has('retry-after') && Number.isFinite(sec) && sec >= 0
+    ? Math.min(sec * 1000, MAX_RETRY_AFTER_MS)
+    : fallbackMs;
+}
+
 export async function fetchText(url) {
-  const res = await fetch(url, {
-    headers: { 'User-Agent': UA, 'Accept-Language': 'pl-PL,pl;q=0.9' },
-    signal: AbortSignal.timeout(25000),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status} dla ${url}`);
-  return res.text();
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': UA, 'Accept-Language': 'pl-PL,pl;q=0.9' },
+      signal: AbortSignal.timeout(25000),
+    });
+    if (res.ok) return res.text();
+    if (!RETRY_STATUSES.has(res.status) || attempt >= RETRY_DELAYS_MS.length) {
+      throw new Error(`HTTP ${res.status} dla ${url}`);
+    }
+    await res.body?.cancel();
+    await new Promise((resolve) => setTimeout(resolve, retryDelay(res, RETRY_DELAYS_MS[attempt])));
+  }
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', bdquo: '„', rdquo: '”', ldquo: '“', oacute: 'ó', Oacute: 'Ó' };
