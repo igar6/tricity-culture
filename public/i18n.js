@@ -4,7 +4,7 @@
 globalThis.kulturaI18n = (() => {
   const pl = {
     'page.title': 'Kultura Trójmiasto – co dziś w Gdyni?',
-    'page.sub': 'Teatry, koncerty, wystawy i wydarzenia z kilku źródeł naraz. Najpierw Gdynia.',
+    'page.sub': 'Teatry, koncerty, wystawy i wydarzenia z kilku źródeł naraz.',
     'lang.label': 'Język',
     'label.when': 'Kiedy',
     'label.part': 'Pora',
@@ -80,7 +80,7 @@ globalThis.kulturaI18n = (() => {
 
   const en = {
     'page.title': 'Kultura Trójmiasto – what’s on in Gdynia today?',
-    'page.sub': 'Theatre, concerts, exhibitions and events from several sources at once. Gdynia first.',
+    'page.sub': 'Theatre, concerts, exhibitions and events from several sources at once.',
     'lang.label': 'Language',
     'label.when': 'When',
     'label.part': 'Time',
