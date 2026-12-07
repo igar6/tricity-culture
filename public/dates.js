@@ -135,7 +135,8 @@ globalThis.kulturaDates = (() => {
           <button type="button" data-preset="weekend">${t('picker.weekend')}</button>
           <button type="button" data-preset="monthEnd">${t('picker.monthEnd')}</button>
         </div>
-        <p class="pk-hint">${t('picker.hint')}</p>`;
+        <p class="pk-hint">${t('picker.hint')}</p>
+        <button type="button" class="pk-close" data-close>${t('picker.close')}</button>`;
       if (keepFocus) {
         const el = root.querySelector(`[data-day="${focus}"]`);
         if (el && !el.disabled) el.focus();
@@ -154,12 +155,14 @@ globalThis.kulturaDates = (() => {
       focus = sel.from && sel.from >= t0 ? sel.from : t0;
       showMonthOf(focus);
       root.hidden = false;
+      backdrop.hidden = false;
       chip.setAttribute('aria-expanded', 'true');
       paint(true);
     }
 
     function close(returnFocus) {
       root.hidden = true;
+      backdrop.hidden = true;
       chip.setAttribute('aria-expanded', 'false');
       if (returnFocus) chip.focus();
     }
@@ -199,14 +202,28 @@ globalThis.kulturaDates = (() => {
       if (b) b.focus();
     }
 
+    // Dimmed backdrop behind the phone sheet; a tap on it closes the picker (iOS sends no click to the
+    // document for taps on plain page content, so the outside-tap handler alone cannot close the sheet).
+    const backdrop = chip.ownerDocument.createElement('div');
+    backdrop.className = 'pk-backdrop';
+    backdrop.hidden = true;
+    root.before(backdrop);
+    backdrop.addEventListener('click', () => close(false));
+
+    // A tap inside the popover redraws it (innerHTML), which detaches ev.target before the click reaches
+    // the document; remember the tap here so the outside-tap handler does not close the picker.
+    let insideTap = null;
+
     chip.setAttribute('aria-haspopup', 'dialog');
     chip.setAttribute('aria-expanded', 'false');
     chip.addEventListener('click', () => (isOpen() ? close(false) : open()));
     root.addEventListener('click', (ev) => {
+      insideTap = ev;
       const day = ev.target.closest('[data-day]');
       const step = ev.target.closest('[data-nav]');
       const preset = ev.target.closest('[data-preset]');
-      if (day) pick(day.dataset.day);
+      if (ev.target.closest('[data-close]')) close(true);
+      else if (day) pick(day.dataset.day);
       else if (step) nav(Number(step.dataset.nav));
       else if (preset) { const r = presetRange(preset.dataset.preset, today()); apply(r.from, r.to); }
     });
@@ -217,6 +234,7 @@ globalThis.kulturaDates = (() => {
       // Enter and Space on a day button click it, which calls pick()
     });
     chip.ownerDocument.addEventListener('click', (ev) => {
+      if (ev === insideTap) return;
       if (isOpen() && !root.contains(ev.target) && !chip.contains(ev.target)) close(false);
     });
     return { open, close, isOpen, repaint: () => isOpen() && paint(false) };
