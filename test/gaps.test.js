@@ -178,7 +178,7 @@ function bootClient(answers) {
   };
   vm.createContext(ctx);
   vm.runInContext('Date.now = () => globalThis.__clock.t;', ctx);
-  for (const f of ['i18n.js', 'app.js']) {
+  for (const f of ['i18n.js', 'dates.js', 'app.js']) {
     vm.runInContext(fs.readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8'), ctx, { filename: f });
   }
   return { clock, polls, requests };
@@ -219,3 +219,37 @@ test('odpytywanie: kończy się po 90 s, nawet gdy serwer wciąż odpowiada comp
   assert.equal(c.polls.length, 0, 'odpytywanie zatrzymane');
   assert.equal(rounds, 45, 'ostatnie zapytanie przed upływem 90 s (co 2 s)');
 });
+
+// ---------- region in the client ----------
+test('client: every events request names the region (Trójmiasto by default)', async () => {
+  const c = bootClient(() => answer(true));
+  await tick();
+  assert.equal(new URLSearchParams(c.requests[0].split('?')[1]).get('region'), 'trojmiasto');
+});
+
+test('client: an answer of another region is dropped (no polling is planned for it)', async () => {
+  const c = bootClient(() => ({ ...answer(false), region: 'slask' }));
+  await tick();
+  assert.equal(c.requests.length, 1);
+  assert.equal(c.polls.length, 0, 'the late answer of the other region starts nothing');
+});
+
+test('readPrefs: garbage in storage falls back to the defaults', async () => {
+  const { readPrefs } = bootClientApp();
+  for (const raw of [null, 'x', 5, [], { regions: 'x', region: 5 }, { regions: { slask: { cities: 'katowice' } } }]) {
+    const p = JSON.parse(JSON.stringify(readPrefs(raw))); // plain objects: the sandbox has its own Array
+    assert.equal(p.region, 'trojmiasto');
+    assert.deepEqual(p.regions.slask, { cities: ['katowice'], okolice: false });
+    assert.deepEqual(p.regions.trojmiasto.cities, ['gdynia']);
+  }
+});
+
+/** the client's pure helpers, loaded in a sandbox without a page */
+function bootClientApp() {
+  const ctx = { document: undefined, console };
+  vm.createContext(ctx);
+  for (const f of ['i18n.js', 'dates.js', 'app.js']) {
+    vm.runInContext(fs.readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8'), ctx, { filename: f });
+  }
+  return ctx.kulturaApp;
+}

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture, assertEvent } from './helpers/readers.js';
-import { REGION_TOWNS, canonicalCity } from '../src/region.js';
+import { REGION_TOWNS, REGIONS, canonicalCity, regionTowns } from '../src/region.js';
 import * as ebilet from '../src/sources/ebilet.js';
 import * as biletyna from '../src/sources/biletyna.js';
 import * as eventim from '../src/sources/eventim.js';
@@ -181,4 +181,46 @@ test('alebilet fetchAll: miejscowość bez listy (404) pomijana, inne błędy pr
   t.mock.restoreAll();
   t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 403 }));
   await assert.rejects(alebilet.fetchAll(), /HTTP 403/);
+});
+
+test('fetchAll(\'slask\'): ticket sites ask only for Silesian towns and ids', async (t) => {
+  const silesia = regionTowns('slask');
+  const plain = (s) => s.toLowerCase().replace(/-/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
+  const pages = {
+    ebilet: () => loadFixture('ebilet.json'),
+    eventim: () => loadFixture('eventim.json'),
+    alebilet: () => loadFixture('alebilet.html'),
+  };
+  for (const [id, reader] of Object.entries({ ebilet, eventim, alebilet })) {
+    const urls = stubFetch(t, pages[id]);
+    await reader.fetchAll('slask');
+    assert.ok(urls.length >= silesia.length, `${id}: ${urls.length} requests`);
+    for (const u of urls) assert.ok(silesia.some((c) => plain(u).includes(plain(c))), `${id}: ${u}`);
+    assert.ok(!urls.some((u) => /gdynia/i.test(u)), `${id} asked for Gdynia`);
+    t.mock.restoreAll();
+  }
+  const bil = stubFetch(t, () => loadFixture('biletyna.json'));
+  await biletyna.fetchAll('slask');
+  const ids = new Set(bil.map((u) => /params\[ct\]=(\d+)/.exec(u)?.[1]));
+  assert.deepEqual([...ids].sort(), Object.values(REGIONS.slask.biletyna).map(String).sort());
+  t.mock.restoreAll();
+  const kup = stubFetch(t, () => loadFixture('kupbilecik.html'));
+  await kupbilecik.fetchAll('slask');
+  const qc = new Set(kup.map((u) => /qc=(\d+)/.exec(u)[1]));
+  assert.deepEqual([...qc].sort(), Object.values(REGIONS.slask.kupbilecik).map(String).sort());
+});
+
+test('ticket sites: the footer links a city page of the region (Katowice in Silesia, Gdynia as before)', async () => {
+  const { registerSources, REGION_GROUPS } = await import('../src/aggregate.js');
+  const urls = (region) => Object.fromEntries(registerSources(REGION_GROUPS[region], region).filter((s) => s.group === 'service').map((s) => [s.id, s.url]));
+  const tri = urls('trojmiasto');
+  const sl = urls('slask');
+  assert.deepEqual(
+    [tri.ebilet, tri.eventim, tri.alebilet, tri.biletyna, tri.kupbilecik],
+    ['https://www.ebilet.pl/miasto/gdynia', 'https://www.eventim.pl/city/gdynia-1360/', 'https://www.alebilet.pl/gdynia', 'https://biletyna.pl/Gdynia', 'https://www.kupbilecik.pl/pl/city/113/gdynia'],
+  );
+  assert.deepEqual(
+    [sl.ebilet, sl.eventim, sl.alebilet, sl.biletyna, sl.kupbilecik],
+    ['https://www.ebilet.pl/miasto/katowice', 'https://www.eventim.pl/city/katowice-373/', 'https://www.alebilet.pl/katowice', 'https://biletyna.pl/Katowice', 'https://www.kupbilecik.pl/pl/city/61/katowice'],
+  );
 });

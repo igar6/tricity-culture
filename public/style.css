@@ -52,6 +52,27 @@ input[type=date], input[type=time], input[type=search] {
 input[type=search] { flex: 1 1 220px; min-width: 180px; }
 .tog { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: 4px; cursor: pointer; }
 
+/* date range picker: popover under the "Zakres…" chip, bottom sheet on phones */
+.when-row { position: relative; }
+.picker { position: absolute; top: 100%; left: 64px; z-index: 20; width: 300px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(29, 36, 51, .18); }
+.pk-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; text-transform: capitalize; }
+.pk-nav { border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 32px; height: 32px; border-radius: 999px; font-size: 1.1rem; cursor: pointer; }
+.pk-nav:hover, .pk-presets button:hover { border-color: var(--accent); }
+.pk-grid { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; }
+.pk-grid th { font-size: .72rem; font-weight: 600; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
+.pk-grid td { padding: 1px 0; }
+.pk-grid .d { width: 100%; height: 34px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .9rem; border-radius: 8px; cursor: pointer; }
+.pk-grid .d.out { color: var(--muted); opacity: .6; }
+.pk-grid .d.today { font-weight: 700; box-shadow: inset 0 0 0 1px var(--line); }
+.pk-grid .d.in { background: var(--accent-soft); color: var(--ink); border-radius: 0; }
+.pk-grid .d.start, .pk-grid .d.end { background: var(--accent); color: #fff; border-radius: 8px; }
+.pk-grid .d:hover:not(:disabled) { outline: 1px solid var(--accent); }
+.pk-grid .d:focus-visible, .pk-nav:focus-visible, .pk-presets button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pk-grid .d:disabled { opacity: .3; cursor: not-allowed; }
+.pk-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pk-presets button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 4px 10px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer; }
+.pk-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+
 /* search box: first row of the filter bar, full width */
 .search-row { padding: 4px 0 8px; }
 .search { position: relative; display: flex; flex: 1; align-items: center; color: var(--muted); }
@@ -120,4 +141,45 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
   .controls { position: static; }
   .day { top: 0; }
   .refresh-box { align-items: flex-start; }
+  .picker { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
+  .pk-grid .d { height: 40px; }
+}
+
+/* region switch (Trójmiasto | Śląsk) above PL | EN, and the city list beside the search box */
+.top .tools { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.region { flex: none; align-items: center; gap: 4px; }
+.top .region button { padding: 3px 11px; font-size: .84rem; background: transparent; border-color: rgba(255, 255, 255, .55); color: #fff; }
+.top .region button:hover { border-color: #fff; }
+.top .region button.on { background: #fff; border-color: #fff; color: var(--accent-ink); font-weight: 600; }
+.city-filter { font: inherit; font-size: .95rem; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); flex: none; max-width: 45%; }
+.search-row { flex-wrap: nowrap; }
+:root { --accent-ink: var(--accent); }
+
+/* Silesia theme: yellow bar with dark text; links and tags in dark yellow-brown */
+html[data-region="slask"] {
+  --accent: #f5c400;
+  --accent-soft: #fdf5cc;
+  --accent-ink: #7a5a00;
+}
+html[data-region="slask"] .top { color: var(--ink); }
+html[data-region="slask"] .top .lang button,
+html[data-region="slask"] .top .region button { border-color: rgba(29, 36, 51, .45); color: var(--ink); }
+html[data-region="slask"] .top .lang button.on,
+html[data-region="slask"] .top .region button.on { background: var(--ink); border-color: var(--ink); color: var(--accent); }
+html[data-region="slask"] a,
+html[data-region="slask"] .tag,
+html[data-region="slask"] .cal,
+html[data-region="slask"] .partial,
+html[data-region="slask"] .title:hover { color: var(--accent-ink); }
+html[data-region="slask"] .tag.src { color: var(--muted); }
+html[data-region="slask"] .title { color: var(--ink); }
+html[data-region="slask"] .buy { color: #fff; }
+html[data-region="slask"] .chips button.on { color: var(--ink); }
+html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .top .wrap { flex-direction: column; }
+  .top .tools { flex-direction: row; align-items: center; gap: 10px; }
+  .search-row { flex-wrap: wrap; }
+  .city-filter { width: 100%; max-width: none; }
 }

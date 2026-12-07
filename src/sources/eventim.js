@@ -3,10 +3,12 @@
 // z terminami (products) – każdy z salą, miastem, datą i linkiem do zakupu. Ceny w tej odpowiedzi nie ma.
 // Uwaga: www.eventim.pl zrywa połączenia curl (renegocjacja TLS); fetch z Node działa.
 import { fetchText, prettyTitle, mapCategory, pool } from '../util.js';
-import { canonicalCity, REGION_TOWNS } from '../region.js';
+import { canonicalCity, regionTowns } from '../region.js';
 
 const API = 'https://public-api.eventim.com/websearch/search/api/exploration/v2/productGroups';
-export const meta = { id: 'eventim', name: 'Eventim', url: 'https://www.eventim.pl/city/gdynia-1360/' };
+export const meta = {
+  id: 'eventim', name: 'Eventim', url: 'https://www.eventim.pl/city/gdynia-1360/', urls: { slask: 'https://www.eventim.pl/city/katowice-373/' },
+};
 
 // najwyżej tyle stron (po 20 grup) na miejscowość
 const MAX_PAGES = 3;
@@ -67,6 +69,7 @@ async function readTown(town) {
   return out;
 }
 
-export async function fetchAll() {
-  return (await pool(REGION_TOWNS, 3, readTown)).flat();
+/** events of every town of the region (chip cities and Okolice); Trójmiasto by default */
+export async function fetchAll(region) {
+  return (await pool(regionTowns(region), 3, readTown)).flat();
 }

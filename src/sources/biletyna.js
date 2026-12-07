@@ -1,23 +1,13 @@
 // Źródło: Biletyna – biletyna.pl. Strona miasta (np. /Gdynia) ma JSON-LD tylko dla pierwszych 36 terminów;
 // lista doczytuje się z /ajax/events?params[ct]=<id miasta>&page=N&ipp=36 (JSON z ceną "od", salą i miastem).
 import { fetchText, mapCategory, pool } from '../util.js';
-import { canonicalCity } from '../region.js';
+import { canonicalCity, regionOf } from '../region.js';
 
 const BASE = 'https://biletyna.pl';
-export const meta = { id: 'biletyna', name: 'Biletyna', url: `${BASE}/Gdynia` };
+export const meta = { id: 'biletyna', name: 'Biletyna', url: `${BASE}/Gdynia`, urls: { slask: `${BASE}/Katowice` } };
 
-/** identyfikatory miast Biletyny (data-ajax_params stron miast), sprawdzone 2026-12-06 */
-export const CITY_IDS = {
-  Gdynia: 69,
-  Gdańsk: 7,
-  Sopot: 37,
-  Rumia: 32,
-  Reda: 418,
-  Wejherowo: 97,
-  'Pruszcz Gdański': 92,
-  Kosakowo: 1122,
-  Żukowo: 1732,
-};
+/** Biletyna city ids of Trójmiasto; every region's ids live in the region registry (src/region.js) */
+export const CITY_IDS = regionOf('trojmiasto').biletyna;
 
 const PAGE_SIZE = 36;
 // najwyżej tyle stron na miejscowość
@@ -75,6 +65,7 @@ async function readTown(ct) {
   return out;
 }
 
-export async function fetchAll() {
-  return (await pool(Object.values(CITY_IDS), 3, readTown)).flat();
+/** events of every town of the region by its Biletyna id; Trójmiasto by default */
+export async function fetchAll(region) {
+  return (await pool(Object.values(regionOf(region).biletyna), 3, readTown)).flat();
 }

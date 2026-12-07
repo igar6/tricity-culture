@@ -2,10 +2,10 @@
 // (/gdynia, /gdansk, …) jest w HTML: tytuł, podtytuł, "miejsce, miasto"; data i godzina są w linku
 // /bilety/<tytuł>/<RRRR-MM-DD>/<GG:MM>[/<podtytuł>]. Ceny na liście nie ma (doczytuje ją skrypt).
 import { fetchText, stripTags, decodeEntities, normTitle, mapCategory, pool } from '../util.js';
-import { canonicalCity, REGION_TOWNS } from '../region.js';
+import { canonicalCity, regionTowns } from '../region.js';
 
 const BASE = 'https://www.alebilet.pl';
-export const meta = { id: 'alebilet', name: 'Alebilet', url: `${BASE}/gdynia` };
+export const meta = { id: 'alebilet', name: 'Alebilet', url: `${BASE}/gdynia`, urls: { slask: `${BASE}/katowice` } };
 
 // najwyżej tyle stron (po 50 wierszy) na miejscowość
 const MAX_PAGES = 3;
@@ -66,6 +66,7 @@ async function readTown(town) {
   return out;
 }
 
-export async function fetchAll() {
-  return (await pool(REGION_TOWNS, 3, readTown)).flat();
+/** events of every town of the region (chip cities and Okolice); Trójmiasto by default */
+export async function fetchAll(region) {
+  return (await pool(regionTowns(region), 3, readTown)).flat();
 }

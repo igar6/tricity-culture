@@ -3,18 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="page.title">Kultura Trójmiasto – co dziś w Gdyni?</title>
+  <title>Kultura Trójmiasto – co dziś w Gdyni?</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap">
       <div>
-        <h1>Kultura <span>Trójmiasto</span></h1>
+        <h1>Kultura <span id="brand">Trójmiasto</span></h1>
         <p class="sub" data-i18n="page.sub">Teatry, koncerty, wystawy i wydarzenia z kilku źródeł naraz.</p>
       </div>
-      <div class="chips lang" id="lang" role="group" data-i18n-attr="aria-label:lang.label" aria-label="Język">
-        <button data-lang="pl" lang="pl">PL</button><span class="bar" aria-hidden="true">|</span><button data-lang="en" lang="en">EN</button>
+      <div class="tools">
+        <div class="chips region" id="region" role="group" data-i18n-attr="aria-label:region.label" aria-label="Region">
+          <button data-region="trojmiasto" data-i18n="brand.trojmiasto" aria-pressed="true">Trójmiasto</button><button data-region="slask" data-i18n="brand.slask" aria-pressed="false">Śląsk</button>
+        </div>
+        <div class="chips lang" id="lang" role="group" data-i18n-attr="aria-label:lang.label" aria-label="Język">
+          <button data-lang="pl" lang="pl">PL</button><span class="bar" aria-hidden="true">|</span><button data-lang="en" lang="en">EN</button>
+        </div>
       </div>
     </div>
   </header>
@@ -23,9 +28,10 @@
     <div class="wrap">
       <div class="row search-row">
         <label class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" data-i18n-attr="placeholder:search.placeholder;aria-label:search.label" placeholder="Szukaj: wydarzenie, artysta, miejsce…" aria-label="Szukaj: wydarzenie, artysta, miejsce"></label>
+        <select id="cityFilter" class="city-filter" data-i18n-attr="aria-label:city.label" aria-label="Szukaj w mieście"></select>
       </div>
 
-      <div class="row">
+      <div class="row when-row">
         <span class="label" data-i18n="label.when">Kiedy</span>
         <div class="chips" id="when">
           <button data-when="now" data-i18n="when.now">Teraz</button>
@@ -33,11 +39,9 @@
           <button data-when="tomorrow" data-i18n="when.tomorrow">Jutro</button>
           <button data-when="weekend" data-i18n="when.weekend">Weekend</button>
           <button data-when="week" data-i18n="when.week">7 dni</button>
-          <button data-when="custom" data-i18n="when.custom">Zakres…</button>
+          <button data-when="custom">Zakres…</button>
         </div>
-        <div class="range" id="customRange" hidden>
-          <input type="date" id="from"> – <input type="date" id="to">
-        </div>
+        <div class="picker" id="picker" role="dialog" data-i18n-attr="aria-label:picker.label" aria-label="Wybierz zakres dni" hidden></div>
       </div>
 
       <div class="row">
@@ -55,13 +59,7 @@
 
       <div class="row">
         <span class="label" data-i18n="label.where">Gdzie</span>
-        <div class="chips" id="cities">
-          <button data-city="gdynia">Gdynia</button>
-          <button data-city="sopot">Sopot</button>
-          <button data-city="gdansk">Gdańsk</button>
-          <span class="sep"></span>
-          <button id="okolice" class="okolice" data-i18n="okolice.chip" data-i18n-attr="title:okolice.title" title="Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo">+ Okolice</button>
-        </div>
+        <div class="chips" id="cities"></div>
       </div>
 
       <div class="row">
@@ -96,6 +94,7 @@
   </footer>
 
   <script src="/i18n.js"></script>
+  <script src="/dates.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

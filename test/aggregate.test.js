@@ -213,3 +213,46 @@ test('rejestr źródeł: grupa, miasta i ranga każdego źródła', () => {
     ],
   );
 });
+
+test('regions: Silesia never reads or shows a Trójmiasto cache entry; its refresh leaves Trójmiasto data', async () => {
+  const cache = createCache({ file: null });
+  const tmTicket = stub('bilety', [ev('bilety', 'Koncert w Gdyni', 'Gdynia')]);
+  // a Silesian ticket answer may still hold a Gdynia event: it must not be shown in Silesia
+  const slEvents = [ev('bilety', 'Koncert w Katowicach', 'KATOWICE'), ev('bilety', 'Koncert w Gdyni', 'Gdynia')];
+  const slTicket = stub('bilety', slEvents);
+  const regions = [];
+  const read = slTicket.fetchAll;
+  slTicket.fetchAll = (region) => { regions.push(region); return read(); };
+  const tm = createAggregator({ groups: { service: [tmTicket] }, cache });
+  const sl = createAggregator({ region: 'slask', groups: { service: [slTicket] }, cache });
+
+  const t1 = await tm.getEvents({ ...RANGE, cities: ['gdynia'] });
+  assert.equal(t1.region, 'trojmiasto');
+  const s1 = await sl.getEvents({ ...RANGE, cities: ['katowice'] });
+  assert.equal(s1.region, 'slask');
+  assert.equal(slTicket.calls, 1, 'Silesia reads its own source, not the Trójmiasto cache entry');
+  assert.deepEqual(regions, ['slask'], 'ticket reader told which region to read');
+  assert.deepEqual(s1.events.map((e) => [e.title, e.city]), [['Koncert w Katowicach', 'Katowice']]);
+  assert.ok(cache.get('trojmiasto:venue:bilety') && cache.get('slask:venue:bilety'));
+
+  await sl.getEvents({ ...RANGE, cities: ['katowice'], refresh: true });
+  assert.equal(slTicket.calls, 2);
+  await tm.getEvents({ ...RANGE, cities: ['gdynia'] });
+  assert.equal(tmTicket.calls, 1, 'Silesian refresh kept the Trójmiasto entry');
+});
+
+test('regions: Silesian first answer waits only on venues of Katowice, the default city', async () => {
+  const gate = new Promise(() => {}); // never ends
+  const kato = stub('nospr', [ev('nospr', 'Symfonia', 'Katowice')], { cities: ['katowice'], delay: 10 });
+  const bytom = stub('opera', [], { cities: ['bytom'], gate });
+  const slow = stub('wolny', [], { gate });
+  const agg = createAggregator({
+    region: 'slask', groups: { slask: [kato, bytom], service: [slow] }, cache: createCache({ file: null }), budgetMs: 5000,
+  });
+  const t0 = Date.now();
+  const data = await agg.getEvents({ ...RANGE, cities: ['katowice', 'bytom'] });
+  assert.ok(Date.now() - t0 < 2000, 'did not wait for the time budget');
+  assert.deepEqual(data.events.map((e) => e.title), ['Symfonia']);
+  assert.deepEqual(data.pending.sort(), ['opera', 'wolny']);
+  assert.equal(agg.sources.find((s) => s.id === 'nospr').group, 'slask');
+});

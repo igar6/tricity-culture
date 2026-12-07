@@ -1,0 +1,588 @@
+{
+ "data": {
+  "events": {
+   "pageInfo": {
+    "hasNextPage": true,
+    "endCursor": "YXJyYXljb25uZWN0aW9uOjc3NDIy"
+   },
+   "nodes": [
+    {
+     "title": "Ewa Koc",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/ewa-koc/",
+     "eventDetails": {
+      "prices": "129 zł",
+      "datesMultiple": {
+       "dateFrom": "2026-12-06",
+       "dateTo": null,
+       "hourFrom": "18:00:00"
+      },
+      "location": [
+       {
+        "title": "P23"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Katowice"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "koncert"
+       },
+       {
+        "name": "Muzyka"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/12/ewa_koc.webp"
+      }
+     }
+    },
+    {
+     "title": "10. Śląski Festiwal Nauki Katowice",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/10-slaski-festiwal-nauki-katowice/",
+     "eventDetails": {
+      "prices": "wstęp wolny (wymagana rejestracja)",
+      "datesMultiple": {
+       "dateFrom": "2026-12-05",
+       "dateTo": "2026-12-07",
+       "hourFrom": null
+      },
+      "location": [
+       {
+        "title": "Międzynarodowe Centrum Kongresowe"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Katowice"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "projekt naukowy"
+       },
+       {
+        "name": "pokaz"
+       },
+       {
+        "name": "konkurs naukowy"
+       },
+       {
+        "name": "wykład historyczny"
+       },
+       {
+        "name": "spotkanie z naukowcem"
+       },
+       {
+        "name": "festiwal nauki"
+       },
+       {
+        "name": "konferencja"
+       },
+       {
+        "name": "Nauka"
+       },
+       {
+        "name": "seans"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/12/sfn.webp"
+      }
+     }
+    },
+    {
+     "title": "OZ. Opowieść wielu",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/oz-opowiesc-wielu/",
+     "eventDetails": {
+      "prices": "15 zł",
+      "datesMultiple": {
+       "dateFrom": "2026-12-03",
+       "dateTo": "2026-12-16",
+       "hourFrom": null
+      },
+      "location": [
+       {
+        "title": "Teatr Mały"
+       },
+       {
+        "title": "Pasaż Kultury Andromeda"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Tychy"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "premiera teatralna"
+       },
+       {
+        "name": "spektakl"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/12/Oz_Opowiesc_-wielu.webp"
+      }
+     }
+    },
+    {
+     "title": "Grudzień w Polskiej Stolicy Kultury 2026",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/grudzien-w-polskiej-stolicy-kultury-2026/",
+     "eventDetails": {
+      "prices": null,
+      "datesMultiple": {
+       "dateFrom": "2026-12-01",
+       "dateTo": "2026-12-31",
+       "hourFrom": null
+      },
+      "location": null
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "BIelsko-Biała"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "ultra x BB2026"
+       },
+       {
+        "name": "food + drink"
+       },
+       {
+        "name": "wernisaż"
+       },
+       {
+        "name": "wystawa"
+       },
+       {
+        "name": "premiera teatralna"
+       },
+       {
+        "name": "spektakl"
+       },
+       {
+        "name": "koncert"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/12/coco_chanel_teatr_polski.jpg"
+      }
+     }
+    },
+    {
+     "title": "Barbórkowa parada dęciaków",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/barborkowa-parada-deciakow/",
+     "eventDetails": {
+      "prices": "wstęp wolny",
+      "datesMultiple": {
+       "dateFrom": "2026-12-04",
+       "dateTo": null,
+       "hourFrom": "18:00:00"
+      },
+      "location": null
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Katowice"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "spotkanie muzyczne"
+       },
+       {
+        "name": "koncert"
+       },
+       {
+        "name": "Muzyka"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/11/barborka-kmo-2026.jpg"
+      }
+     }
+    },
+    {
+     "title": "Silesia Sign-Fest. Festiwal Sztuki Głuchych 2026",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/silesia-sign-fest-festiwal-sztuki-gluchych-2026/",
+     "eventDetails": {
+      "prices": null,
+      "datesMultiple": {
+       "dateFrom": "2026-11-20",
+       "dateTo": "2026-11-21",
+       "hourFrom": null
+      },
+      "location": [
+       {
+        "title": "Katowice Miasto Ogrodów"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Katowice"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "warsztaty plastyczne"
+       },
+       {
+        "name": "wykład artystyczny"
+       },
+       {
+        "name": "wystawa"
+       },
+       {
+        "name": "Sztuka"
+       },
+       {
+        "name": "seans"
+       },
+       {
+        "name": "Film"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2025/11/sign-fest.jpg"
+      }
+     }
+    },
+    {
+     "title": "Daria ze Śląska",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/daria-ze-slaska-2/",
+     "eventDetails": {
+      "prices": "115-125 zł",
+      "datesMultiple": {
+       "dateFrom": "2026-11-29",
+       "dateTo": null,
+       "hourFrom": "18:00:00"
+      },
+      "location": [
+       {
+        "title": "Pałac Kultury Zagłębia"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Dąbrowa Górnicza"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "koncert"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/11/daria_ze_slaska.webp"
+      }
+     }
+    },
+    {
+     "title": "Skocz do kina 2026",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/skocz-do-kina-2026/",
+     "eventDetails": {
+      "prices": "bilety wyprzedane",
+      "datesMultiple": {
+       "dateFrom": "2026-11-20",
+       "dateTo": null,
+       "hourFrom": "19:00:00"
+      },
+      "location": [
+       {
+        "title": "Kino Kosmos"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Katowice"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "na sportowo"
+       },
+       {
+        "name": "zajawka"
+       },
+       {
+        "name": "spotkanie w kinie"
+       },
+       {
+        "name": "festiwal filmowy"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/11/rowerowe_rampage.webp"
+      }
+     }
+    },
+    {
+     "title": "KatoHEJ! 2026",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/katohej-2026/",
+     "eventDetails": {
+      "prices": "10 zł i 5 zł (z KKM)",
+      "datesMultiple": {
+       "dateFrom": "2026-11-07",
+       "dateTo": null,
+       "hourFrom": "15:00:00"
+      },
+      "location": [
+       {
+        "title": "Katowice Miasto Ogrodów"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Katowice"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "festiwal muzyczny"
+       },
+       {
+        "name": "Muzyka"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2023/10/kato-hej2.jpg"
+      }
+     }
+    },
+    {
+     "title": "Witold Krassowski: Kulturyści",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/witold-krassowski-kulturysci/",
+     "eventDetails": {
+      "prices": "wstęp wolny",
+      "datesMultiple": {
+       "dateFrom": "2026-11-09",
+       "dateTo": "2026-12-30",
+       "hourFrom": null
+      },
+      "location": [
+       {
+        "title": "Katowice Miasto Ogrodów"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Katowice"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "wernisaż"
+       },
+       {
+        "name": "wystawa"
+       },
+       {
+        "name": "Sztuka"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/11/kulturysci_krasowski.jpg"
+      }
+     }
+    },
+    {
+     "title": "52. Tyskie Spotkania Teatralne",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/52-tyskie-spotkania-teatralne/",
+     "eventDetails": {
+      "prices": null,
+      "datesMultiple": {
+       "dateFrom": "2026-11-22",
+       "dateTo": "2026-11-29",
+       "hourFrom": null
+      },
+      "location": [
+       {
+        "title": "Teatr Mały"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Tychy"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "spotkanie w teatrze"
+       },
+       {
+        "name": "festiwal teatralny"
+       },
+       {
+        "name": "spektakl"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/11/tst_nemeski.webp"
+      }
+     }
+    },
+    {
+     "title": "Ars Cameralis: KÁRYYN",
+     "link": "https://admin.ultramaryna.pl/wydarzenie/ars-cameralis-karyyn/",
+     "eventDetails": {
+      "prices": "50 zł",
+      "datesMultiple": {
+       "dateFrom": "2026-11-13",
+       "dateTo": null,
+       "hourFrom": "19:00:00"
+      },
+      "location": [
+       {
+        "title": "Kinoteatr Rialto"
+       }
+      ]
+     },
+     "cities": {
+      "nodes": [
+       {
+        "name": "Katowice"
+       }
+      ]
+     },
+     "eventTypes": {
+      "nodes": [
+       {
+        "name": "festiwal muzyczny"
+       },
+       {
+        "name": "koncert"
+       }
+      ]
+     },
+     "info": {
+      "heroImage": {
+       "sourceUrl": "https://admin.ultramaryna.pl/wp-content/uploads/2026/11/KARYYN-fot-Jenna-Marsh.jpg"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "extensions": {
+  "debug": [
+   {
+    "type": "GRAPHQL_DEBUG",
+    "message": "\"EventTypeConnection\" is not a valid Interface Type and cannot be implemented as an Interface on the \"EventToEvent_typeConnection\" Type",
+    "stack": [
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Type/WPInterfaceTrait.php:118",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Type/WPInterfaceTrait.php:51",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Type/WPObjectType.php:134",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Type/WPObjectType.php:109",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Registry/TypeRegistry.php:1017",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Registry/TypeRegistry.php:823",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Registry/TypeRegistry.php:1034",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Registry/TypeRegistry.php:1140",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/vendor/webonyx/graphql-php/src/Type/Schema.php:436",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/vendor/webonyx/graphql-php/src/Type/Definition/FieldDefinition.php:205",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/vendor/webonyx/graphql-php/src/Utils/TypeInfo.php:218",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/vendor/webonyx/graphql-php/src/Language/Visitor.php:463",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/vendor/webonyx/graphql-php/src/Language/Visitor.php:276",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Utils/QueryAnalyzer.php:571",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Utils/QueryAnalyzer.php:305",
+     "/opt/bitnami/wordpress/wp-includes/class-wp-hook.php:308",
+     "/opt/bitnami/wordpress/wp-includes/class-wp-hook.php:332",
+     "/opt/bitnami/wordpress/wp-includes/plugin.php:517",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Request.php:847",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Request.php:361",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Request.php:997",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Router.php:563",
+     "/opt/bitnami/wordpress/wp-content/plugins/wp-graphql/src/Router.php:253",
+     "/opt/bitnami/wordpress/wp-includes/class-wp-hook.php:308",
+     "/opt/bitnami/wordpress/wp-includes/class-wp-hook.php:332",
+     "/opt/bitnami/wordpress/wp-includes/plugin.php:565",
+     "/opt/bitnami/wordpress/wp-includes/class-wp.php:399",
+     "/opt/bitnami/wordpress/wp-includes/class-wp.php:780",
+     "/opt/bitnami/wordpress/wp-includes/functions.php:1332",
+     "/opt/bitnami/wordpress/wp-blog-header.php:16",
+     "/opt/bitnami/wordpress/index.php:17"
+    ]
+   }
+  ],
+  "queryAnalyzer": {
+   "keys": "64ccad392f2c45349585d0e4330cf4f9a44560a742b3c093fc349bd9187f100d graphql:Query list:event cG9zdDo3NzQyOA== cG9zdDo3NzQwMQ== cG9zdDo3NzQyMg== cG9zdDo3NzQwOQ== cG9zdDo3NzMyNw== cG9zdDo3NzMxMw== cG9zdDo3NzI5OQ== cG9zdDo3NzI5NA== cG9zdDo3NzMyMg== cG9zdDo3NzI4NA== cG9zdDo3NzI3Ng== cG9zdDo3NzE5OA== cG9zdDo3NzE1MQ== cG9zdDo3NzEzNw== cG9zdDo3NzE2MQ== cG9zdDo3NzE1NQ== cG9zdDo3NzE0Mg== cG9zdDo3NzE4Mg== cG9zdDo3NzEzOQ== cG9zdDo3NzA1MQ== cG9zdDo3NzAzNg== cG9zdDo3Njk5NA== cG9zdDo3Njk4OQ== cG9zdDo3Njk2OQ== cG9zdDo3Njk4Mw== cG9zdDo3Njk1Nw== cG9zdDo3Njk3OA== cG9zdDo3NjkwMw== cG9zdDo3Njg5Ng== cG9zdDo3NjgxMw== cG9zdDo3NjgwNg== cG9zdDo3Njc5Nw== cG9zdDo3Njc3OQ== cG9zdDo3Njc1Ng== cG9zdDo3NjczOA== cG9zdDo3Njc2Mg== cG9zdDo3NjczNg== cG9zdDo3NjcyNw== cG9zdDo3NjcwNg== cG9zdDo3NjY5OQ== cG9zdDo3NjY0Mw== cG9zdDo3NjY0MA== cG9zdDo3NjYzMA== cG9zdDo3NjY1MQ== cG9zdDo3NjY0Ng== cG9zdDo3NjU4MQ== cG9zdDo3NjU4Nw== cG9zdDo3NjU3MQ== cG9zdDo3NjU0OQ== cG9zdDo3NjU0Mg== cG9zdDo3NjUzNQ== cG9zdDo3NjUwMA== cG9zdDo3NjUwOQ== cG9zdDo3NjQ5MA== cG9zdDo3NjQ2MA== cG9zdDo3NjQ2NQ== cG9zdDo3NjQ3Mw== cG9zdDo3NjQ1NQ== cG9zdDo3NjQ0Nw== cG9zdDo3NjQzMg== cG9zdDo3NjM3MA== cG9zdDo3NjM2MQ== cG9zdDo3NjM5Ng== cG9zdDo3NjM3OA== cG9zdDo3NjM1Mw== cG9zdDo3NjM0MQ== cG9zdDo3NjMxMQ== cG9zdDo3NjMyNQ== cG9zdDo3NjMxNg== cG9zdDo3NjI5MQ== cG9zdDo3NjI4OQ== cG9zdDo3NjI3NA== cG9zdDo3NjI2Mw== cG9zdDo3NjI0NA== cG9zdDo3NjE5OQ== cG9zdDo3NjIxMw== cG9zdDo3NjIyMw== cG9zdDo3NjIwNA== cG9zdDo3NjE5Mw== cG9zdDo3NjE1OA== cG9zdDo3NjEzMQ== cG9zdDo3NjA4Mw== cG9zdDo3NjExNA== cG9zdDo3NjA2OA== cG9zdDo3NjA3Ng== cG9zdDo3NjA2Mw== cG9zdDo3NjAzMQ== cG9zdDo3NjAxOA== cG9zdDo3NjA0MA== cG9zdDo3NjAyNA== cG9zdDo3NTk5MA== cG9zdDo3NTkzMw== cG9zdDo3NTk0NA== cG9zdDo3NTkxMw== cG9zdDo3NTkwOA== cG9zdDo3NTg5MQ== cG9zdDo3NTg0NQ== cG9zdDo3NTg3Mw== cG9zdDo3NTg1NQ== cG9zdDo3NTgzMQ== dGVybTo2Mw== dGVybTo1OA== dGVybTo1Nw== cG9zdDo3NzQyOQ== dGVybToyMzE3 dGVybToyMTQ2 dGVybToxNzc2 dGVybToxNTUw dGVybToxNDE4 dGVybToxMTQz dGVybToxMTQy dGVybToxMTQx dGVybTo1MA== cG9zdDo3NzQxNg== dGVybTo2OQ== dGVybToxNjU= dGVybToxNjM= cG9zdDo3NzQyMw== dGVybToyNDEw dGVybToyNDI2 dGVybTo0MzI= dGVybToxODE= dGVybToxODA= cG9zdDo3NzQxMQ== dGVybTo2MQ== cG9zdDo3NzQwMw== dGVybToxODM= dGVybToxODI= dGVybToxNzk= dGVybTo0OQ== cG9zdDo3NTUwMQ== dGVybTo3MA== cG9zdDo3NzMwMQ== dGVybTo1OTk= dGVybTo0MzM= dGVybTo1NQ== dGVybTo1Mg== cG9zdDo3NzI5NQ== dGVybTozMzg= cG9zdDo2ODIyMQ== cG9zdDo3NzI4NQ== dGVybToxNjY= dGVybToxNjQ= cG9zdDo3NzI3Nw== cG9zdDo3NzE5OQ== dGVybTo0NTU= cG9zdDo3NzE4OQ== cG9zdDo3NjM3OQ== cG9zdDo3NzE2Mg== dGVybTo5ODM= dGVybTo0NjY= cG9zdDo3NzE1Nw== cG9zdDo3NzE0NQ== dGVybTo5OTI= cG9zdDo3NzE4NA== dGVybToxNzQ= dGVybToxNzI= cG9zdDo3NTg3NA== dGVybTo2NA== dGVybTo5NjU= dGVybTozNzY= dGVybTo1MQ== cG9zdDo3NzA1OA== cG9zdDo3NzAzNw== dGVybTo2MA== cG9zdDo3Njk5NQ== cG9zdDo3Njk5MA== cG9zdDo3Njk3NA== cG9zdDo3Njk4NA== dGVybToxNjI= cG9zdDo3Njk1OA== dGVybTo3OA== dGVybTo3MQ== dGVybToyMzcz dGVybTo0NDk= cG9zdDo3Njk3OQ== cG9zdDo3NjkwNA== cG9zdDo3Njg5Nw== dGVybTo1Mjk= dGVybTo1Mjg= cG9zdDo3NjgwNw== dGVybToxODQ= cG9zdDo3NjgwMA== cG9zdDo3Njc4MA== cG9zdDo3Njc1OA== cG9zdDo3Njc0Mw== cG9zdDo3Njc2Mw== dGVybTo0MTI= dGVybTo0MTE= dGVybTozNDA= cG9zdDo3NjQ2MQ== cG9zdDo3NjcyOA== dGVybToyMzAx dGVybToxNzc= cG9zdDo3NjcwOQ== cG9zdDo3NjcwMA== cG9zdDo3NjY4OA== dGVybTo3OQ== dGVybToxMDMx cG9zdDo3NjY4NA== dGVybToyMzEw cG9zdDo3NjYzNA== cG9zdDo3NjY1Mg== cG9zdDo3NjU4Mg== dGVybTo3MzU= dGVybTo2MDg= dGVybToxNzA= cG9zdDo3NjU4OA== cG9zdDo3NjU3Mw== cG9zdDo3NjU1MQ== cG9zdDo3NjU0NQ== cG9zdDo3NjUzNw== cG9zdDo3NjUwMg== cG9zdDo3NjUxMQ== cG9zdDo3NjQ5MQ== cG9zdDo3NjQ2Nw== dGVybTo2Ng== dGVybTozMzk= dGVybTo2Mg== cG9zdDo3NjQ4MA== cG9zdDo3NjQ1Ng== dGVybToyNDM4 cG9zdDo3NjQ0OA== cG9zdDo3NjQzOA== dGVybTo0MTM= cG9zdDo3NjM3MQ== dGVybToyMTQ1 cG9zdDo3NjM2Mw== cG9zdDo3NjQwMA== cG9zdDo3NjM1NA== cG9zdDo3NDQ3MA== cG9zdDo3NjMxMg== dGVybTo3MjU= cG9zdDo3NjMyNg== cG9zdDo3NjMxNw== cG9zdDo3NjI5Mg== cG9zdDo3NDQ4Nw== cG9zdDo3NjI3NQ== cG9zdDo3NjI2NA== cG9zdDo3NjI0OA== cG9zdDo3NjIwMA== cG9zdDo3NjIxNA== cG9zdDo3NjIyNA== cG9zdDo3NjIwNQ== cG9zdDo3NjE5NA== cG9zdDo3NjEzMg== skipped:post skipped:term",
+   "keysLength": 4017,
+   "keysCount": 249,
+   "skippedKeys": "cG9zdDo3NjA4NQ== cG9zdDo3NjExNQ== cG9zdDo3NjA3MA== cG9zdDo3NjA3Nw== cG9zdDo3NjA2NA== cG9zdDo3NjA5MA== cG9zdDo3NjAxOQ== cG9zdDo3NjA0MQ== cG9zdDo3NjAyNQ== cG9zdDo3NTk5Mw== dGVybTo1MDY= cG9zdDo3NTkzNA== cG9zdDo3NTk1NQ== cG9zdDo3NTkyMQ== cG9zdDo3NTkwOQ== cG9zdDo3NTg5Mg== cG9zdDo3NTg0Ng== cG9zdDo3NTg1Nw== cG9zdDo3NTgzMg==",
+   "skippedKeysSize": 318,
+   "skippedKeysCount": 19,
+   "skippedTypes": [
+    "skipped:post",
+    "skipped:term"
+   ]
+  }
+ }
+}

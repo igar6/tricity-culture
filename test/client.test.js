@@ -144,3 +144,78 @@ test('search: a stem keeps at least 4 letters ("gala" stays whole, "kinie" becom
 test('search: a capitalised inflected adjective with Polish letters matches ("Kolędowy" finds "Koncert kolęd")', () => {
   assert.equal(A.matches(ev({ title: 'Koncert kolęd' }), sst('Kolędowy')), true);
 });
+
+// ---------- Silesia: region, city filter, preferences, footer, brands ----------
+const slst = (extra) => ({
+  region: 'slask', cats: new Set(), cities: new Set(['katowice']), okolice: false, cityFilter: '', q: '', kids: false, tickets: false, hideClosed: true, ...extra,
+});
+const bytom = { title: 'Straszny dwór', venue: 'Opera Śląska', city: 'Bytom', category: 'teatr' };
+const katowice = { title: 'Koncert', venue: 'Spodek', city: 'Katowice', category: 'koncert' };
+const mikolow = { title: 'Jarmark', venue: 'Rynek', city: 'Mikołów', category: 'inne', nearby: true };
+
+test('matches (Silesia): only chosen Silesian cities, Okolice only when on', () => {
+  assert.equal(A.matches(katowice, slst()), true);
+  assert.equal(A.matches(bytom, slst()), false);
+  assert.equal(A.matches(bytom, slst({ cities: new Set(['katowice', 'bytom']) })), true);
+  assert.equal(A.matches(mikolow, slst()), false);
+  assert.equal(A.matches(mikolow, slst({ okolice: true })), true);
+});
+
+test('matches: the city filter narrows to one chosen city or to Okolice', () => {
+  const both = slst({ cities: new Set(['katowice', 'bytom']), okolice: true });
+  assert.equal(A.matches(katowice, { ...both, cityFilter: 'bytom' }), false);
+  assert.equal(A.matches(bytom, { ...both, cityFilter: 'bytom' }), true);
+  assert.equal(A.matches(mikolow, { ...both, cityFilter: 'bytom' }), false);
+  assert.equal(A.matches(mikolow, { ...both, cityFilter: 'okolice' }), true);
+  assert.equal(A.matches(bytom, { ...both, cityFilter: 'okolice' }), false);
+  // Trójmiasto: the filter works the same
+  const tri = { cats: new Set(), cities: new Set(['gdynia', 'sopot']), okolice: false, q: '', kids: false, tickets: false, hideClosed: true };
+  assert.equal(A.matches({ title: 'A', city: 'Sopot', category: 'teatr' }, { ...tri, cityFilter: 'gdynia' }), false);
+  assert.equal(A.matches({ title: 'A', city: 'Sopot', category: 'teatr' }, { ...tri, cityFilter: 'sopot' }), true);
+});
+
+test('matches: search finds Silesian cities and Polish letters (chorzow -> Chorzów)', () => {
+  const chorzow = { title: 'Pippi', venue: 'Teatr Rozrywki', city: 'Chorzów', category: 'dzieci' };
+  assert.equal(A.matches(chorzow, slst({ cities: new Set(['chorzow']), q: 'chorzow' })), true);
+  assert.equal(A.matches(chorzow, slst({ cities: new Set(['chorzow']), q: 'gliwice' })), false);
+});
+
+test('readPrefs: each region keeps its own cities and Okolice; old top-level ones move under Trójmiasto', () => {
+  const old = A.readPrefs({ cities: ['sopot', 'gdansk'], okolice: true, cats: ['teatr'], lang: 'en' });
+  assert.equal(old.region, 'trojmiasto');
+  assert.deepEqual(old.regions.trojmiasto, { cities: ['sopot', 'gdansk'], okolice: true });
+  assert.deepEqual(old.regions.slask, { cities: ['katowice'], okolice: false });
+  assert.deepEqual(old.cats, ['teatr']);
+  assert.equal(old.lang, 'en');
+
+  const fresh = A.readPrefs({});
+  assert.equal(fresh.region, 'trojmiasto');
+  assert.deepEqual(fresh.regions.trojmiasto, { cities: ['gdynia'], okolice: false });
+
+  const both = A.readPrefs({
+    region: 'slask',
+    regions: { trojmiasto: { cities: ['sopot'], okolice: false }, slask: { cities: ['gliwice', 'zabrze', 'gdynia'], okolice: true } },
+  });
+  assert.equal(both.region, 'slask');
+  assert.deepEqual(both.regions.slask, { cities: ['gliwice', 'zabrze'], okolice: true }, 'a city of another region is dropped');
+  assert.deepEqual(both.regions.trojmiasto.cities, ['sopot']);
+  assert.equal(A.readPrefs({ region: 'constructor' }).region, 'trojmiasto');
+});
+
+test('footerHtml: the Silesian group comes before the services', () => {
+  const src = (id, group) => ({ id, name: id, url: `https://${id}.pl`, group, pending: false, ok: true, count: 1 });
+  const html = A.footerHtml([src('ebilet', 'service'), src('nospr', 'slask')], 'pl');
+  assert.deepEqual([...html.matchAll(/<b>([^<]+)<\/b>/g)].map((m) => m[1]), ['Miejsca na Śląsku:', 'Serwisy:']);
+  assert.match(A.footerHtml([src('nospr', 'slask')], 'en'), /<b>Places in Silesia:<\/b>/);
+});
+
+test('brands and switch labels exist in Polish and English for both regions', () => {
+  const I = globalThis.kulturaI18n;
+  assert.equal(I.t('pl', 'brand.trojmiasto'), 'Trójmiasto');
+  assert.equal(I.t('pl', 'brand.slask'), 'Śląsk');
+  assert.equal(I.t('en', 'brand.trojmiasto'), 'Tricity');
+  assert.equal(I.t('en', 'brand.slask'), 'Silesia');
+  assert.match(I.t('en', 'page.title.slask'), /^Kultura Silesia/);
+  assert.match(I.t('pl', 'page.title.slask'), /^Kultura Śląsk/);
+  assert.equal(I.t('en', 'okolice.title', { towns: 'Mikołów' }), 'Nearby towns: Mikołów');
+});

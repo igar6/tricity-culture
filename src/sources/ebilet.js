@@ -2,10 +2,11 @@
 // /api/TitleListing/Search?city=…&currentTab=3 zwraca terminy (zakładka "Terminy wydarzeń") z miejscem i miastem.
 // Ceny w tej odpowiedzi nie ma.
 import { fetchText, prettyTitle, mapCategory, pool } from '../util.js';
-import { canonicalCity, REGION_TOWNS } from '../region.js';
+import { canonicalCity, regionTowns } from '../region.js';
 
 const BASE = 'https://www.ebilet.pl';
-export const meta = { id: 'ebilet', name: 'eBilet', url: `${BASE}/miasto/gdynia` };
+// urls: footer link per region (the city page of the site); url is the Trójmiasto default
+export const meta = { id: 'ebilet', name: 'eBilet', url: `${BASE}/miasto/gdynia`, urls: { slask: `${BASE}/miasto/katowice` } };
 
 const PAGE_SIZE = 100;
 // najwyżej tyle stron na miejscowość (Gdańsk ma kilkaset terminów; sort=0 – od najbliższych)
@@ -61,6 +62,7 @@ async function readTown(town) {
   return out;
 }
 
-export async function fetchAll() {
-  return (await pool(REGION_TOWNS, 3, readTown)).flat();
+/** events of every town of the region (chip cities and Okolice); Trójmiasto by default */
+export async function fetchAll(region) {
+  return (await pool(regionTowns(region), 3, readTown)).flat();
 }

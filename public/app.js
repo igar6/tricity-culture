@@ -1,27 +1,70 @@
 'use strict';
 
 const I18N = globalThis.kulturaI18n; // z i18n.js, ładowanego przed app.js
+const DATES = globalThis.kulturaDates; // z dates.js, ładowanego przed app.js
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
 const CATS = ['teatr', 'koncert', 'wystawa', 'film', 'dzieci', 'spotkanie', 'warsztaty', 'rozrywka', 'okolicznościowe', 'festiwal', 'kulinaria', 'targi', 'sport', 'inne'];
 const PARTS = { all: ['', ''], morning: ['', '12:00'], afternoon: ['12:00', '17:00'], evening: ['17:00', ''] };
-const GROUPS = ['gdynia', 'gdansk', 'sopot', 'service'];
+const GROUPS = ['gdynia', 'gdansk', 'sopot', 'slask', 'service'];
+// regions of the page (the server's REGIONS in src/region.js, same keys and names): chip cities, default city, Okolice towns
+const REGIONS = {
+  trojmiasto: {
+    cities: { gdynia: 'Gdynia', sopot: 'Sopot', gdansk: 'Gdańsk' },
+    defaultCity: 'gdynia',
+    okolice: ['Rumia', 'Reda', 'Wejherowo', 'Pruszcz Gdański', 'Kosakowo', 'Żukowo'],
+  },
+  slask: {
+    cities: { katowice: 'Katowice', gliwice: 'Gliwice', zabrze: 'Zabrze', bytom: 'Bytom', chorzow: 'Chorzów', sosnowiec: 'Sosnowiec', tychy: 'Tychy' },
+    defaultCity: 'katowice',
+    okolice: ['Ruda Śląska', 'Dąbrowa Górnicza', 'Siemianowice Śląskie', 'Mysłowice', 'Piekary Śląskie', 'Świętochłowice', 'Jaworzno', 'Mikołów'],
+  },
+};
+const regionDef = (id) => (Object.hasOwn(REGIONS, id) ? REGIONS[id] : REGIONS.trojmiasto);
 const POLL_MS = 2000;
 const POLL_LIMIT_MS = 90_000;
 
-const saved = typeof localStorage === 'undefined' ? {} : JSON.parse(localStorage.getItem('kultura-prefs') || '{}');
+/**
+ * stored preferences -> { region, lang, cats, regions: { <region>: { cities, okolice } } }.
+ * Each region keeps its own cities and Okolice; before regions existed they were stored at the top level
+ * and belong to Trójmiasto. Unknown cities and regions are dropped.
+ */
+function readPrefs(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const stored = r.regions && typeof r.regions === 'object' ? r.regions : { trojmiasto: { cities: r.cities, okolice: r.okolice } };
+  const regions = {};
+  for (const id of Object.keys(REGIONS)) {
+    const def = REGIONS[id];
+    const p = stored[id] && typeof stored[id] === 'object' ? stored[id] : {};
+    const cities = (Array.isArray(p.cities) ? p.cities : []).filter((c) => Object.hasOwn(def.cities, c));
+    regions[id] = { cities: cities.length ? cities : [def.defaultCity], okolice: p.okolice === true };
+  }
+  return {
+    region: Object.hasOwn(REGIONS, r.region) ? r.region : 'trojmiasto',
+    lang: r.lang === 'en' ? 'en' : 'pl',
+    cats: Array.isArray(r.cats) ? r.cats : [],
+    regions,
+  };
+}
+
+let saved = {};
+try { saved = typeof localStorage === 'undefined' ? {} : JSON.parse(localStorage.getItem('kultura-prefs') || '{}'); } catch { saved = {}; }
+const prefs = readPrefs(saved);
 const state = {
+  region: prefs.region,
+  regions: prefs.regions, // stored cities and Okolice of the regions that are not shown now
   when: 'today',
   from: null,
   to: null,
   tFrom: '',
   tTo: '',
   part: 'all',
-  cities: new Set(saved.cities || ['gdynia']),
-  cats: new Set(saved.cats || []),
-  okolice: saved.okolice === true,
-  lang: saved.lang === 'en' ? 'en' : 'pl',
+  cities: new Set(prefs.regions[prefs.region].cities),
+  cats: new Set(prefs.cats),
+  okolice: prefs.regions[prefs.region].okolice,
+  lang: prefs.lang,
+  cityFilter: '', // '' – every chosen city, a city key, or 'okolice'
   q: '',
   kids: false,
   tickets: false,
@@ -102,9 +145,12 @@ function matches(e, st) {
   if (st.kids && !e.kids && e.category !== 'dzieci') return false;
   if (st.tickets && !e.ticketUrl) return false;
   if (st.hideClosed && e.closed) return false;
-  const cityName = { gdynia: 'Gdynia', sopot: 'Sopot', gdansk: 'Gdańsk' };
+  const cityName = regionDef(st.region).cities;
   const wanted = [...st.cities].map((c) => cityName[c]);
-  if (e.city && ['Gdynia', 'Sopot', 'Gdańsk'].includes(e.city) && !wanted.includes(e.city)) return false;
+  if (e.city && Object.values(cityName).includes(e.city) && !wanted.includes(e.city)) return false;
+  // the city list beside the search box: one chosen city, or the Okolice towns
+  if (st.cityFilter === 'okolice') { if (!e.nearby) return false; }
+  else if (st.cityFilter && e.city !== cityName[st.cityFilter]) return false;
   if (st.q) {
     const hay = fold(`${e.title} ${e.venue} ${e.city} ${e.note || ''} ${e.stage || ''}`);
     const words = fold(st.q).split(/\s+/).filter(Boolean);
@@ -169,19 +215,18 @@ function refreshLabel({ loading, refresh, dataAt }, lang, now = Date.now()) {
   return { disabled: false, text: dataAt ? I18N.t(lang, 'refresh.dataAt', { time: fmtHM(dataAt, lang) }) : '' };
 }
 
-globalThis.kulturaApp = { matches, fold, searchStem, emptyHtml, calendarHref, sourceStatus, footerHtml, refreshLabel };
+globalThis.kulturaApp = { readPrefs, matches, fold, searchStem, emptyHtml, calendarHref, sourceStatus, footerHtml, refreshLabel };
 
 // ---------- pobieranie ----------
 function load(refresh = false) {
   const [from, to] = rangeFor(state.when);
   state.from = from; state.to = to;
-  $('#from').value = from; $('#to').value = to;
   const id = ++reqId;
   clearTimeout(pollTimer);
   phase = 'loading';
   polling = false;
   render();
-  const params = new URLSearchParams({ from, to, cities: [...state.cities].join(',') });
+  const params = new URLSearchParams({ region: state.region, from, to, cities: [...state.cities].join(',') });
   if (state.okolice) params.set('okolice', '1');
   fetchEvents(id, params, refresh, Date.now(), false);
 }
@@ -196,6 +241,7 @@ async function fetchEvents(id, params, refresh, started, isPoll) {
     const json = await res.json();
     if (id !== reqId) return; // w międzyczasie przyszło nowsze zapytanie
     if (!res.ok) throw new Error(json.error || res.statusText);
+    if (json.region && json.region !== state.region) return; // a late answer of the other region
     data = json;
     phase = 'ready';
     loadError = '';
@@ -338,6 +384,34 @@ function applyLang() {
     b.classList.toggle('on', b.dataset.lang === state.lang);
     b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang));
   });
+  applyRegion();
+}
+
+/** everything that depends on the region and the language: theme, brand, title, switch, chips, city list */
+function applyRegion() {
+  const def = regionDef(state.region);
+  document.documentElement.dataset.region = state.region;
+  document.title = t('page.title.' + state.region);
+  $('#brand').textContent = t('brand.' + state.region);
+  $$('#region button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.region === state.region);
+    b.setAttribute('aria-pressed', String(b.dataset.region === state.region));
+  });
+  const towns = def.okolice.join(', ');
+  $('#cities').innerHTML = Object.entries(def.cities).map(([key, name]) => `<button data-city="${key}">${esc(name)}</button>`).join('')
+    + `<span class="sep"></span><button id="okolice" class="okolice" title="${esc(t('okolice.title', { towns }))}">${esc(t('okolice.chip'))}</button>`;
+  renderCityFilter();
+}
+
+/** the city list beside the search box: every chosen city, the chosen cities, then Okolice when on */
+function renderCityFilter() {
+  const names = regionDef(state.region).cities;
+  const chosen = Object.keys(names).filter((k) => state.cities.has(k));
+  if (state.cityFilter && !chosen.includes(state.cityFilter) && !(state.cityFilter === 'okolice' && state.okolice)) state.cityFilter = '';
+  const opts = [['', t('city.all')], ...chosen.map((k) => [k, names[k]]), ...(state.okolice ? [['okolice', t('city.okolice')]] : [])];
+  const el = $('#cityFilter');
+  el.innerHTML = opts.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
+  el.value = state.cityFilter;
 }
 
 function syncButtons() {
@@ -345,22 +419,56 @@ function syncButtons() {
   $$('#daypart button').forEach((b) => b.classList.toggle('on', b.dataset.part === state.part));
   $$('#cities button[data-city]').forEach((b) => b.classList.toggle('on', state.cities.has(b.dataset.city)));
   $('#okolice').classList.toggle('on', state.okolice);
-  $('#customRange').hidden = state.when !== 'custom';
+  const chip = $('#when [data-when="custom"]');
+  chip.textContent = state.when === 'custom' && state.from && state.to ? DATES.rangeLabel(state.lang, state.from, state.to) : t('when.custom');
   $('#tFrom').value = state.tFrom;
   $('#tTo').value = state.tTo;
 }
 const savePrefs = () => localStorage.setItem('kultura-prefs', JSON.stringify({
-  cities: [...state.cities], cats: [...state.cats], okolice: state.okolice, lang: state.lang,
+  region: state.region,
+  regions: { ...state.regions, [state.region]: { cities: [...state.cities], okolice: state.okolice } },
+  cats: [...state.cats],
+  lang: state.lang,
 }));
 
+let picker = { repaint() {} };
+
 function init() {
+  picker = DATES.createPicker({
+    chip: $('#when [data-when="custom"]'),
+    root: $('#picker'),
+    t,
+    lang: () => state.lang,
+    today: todayIso,
+    range: () => ({ from: state.from, to: state.to }),
+    onApply: (from, to) => {
+      state.when = 'custom'; state.from = from; state.to = to;
+      if (state.part === 'custom' && state.tFrom && !state.tTo) { state.part = 'all'; state.tFrom = ''; }
+      syncButtons(); load();
+    },
+  });
   $('#lang').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b || b.dataset.lang === state.lang) return;
     state.lang = b.dataset.lang;
-    savePrefs(); applyLang(); render(); // te same dane, bez nowego zapytania
+    savePrefs(); applyLang(); syncButtons(); picker.repaint(); render(); // te same dane, bez nowego zapytania
   });
+  $('#region').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b || b.dataset.region === state.region) return;
+    state.regions[state.region] = { cities: [...state.cities], okolice: state.okolice }; // remember the region we leave
+    state.region = b.dataset.region;
+    const next = state.regions[state.region];
+    state.cities = new Set(next.cities);
+    state.okolice = next.okolice;
+    state.cityFilter = '';
+    data = null; // no event of the other region stays on the page
+    for (const id of ['#results', '#ongoing', '#cats', '#sources']) $(id).innerHTML = '';
+    $('#ongoingBox').hidden = true;
+    savePrefs(); applyRegion(); syncButtons(); load();
+  });
+  $('#cityFilter').addEventListener('change', (ev) => { state.cityFilter = ev.target.value; render(); });
   $('#when').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.when === 'custom') return; // opens the picker (its own listener); the range loads on pick
     state.when = b.dataset.when;
     if (state.when === 'now') { state.part = 'custom'; state.tFrom = minusMinutes(nowHM(), 30); state.tTo = ''; }
     else if (state.part === 'custom' && state.tFrom && !state.tTo) { state.part = 'all'; state.tFrom = ''; }
@@ -374,7 +482,11 @@ function init() {
     syncButtons(); render();
   });
   for (const id of ['tFrom', 'tTo']) {
-    $('#' + id).addEventListener('change', (ev) => { state[id] = ev.target.value; state.part = 'custom'; syncButtons(); render(); });
+    $('#' + id).addEventListener('change', (ev) => {
+      state[id] = ev.target.value;
+      [state.tFrom, state.tTo] = DATES.orderTimes(state.tFrom, state.tTo); // an end before the start swaps the two
+      state.part = 'custom'; syncButtons(); render();
+    });
   }
   $('#cities').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
@@ -383,7 +495,7 @@ function init() {
       const c = b.dataset.city;
       if (state.cities.has(c) && state.cities.size > 1) state.cities.delete(c); else state.cities.add(c);
     }
-    savePrefs(); syncButtons(); load();
+    savePrefs(); renderCityFilter(); syncButtons(); load();
   });
   $('#cats').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
@@ -391,9 +503,6 @@ function init() {
     state.cats.has(c) ? state.cats.delete(c) : state.cats.add(c);
     savePrefs(); render();
   });
-  for (const id of ['from', 'to']) {
-    $('#' + id).addEventListener('change', (ev) => { state[id] = ev.target.value; state.when = 'custom'; load(); });
-  }
   let qTimer;
   $('#q').addEventListener('input', (ev) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = ev.target.value.trim(); render(); }, 150); });
   // przycisk „Wyczyść wyszukiwanie” w pustej liście; #results jest przerysowywane, więc nasłuch jest na kontenerze

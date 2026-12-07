@@ -3,24 +3,15 @@
 // Strony miast (/pl/city/…) pokazują promień 50 km – Gdańsk i Gdynia dają tę samą, przemieszaną listę – więc czytamy
 // wyszukiwarkę z promieniem 5 km. Ceny na liście nie ma.
 import { fetchText, stripTags, decodeEntities, mapCategory, pool } from '../util.js';
-import { canonicalCity } from '../region.js';
+import { canonicalCity, regionOf } from '../region.js';
 
 const BASE = 'https://www.kupbilecik.pl';
-export const meta = { id: 'kupbilecik', name: 'KupBilecik', url: `${BASE}/pl/city/113/gdynia` };
-
-/**
- * identyfikatory miast KupBilecik (linki /pl/city/<id>/…), sprawdzone 2026-12-06;
- * Kosakowo i Żukowo nie mają tu własnych stron – Kosakowo łapie promień wokół Gdyni
- */
-export const CITY_IDS = {
-  Gdynia: 113,
-  Gdańsk: 55,
-  Sopot: 64,
-  Rumia: 313,
-  Reda: 208,
-  Wejherowo: 213,
-  'Pruszcz Gdański': 115,
+export const meta = {
+  id: 'kupbilecik', name: 'KupBilecik', url: `${BASE}/pl/city/113/gdynia`, urls: { slask: `${BASE}/pl/city/61/katowice` },
 };
+
+/** KupBilecik city ids of Trójmiasto; every region's ids live in the region registry (src/region.js) */
+export const CITY_IDS = regionOf('trojmiasto').kupbilecik;
 
 // promień wyszukiwania w km i najwyżej tyle stron (po 20 kart) na miejscowość
 const RADIUS_KM = 5;
@@ -81,8 +72,9 @@ async function readTown(id) {
   return out;
 }
 
-export async function fetchAll() {
-  const all = (await pool(Object.values(CITY_IDS), 3, readTown)).flat();
+/** cards of every town of the region by its KupBilecik id; Trójmiasto by default */
+export async function fetchAll(region) {
+  const all = (await pool(Object.values(regionOf(region).kupbilecik), 3, readTown)).flat();
   // promienie sąsiednich miejscowości (Gdynia–Sopot–Rumia) się nakładają: ten sam termin tylko raz
   const seen = new Set();
   return all.filter((e) => {

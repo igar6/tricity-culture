@@ -38,3 +38,10 @@ test('plural daje polskie i angielskie formy; locale zwraca pl-PL / en-GB', () =
   assert.equal(I.locale('pl'), 'pl-PL');
   assert.equal(I.locale('en'), 'en-GB');
 });
+
+test('date picker labels exist in both languages', () => {
+  for (const key of ['picker.label', 'picker.prev', 'picker.next', 'picker.days14', 'picker.weekend', 'picker.monthEnd', 'picker.hint', 'picker.close']) {
+    assert.equal(typeof I.pl[key], 'string', key);
+    assert.equal(typeof I.en[key], 'string', key);
+  }
+});

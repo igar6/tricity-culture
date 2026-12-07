@@ -1,6 +1,6 @@
 // Szybka diagnostyka: czy parsery nadal działają na aktualnych stronach.
 // Użycie: npm run check
-import { SOURCES } from '../src/aggregate.js';
+import { REGION_SOURCES } from '../src/aggregate.js';
 import { todayWarsaw } from '../src/util.js';
 
 const noCache = { get: () => null, set: () => {} };
@@ -19,9 +19,13 @@ async function check(name, fn) {
   }
 }
 
-// wszystkie zarejestrowane źródła; trojmiasto.pl (lista dni) czytamy dla dziś w Gdyni
-for (const s of SOURCES) {
-  const name = s.source.fetchRange ? `${s.name} (Gdynia, dziś)` : s.name;
-  await check(name, () => (s.source.fetchRange ? s.source.fetchRange([todayWarsaw()], ['gdynia'], noCache) : s.source.fetchAll()));
+// every registered source of every region; trojmiasto.pl (day list) is read for today in Gdynia.
+// Sources shared by both regions (the ticket sites) are read per region with that region's towns.
+for (const [region, sources] of Object.entries(REGION_SOURCES)) {
+  console.log(`--- ${region}`);
+  for (const s of sources) {
+    const name = s.source.fetchRange ? `${s.name} (Gdynia, dziś)` : s.name;
+    await check(`${name}`, () => (s.source.fetchRange ? s.source.fetchRange([todayWarsaw()], ['gdynia'], noCache) : s.source.fetchAll(region)));
+  }
 }
 process.exit(failed ? 1 : 0);
