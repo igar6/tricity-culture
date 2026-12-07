@@ -1,0 +1,283 @@
+{
+  "cycle": 1,
+  "mode": "full",
+  "base": "4cceb8d3cc583244e3ae2ad458b479624f2b3aee",
+  "snapshot": "e120b8e819bff5efa6160f040fbad5b6114c1ffc",
+  "previous_snapshot": null,
+  "contract": "C:\\Users\\rygie\\.claude\\plugins\\cache\\dev-flow-lite\\dev-flow-lite\\3.1.1\\skills\\implementation-verifier\\references\\review-findings.md",
+  "changed": [
+    {
+      "path": "public/app.js",
+      "status": "M",
+      "added": 128,
+      "removed": 19
+    },
+    {
+      "path": "public/dates.js",
+      "status": "A",
+      "added": 226,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "public/i18n.js",
+      "status": "M",
+      "added": 36,
+      "removed": 4
+    },
+    {
+      "path": "public/index.html",
+      "status": "M",
+      "added": 15,
+      "removed": 16
+    },
+    {
+      "path": "public/style.css",
+      "status": "M",
+      "added": 62,
+      "removed": 0
+    },
+    {
+      "path": "scripts/check-sources.js",
+      "status": "M",
+      "added": 9,
+      "removed": 5
+    },
+    {
+      "path": "server.js",
+      "status": "M",
+      "added": 37,
+      "removed": 16
+    },
+    {
+      "path": "src/aggregate.js",
+      "status": "M",
+      "added": 81,
+      "removed": 33
+    },
+    {
+      "path": "src/region.js",
+      "status": "M",
+      "added": 95,
+      "removed": 28
+    },
+    {
+      "path": "src/sources/alebilet.js",
+      "status": "M",
+      "added": 5,
+      "removed": 4
+    },
+    {
+      "path": "src/sources/biletyna.js",
+      "status": "M",
+      "added": 7,
+      "removed": 16
+    },
+    {
+      "path": "src/sources/ebilet.js",
+      "status": "M",
+      "added": 6,
+      "removed": 4
+    },
+    {
+      "path": "src/sources/eventim.js",
+      "status": "M",
+      "added": 7,
+      "removed": 4
+    },
+    {
+      "path": "src/sources/kupbilecik.js",
+      "status": "M",
+      "added": 9,
+      "removed": 17
+    },
+    {
+      "path": "src/sources/nospr.js",
+      "status": "A",
+      "added": 55,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "src/sources/operaSlaska.js",
+      "status": "A",
+      "added": 54,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "src/sources/spodek.js",
+      "status": "A",
+      "added": 75,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "src/sources/teatrRozrywki.js",
+      "status": "A",
+      "added": 44,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "src/sources/teatrSlaski.js",
+      "status": "A",
+      "added": 48,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "src/sources/ultramaryna.js",
+      "status": "A",
+      "added": 89,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "test/aggregate.test.js",
+      "status": "M",
+      "added": 43,
+      "removed": 0
+    },
+    {
+      "path": "test/client.test.js",
+      "status": "M",
+      "added": 75,
+      "removed": 0
+    },
+    {
+      "path": "test/dates.test.js",
+      "status": "A",
+      "added": 67,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "test/fixtures/nospr.html",
+      "status": "A",
+      "added": 236,
+      "removed": 0,
+      "untracked": true,
+      "data": true
+    },
+    {
+      "path": "test/fixtures/operaSlaska.html",
+      "status": "A",
+      "added": 632,
+      "removed": 0,
+      "untracked": true,
+      "data": true
+    },
+    {
+      "path": "test/fixtures/spodek.html",
+      "status": "A",
+      "added": 643,
+      "removed": 0,
+      "untracked": true,
+      "data": true
+    },
+    {
+      "path": "test/fixtures/teatrRozrywki.html",
+      "status": "A",
+      "added": 1323,
+      "removed": 0,
+      "untracked": true,
+      "data": true
+    },
+    {
+      "path": "test/fixtures/teatrSlaski.html",
+      "status": "A",
+      "added": 1278,
+      "removed": 0,
+      "untracked": true,
+      "data": true
+    },
+    {
+      "path": "test/fixtures/ultramaryna.json",
+      "status": "A",
+      "added": 588,
+      "removed": 0,
+      "untracked": true,
+      "data": true
+    },
+    {
+      "path": "test/gaps.test.js",
+      "status": "M",
+      "added": 35,
+      "removed": 1
+    },
+    {
+      "path": "test/i18n.test.js",
+      "status": "M",
+      "added": 7,
+      "removed": 0
+    },
+    {
+      "path": "test/region.test.js",
+      "status": "M",
+      "added": 42,
+      "removed": 1
+    },
+    {
+      "path": "test/registration.test.js",
+      "status": "M",
+      "added": 27,
+      "removed": 1
+    },
+    {
+      "path": "test/server.test.js",
+      "status": "M",
+      "added": 55,
+      "removed": 1
+    },
+    {
+      "path": "test/silesia.test.js",
+      "status": "A",
+      "added": 112,
+      "removed": 0,
+      "untracked": true
+    },
+    {
+      "path": "test/ticket-sites.test.js",
+      "status": "M",
+      "added": 43,
+      "removed": 1
+    }
+  ],
+  "diffstat": "36 files changed, 6294 insertions(+), 171 deletions(-)",
+  "excluded": [
+    ".maister/**"
+  ],
+  "fix": null,
+  "recheck": null,
+  "documents": {
+    "spec": "implementation/spec.md",
+    "plan": "implementation/implementation-plan.md",
+    "work_log": "implementation/work-log.md",
+    "requirements": "analysis/requirements.md",
+    "clarifications": "analysis/clarifications.md",
+    "scope_clarifications": "analysis/scope-clarifications.md",
+    "gap_analysis": "analysis/gap-analysis.md",
+    "design_context": "analysis/design-context/INDEX.md",
+    "state": "orchestrator-state.yml"
+  },
+  "plan": {
+    "path": "implementation/implementation-plan.md",
+    "groups": 4,
+    "done": 4
+  },
+  "tests": {
+    "status": "skipped",
+    "reason": "the full suite passed during implementation"
+  },
+  "checks": [
+    {
+      "name": "source parser check",
+      "command": "npm run check",
+      "status": "passed"
+    }
+  ],
+  "profile": {
+    "source": "none"
+  }
+}

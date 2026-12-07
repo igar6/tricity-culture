@@ -1,0 +1,30 @@
+{
+  "node": "implementation",
+  "attempt": 1,
+  "agents": {
+    "group-1": {
+      "output": "implementation/group-reports/group-1.md",
+      "session": "73c1a5e3-dd57-4555-9794-b115221ee84a",
+      "host_pid": 3772,
+      "dispatched": "2026-12-06T20:56:48Z",
+      "agent": "a152f6d8081a0e76b",
+      "ended": true
+    },
+    "group-2": {
+      "output": "implementation/group-reports/group-2.md",
+      "session": "73c1a5e3-dd57-4555-9794-b115221ee84a",
+      "host_pid": 3772,
+      "dispatched": "2026-12-06T20:57:54Z",
+      "agent": "a7b4b74a7ed9b8e97",
+      "ended": true
+    },
+    "suite": {
+      "output": "implementation/test-suite-results.md",
+      "session": "73c1a5e3-dd57-4555-9794-b115221ee84a",
+      "host_pid": 3772,
+      "dispatched": "2026-12-06T21:00:32Z",
+      "agent": "a03d608176da53543",
+      "ended": true
+    }
+  }
+}

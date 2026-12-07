@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strona główna – brak wyników wyszukiwania</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+    /* Mockup content: the viewer's container only, never a screen's own <main>.
+       It draws nothing around a screen, so the screen fills the page at the app's own width and background.
+       Each value is stated because the container is a <main> too: a screen's own main rule would else reach it. */
+    #mockup-container {
+      display: block;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      min-height: 300px;
+      position: relative;
+    }
+    /* A screen's phone version is drawn at a phone's width, centred, however wide the window. */
+    body.phone > #mockup-container { width: 390px; max-width: 100%; margin: 0 auto; }
+    /* A bare fragment has no frame of its own: only it keeps off the page's edge. */
+    #mockup-content:not(:has(header, main)) { padding: 1.5rem; }
+
+    /* A page opened at its still, <slug>.html#still, is the page after its motion has ended: every animation
+       has run to its end at once, once, with no delay, and nothing eases or scrolls smoothly. The same holds
+       under the system's reduced-motion setting. A style rule and no script, so it holds where no script runs. */
+    :root:has(#still:target), :root:has(#still:target) *,
+    :root:has(#still:target) *::before, :root:has(#still:target) *::after {
+      animation-delay: 0s !important;
+      animation-duration: 0.001s !important;
+      animation-iteration-count: 1 !important;
+      transition-delay: 0s !important;
+      transition-duration: 0s !important;
+      scroll-behavior: auto !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-delay: 0s !important;
+        animation-duration: 0.001s !important;
+        animation-iteration-count: 1 !important;
+        transition-delay: 0s !important;
+        transition-duration: 0s !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="still"></div>
+  <main id="mockup-container"><style>:root {
+  --bg: #f6f4ef;
+  --card: #fff;
+  --ink: #1d2433;
+  --muted: #667085;
+  --line: #e4e1d8;
+  --accent: #0b6e8a;      /* morski – Gdynia */
+  --accent-soft: #e3f1f5;
+  --warm: #c2551b;
+  --radius: 12px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+a { color: var(--accent); }
+
+.top { background: var(--accent); color: #fff; padding: 22px 0 18px; }
+.top h1 { margin: 0; font-size: 1.7rem; letter-spacing: -.01em; }
+.top h1 span { font-weight: 400; opacity: .8; }
+.top .sub { margin: 4px 0 0; opacity: .85; }
+.top .wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.lang { flex: none; align-items: center; gap: 4px; }
+.lang .bar { opacity: .6; }
+.top .lang button { padding: 2px 9px; font-size: .78rem; background: transparent; border-color: rgba(255, 255, 255, .55); color: #fff; }
+.top .lang button:hover { border-color: #fff; }
+.top .lang button.on { background: #fff; border-color: #fff; color: var(--accent); }
+
+.controls { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 4px 0; }
+.label { width: 52px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#cats { flex: 1; }
+.chips button, .ghost {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .9rem;
+}
+.chips.small button { padding: 4px 10px; font-size: .84rem; }
+.chips button:hover, .ghost:hover { border-color: var(--accent); }
+.chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chips button .n { opacity: .6; margin-left: 4px; font-size: .8em; }
+.chips .sep { width: 1px; background: var(--line); margin: 2px 4px; }
+.chips button.okolice { border-style: dashed; color: var(--muted); }
+.chips button.okolice.on { border-style: solid; color: #fff; }
+.range { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; }
+input[type=date], input[type=time], input[type=search] {
+  font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+}
+input[type=search] { flex: 1 1 220px; min-width: 180px; }
+.tog { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+.summary { margin: 18px 0 8px; color: var(--muted); }
+.summary.loading::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.partial { margin: 8px 0; padding: 8px 12px; background: var(--accent-soft); color: var(--accent); border-radius: 8px; font-size: .88rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.partial::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+.partial .pend { color: var(--muted); }
+
+.day { margin: 22px 0 8px; font-size: 1.05rem; position: sticky; top: var(--controls-h, 0); background: var(--bg); padding: 6px 0; z-index: 2; }
+.day small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ev {
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: start;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+}
+.ev.cancelled { opacity: .5; }
+.ev.cancelled .title { text-decoration: line-through; }
+.time { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.time small { display: block; font-weight: 400; color: var(--muted); font-size: .75rem; }
+.title { font-weight: 600; text-decoration: none; color: var(--ink); }
+.title:hover { color: var(--accent); }
+.meta { margin-top: 3px; color: var(--muted); font-size: .88rem; }
+.tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: .74rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tag.src { background: #f0eee8; color: var(--muted); text-decoration: none; }
+.tag.src:hover { color: var(--ink); }
+.tag.kid { background: #fdeee4; color: var(--warm); }
+.side { text-align: right; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.price { font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.buy { font-size: .85rem; text-decoration: none; background: var(--warm); color: #fff; padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
+.buy:hover { filter: brightness(1.1); }
+.cal { font-size: .85rem; text-decoration: none; background: var(--card); color: var(--accent); border: 1px solid var(--line); padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+.cal:hover { border-color: var(--accent); }
+
+.ongoing { margin: 10px 0 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+.ongoing summary { cursor: pointer; font-weight: 600; }
+.ongoing .list { margin-top: 10px; }
+.ongoing .ev { grid-template-columns: 1fr auto; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0 4px; }
+
+.empty { padding: 30px; text-align: center; color: var(--muted); background: var(--card); border-radius: var(--radius); border: 1px dashed var(--line); }
+
+.foot { margin: 40px auto 30px; color: var(--muted); font-size: .82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+.foot .ok { color: #2f7d32; }
+.foot .err { color: #b42318; }
+.foot .warn { color: var(--warm); }
+.foot .grp { display: block; margin-top: 4px; }
+.foot .grp b { font-weight: 600; color: var(--ink); }
+.ghost[disabled] { opacity: .55; cursor: not-allowed; }
+.ghost[disabled]:hover { border-color: var(--line); }
+.refresh-box { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.refresh-box small { color: var(--muted); }
+
+@media (max-width: 640px) {
+  .label { width: 100%; }
+  .ev { grid-template-columns: 52px 1fr; }
+  .side { grid-column: 2; flex-direction: row; justify-content: flex-start; align-items: center; flex-wrap: wrap; }
+  .controls { position: static; }
+  .day { top: 0; }
+  .refresh-box { align-items: flex-start; }
+}
+
+/* New in this change: the search box leads the filter bar */
+.search-row { padding: 4px 0 8px; }
+.search { position: relative; display: flex; flex: 1; align-items: center; color: var(--muted); }
+.search .ico { position: absolute; left: 12px; width: 18px; height: 18px; pointer-events: none; }
+.search:focus-within { color: var(--accent); }
+.controls .search input[type=search] { flex: 1; min-width: 0; font-size: 1rem; padding: 10px 12px 10px 40px; border-radius: 8px; color: var(--ink); }
+.controls .search input[type=search]:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+.empty .ghost { margin-top: 12px; }
+</style>
+<div id="mockup-content">
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Kultura <span>Trójmiasto</span></h1>
+      <p class="sub">Teatry, koncerty, wystawy i wydarzenia z kilku źródeł naraz.</p>
+    </div>
+    <div class="chips lang" role="group" aria-label="Język">
+      <button class="on" aria-pressed="true" lang="pl">PL</button><span class="bar" aria-hidden="true">|</span><button aria-pressed="false" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+<section class="controls">
+  <div class="wrap">
+    <div class="row search-row">
+      <label class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Szukaj: wydarzenie, artysta, miejsce…" aria-label="Szukaj: wydarzenie, artysta, miejsce" value="Podsiadło"></label>
+    </div>
+    <div class="row">
+      <span class="label">Kiedy</span>
+      <div class="chips">
+        <button>Teraz</button><button class="on">Dziś</button><button>Jutro</button><button>Weekend</button><button>7 dni</button><button>Zakres…</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Pora</span>
+      <div class="chips">
+        <button class="on">Cały dzień</button><button>Rano (do 12)</button><button>Popołudnie (12–17)</button><button>Wieczór (od 17)</button>
+      </div>
+      <div class="range"><span>od</span> <input type="time"> <span>do</span> <input type="time"></div>
+    </div>
+    <div class="row">
+      <span class="label">Gdzie</span>
+      <div class="chips">
+        <button class="on">Gdynia</button><button>Sopot</button><button>Gdańsk</button><span class="sep"></span>
+        <button class="okolice" title="Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo">+ Okolice</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Co</span>
+      <div class="chips small" id="cats">
+        <button>Teatr<span class="n">2</span></button><button>Koncerty<span class="n">1</span></button><button>Wystawy<span class="n">3</span></button><button>Kino<span class="n">1</span></button><button>Dla dzieci<span class="n">1</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <label class="tog"><input type="checkbox"> <span>dla dzieci</span></label>
+      <label class="tog"><input type="checkbox"> <span>tylko z biletem online</span></label>
+      <label class="tog"><input type="checkbox" checked> <span>ukryj pokazy szkolne</span></label>
+    </div>
+  </div>
+</section>
+<main class="wrap">
+  <div class="summary">0 wydarzeń o konkretnej godzinie + 0 trwających · sobota, 6 grudnia</div>
+  <div id="results">
+    <div class="empty">Nic nie pasuje do wyszukiwania „Podsiadło” i filtrów. Wyczyść wyszukiwanie albo spróbuj poszerzyć porę dnia, dodać miasto, włączyć „Okolice” lub wyczyścić kategorie.<br>
+      <button class="ghost">Wyczyść wyszukiwanie</button>
+    </div>
+  </div>
+</main>
+<footer class="wrap foot">
+  <div id="sources">
+    <span class="grp"><b>Miejsca w Gdyni:</b> <a href="#">Teatr Muzyczny Gdynia</a> <span class="ok">✓</span> · <a href="#">Teatr Miejski Gdynia</a> <span class="ok">✓</span> · <a href="#">Teatr Gdynia Główna</a> <span class="ok">✓</span> · <a href="#">Gdyńskie Centrum Kultury / Konsulat Kultury</a> <span class="ok">✓</span> · <a href="#">Gdyńskie Centrum Filmowe</a> <span class="ok">✓</span> · <a href="#">Muzeum Miasta Gdyni</a> <span class="ok">✓</span> · <a href="#">Muzeum Emigracji</a> <span class="ok">✓</span> · <a href="#">Polsat Plus Arena Gdynia</a> <span class="warn" title="Strona odpowiedziała, ale nie znaleziono żadnych wydarzeń">⚠ 0 wydarzeń</span></span>
+    <span class="grp"><b>Serwisy:</b> <a href="#">trojmiasto.pl</a> <span class="ok">✓</span> · <a href="#">eBilet</a> <span class="ok">✓</span> · <a href="#">Biletyna</a> <span class="ok">✓</span> · <a href="#">Eventim</a> <span class="err" title="HTTP 503">✗ błąd</span> · <a href="#">KupBilecik</a> <span class="ok">✓</span> · <a href="#">Alebilet</a> <span class="ok">✓</span></span>
+  </div>
+  <div class="refresh-box"><button class="ghost">Odśwież dane ze stron</button><small>Dane z 18:42</small></div>
+</footer></div></main>
+</body>
+</html>

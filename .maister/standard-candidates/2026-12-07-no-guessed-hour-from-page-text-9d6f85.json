@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-07-no-guessed-hour-from-page-text-9d6f85",
+  "label": "No guessed hour from page text",
+  "line": "- When an event hour is read from free page text, ignore hours next to ticket-sale or broadcast wording (sprzedaż, bilety, transmisja) and leave the time empty rather than guess — why: a sale-opening or broadcast hour was shown as the event's start time; where: every source reader that parses times out of descriptive text rather than a structured field; shown by: verification fix 1-1",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/backend/source-readers.md",
+  "guards": null,
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-07-wersja-slask-przelacznik","date":"2026-12-07","evidence":"Verification fix 1-1"}
+  ]
+}

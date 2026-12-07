@@ -1,0 +1,16 @@
+Wyszukiwarka: wydarzenie, artysta, miejsce
+
+Move the existing search box to the top of the filter bar and make it
+smarter:
+- full-width input with an outline search icon and the hint
+  "Szukaj: wydarzenie, artysta, miejsce…" (EN: "Search: event, artist, venue…")
+- matching ignores case and Polish letters (ł→l, accents stripped)
+- part-of-word and inflected forms match: typed words are cut to a light
+  Polish stem, so "muzyczny" finds "Teatr Muzyczny" and "Teatru Muzycznego"
+- every typed word must appear in title, venue, city, note or stage
+- when a search finds nothing, the empty message names the search text and
+  offers a "Wyczyść wyszukiwanie" / "Clear search" button
+- tests for folding, stemming, matching and the empty state
+
+Also refreshes the mockup grounding pack (.maister/docs/design-context)
+and files one standard candidate.

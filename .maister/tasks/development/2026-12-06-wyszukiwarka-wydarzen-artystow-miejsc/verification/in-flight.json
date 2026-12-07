@@ -1,0 +1,38 @@
+{
+  "node": "verification",
+  "attempt": 1,
+  "agents": {
+    "suite": {
+      "output": "verification/test-suite-results.md",
+      "session": "73c1a5e3-dd57-4555-9794-b115221ee84a",
+      "host_pid": 3772,
+      "dispatched": "2026-12-06T21:03:04Z",
+      "agent": "adf26cdc51a2f471d",
+      "cycle": 1
+    },
+    "review-spec-conformance": {
+      "output": "verification/spec-conformance-review.md",
+      "session": "73c1a5e3-dd57-4555-9794-b115221ee84a",
+      "host_pid": 3772,
+      "dispatched": "2026-12-06T21:04:19Z",
+      "agent": "af7c1e5bc74335dad",
+      "cycle": 1
+    },
+    "review-code-risk": {
+      "output": "verification/code-risk-review.md",
+      "session": "73c1a5e3-dd57-4555-9794-b115221ee84a",
+      "host_pid": 3772,
+      "dispatched": "2026-12-06T21:04:19Z",
+      "agent": "af81fdb294554898f",
+      "cycle": 1
+    },
+    "review-simplicity": {
+      "output": "verification/simplicity-review.md",
+      "session": "73c1a5e3-dd57-4555-9794-b115221ee84a",
+      "host_pid": 3772,
+      "dispatched": "2026-12-06T21:04:19Z",
+      "agent": "a64a317ee40095fce",
+      "cycle": 1
+    }
+  }
+}

@@ -1,20 +1,35 @@
 {
   "schema_version": 1,
-  "built": "2026-12-06T11:14:13Z",
+  "built": "2026-12-07T19:57:27Z",
   "sources": [
     {
       "path": "public/style.css",
-      "hash": "2edbca17bbc62803cc3421cb072c11c9c8f77d51",
+      "hash": "a7bc6d2f03577552c715137f12c8303b1223db04",
       "kind": "theme"
     },
     {
       "path": "public/index.html",
-      "hash": "ab20846d2b5026d5f93f893e7d6f4e334d2906c3",
+      "hash": "be50ec25f19773989267aae220e72f57ee2eddbe",
       "kind": "shell"
     },
     {
+      "path": "public/i18n.js",
+      "hash": "34b5d2983e20f08bbe22797a44f98b5696424f60",
+      "kind": "i18n"
+    },
+    {
+      "path": "public/dates.js",
+      "hash": "233cded536f864533f7710e5ac742c79072a6f60",
+      "kind": "i18n"
+    },
+    {
       "path": "public/app.js",
-      "hash": "9ff07f9190ed69512b0dff666548c51c4f577fb1",
+      "hash": "102895b13942ff4ef49ef3e3c4623d03487cd5ea",
+      "kind": "screen"
+    },
+    {
+      "path": "src/aggregate.js",
+      "hash": "1104777dec787afa685a7ce4293d65f35ccbed0d",
       "kind": "screen"
     }
   ],
@@ -26,7 +41,9 @@
       "sources": [
         "public/index.html",
         "public/app.js",
-        "public/style.css"
+        "public/style.css",
+        "public/i18n.js",
+        "public/dates.js"
       ]
     },
     {
@@ -34,7 +51,8 @@
       "title": "Karta wydarzenia",
       "sources": [
         "public/app.js",
-        "public/style.css"
+        "public/style.css",
+        "public/i18n.js"
       ]
     },
     {
@@ -43,9 +61,33 @@
       "sources": [
         "public/index.html",
         "public/app.js",
-        "public/style.css"
+        "public/style.css",
+        "public/i18n.js",
+        "src/aggregate.js"
+      ]
+    },
+    {
+      "slug": "wybor-zakresu-dni",
+      "title": "Wybór zakresu dni",
+      "sources": [
+        "public/index.html",
+        "public/dates.js",
+        "public/app.js",
+        "public/style.css",
+        "public/i18n.js"
+      ]
+    },
+    {
+      "slug": "strona-glowna-slask",
+      "title": "Strona główna (Śląsk)",
+      "sources": [
+        "public/index.html",
+        "public/app.js",
+        "public/style.css",
+        "public/i18n.js",
+        "src/aggregate.js"
       ]
     }
   ],
-  "digest": "42991afa3530f7ea2c361fac4006785ef421bd49"
+  "digest": "44bd68483177726d7588beedb717824a8ffa7db6"
 }

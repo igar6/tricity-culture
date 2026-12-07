@@ -1,0 +1,18 @@
+{
+  "node": "implementation",
+  "attempt": 1,
+  "pass": 1,
+  "result": "done",
+  "work_log_path": "implementation/work-log.md",
+  "summary": {
+    "groups_done": 2,
+    "groups_total": 2,
+    "models": "standard 1, light 1, escalations 0",
+    "test_suite": "passed: 89 of 89 (1 pre-existing todo)",
+    "docs_changed": [],
+    "standard_candidates": [
+      "A button inside a container re-rendered with innerHTML needs one delegated listener on the container, set up once, because each render replaces the button (where: any module that re-renders a list or box with innerHTML and has a button inside it)"
+    ],
+    "stopped": null
+  }
+}

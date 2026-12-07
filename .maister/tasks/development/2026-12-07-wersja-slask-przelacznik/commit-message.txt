@@ -1,0 +1,23 @@
+Add Silesia region switch, Silesian sources and a date range picker
+
+- Region registry (Trójmiasto, Śląsk) with one aggregator per region on the
+  same server; /api/events takes ?region=, and every cache and running-read
+  key carries the region so one region never serves the other's events.
+  Warm-up covers Trójmiasto, then Silesia.
+- Header switch Trójmiasto | Śląsk (EN: Tricity | Silesia) beside PL | EN:
+  brand "Kultura Śląsk" / "Kultura Silesia", bright yellow theme with dark
+  header text, city chips Katowice, Gliwice, Zabrze, Bytom, Chorzów,
+  Sosnowiec, Tychy + Okolice. The region is kept in localStorage only; each
+  region keeps its own cities, the other filters are shared, and old stored
+  preferences migrate to Trójmiasto.
+- City filter beside the search box narrows results to one selected city.
+- Silesian sources: ticket sites by city (eBilet, Eventim, Biletyna,
+  KupBilecik, Alebilet, with links that follow the region) plus readers for
+  NOSPR, Teatr Śląski, Spodek, Opera Śląska, Teatr Rozrywki and
+  ultramaryna.pl, with recorded fixtures; check-sources covers both regions.
+- Date range: a calendar popover under "Zakres…" (two-click range, past days
+  disabled, 31-day cap, presets, keyboard and phone sheet) replaces the two
+  bare date inputs; in "Pora" an end time before the start is swapped.
+- Spodek hours are read only from the organiser block, never from ticket-sale
+  or broadcast times.
+- The design-context grounding pack is refreshed for the new look.

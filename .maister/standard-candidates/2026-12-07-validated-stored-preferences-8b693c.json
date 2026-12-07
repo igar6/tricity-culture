@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-07-validated-stored-preferences-8b693c",
+  "label": "Validated stored preferences",
+  "line": "- Browser code reads a stored-preferences object (localStorage) only through one validating function that also migrates every earlier format, and its tests feed it old and garbage shapes — why: a format change (top-level cities to per-region) otherwise throws on load or silently loses the user's saved choices; where: every browser script that reads localStorage or other persisted client state; shown by: the readPrefs tests",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/frontend/client-storage.md",
+  "guards": "data-loss",
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-07-wersja-slask-przelacznik","date":"2026-12-07","evidence":"Group 4"}
+  ]
+}

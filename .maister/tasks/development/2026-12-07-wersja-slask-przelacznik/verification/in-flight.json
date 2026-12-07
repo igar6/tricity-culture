@@ -1,0 +1,50 @@
+{
+  "node": "verification",
+  "attempt": 1,
+  "agents": {
+    "suite": {
+      "output": "verification/test-suite-results.md",
+      "session": "6690095f-d005-4e61-8063-5fec142ae083",
+      "host_pid": 21000,
+      "dispatched": "2026-12-07T19:50:36Z",
+      "agent": "acb6fbf870b5b7599",
+      "cycle": 2,
+      "kept": {
+        "size": 2497,
+        "mtime_ms": 1796672814013.763
+      }
+    },
+    "review-spec-conformance": {
+      "output": "verification/spec-conformance-review.md",
+      "session": "6690095f-d005-4e61-8063-5fec142ae083",
+      "host_pid": 21000,
+      "dispatched": "2026-12-07T19:47:02Z",
+      "agent": "a22f652c6ba571304",
+      "cycle": 1
+    },
+    "review-code-risk": {
+      "output": "verification/code-risk-review.md",
+      "session": "6690095f-d005-4e61-8063-5fec142ae083",
+      "host_pid": 21000,
+      "dispatched": "2026-12-07T19:47:02Z",
+      "agent": "a44d73b0b83c69b62",
+      "cycle": 1
+    },
+    "review-simplicity": {
+      "output": "verification/simplicity-review.md",
+      "session": "6690095f-d005-4e61-8063-5fec142ae083",
+      "host_pid": 21000,
+      "dispatched": "2026-12-07T19:47:02Z",
+      "agent": "aadd22b33108d5e17",
+      "cycle": 1
+    },
+    "fix-1-1": {
+      "output": "verification/fix-reports/fix-1-1.md",
+      "session": "6690095f-d005-4e61-8063-5fec142ae083",
+      "host_pid": 21000,
+      "dispatched": "2026-12-07T19:49:31Z",
+      "agent": "af1f5bbce004c40fe",
+      "cycle": 1
+    }
+  }
+}

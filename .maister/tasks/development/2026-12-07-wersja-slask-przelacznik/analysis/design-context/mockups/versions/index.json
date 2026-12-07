@@ -1,0 +1,17 @@
+{
+  "latest": "v001",
+  "versions": [
+    {
+      "version": "v001",
+      "created": "2026-12-07T19:03:21Z",
+      "note": "Strona główna w trybie Śląsk (marka „Kultura Śląsk”, jasny żółty z ciemnym napisem, przełącznik Trójmiasto | Śląsk obok PL | EN, miasta Katowice–Tychy + Okolice, Katowice na start, filtr miasta przy wyszukiwarce), ta sama strona w trybie Trójmiasto z przełącznikiem oraz wersja na telefon trybu Śląsk.",
+      "parent": null,
+      "changed": [
+        "slask-strona-glowna",
+        "trojmiasto-z-przelacznikiem",
+        "slask-strona-glowna-telefon"
+      ],
+      "format": "html"
+    }
+  ]
+}

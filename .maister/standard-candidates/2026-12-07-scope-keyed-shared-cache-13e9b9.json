@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-07-scope-keyed-shared-cache-13e9b9",
+  "label": "Scope-keyed shared cache",
+  "line": "- A cache shared by several scopes (regions, languages, users) keys every entry by its scope and clears only its own scope — why: an unscoped key served one region's events to the other, and a global clear on one region's refresh wiped the other's warm data; where: every store keyed by source id that more than one region or other scope uses; shown by: the Silesian refresh test",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/backend/caching.md",
+  "guards": null,
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-07-wersja-slask-przelacznik","date":"2026-12-07","evidence":"Group 1"}
+  ]
+}

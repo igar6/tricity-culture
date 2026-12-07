@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-06-delegated-listener-for-innerhtml-3e0b5e",
+  "label": "Delegated listener for innerHTML-rendered buttons",
+  "line": "- A button inside a container that is re-rendered with innerHTML gets its handler from one delegated listener on the container, attached once at setup, never from a listener on the button itself — why: every render replaces the button, so a listener bound to it is lost after the next render, and binding again on each render piles up handlers or leaves gaps; where: any client module that re-renders a list, box or chip row with innerHTML and has a clickable element inside it, such as the results list, the empty state and the category chips; shown by: the search box and empty-state work, where a button in the re-rendered empty state needed a delegated handler on its container",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/frontend/dom-rendering.md",
+  "guards": null,
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-06-wyszukiwarka-wydarzen-artystow-miejsc","date":"2026-12-06","evidence":"Task group 2 (search box, texts and empty state)"}
+  ]
+}

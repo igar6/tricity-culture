@@ -1,0 +1,16 @@
+{
+  "node": "verification",
+  "attempt": 1,
+  "cycle": 1,
+  "result": "verdict",
+  "verdict": "passed_with_issues",
+  "report_path": "verification/implementation-verification.md",
+  "findings_path": "verification/findings.json",
+  "html_path": null,
+  "counts": {
+    "critical": 0,
+    "warning": 1,
+    "info": 1,
+    "fixed": 0
+  }
+}

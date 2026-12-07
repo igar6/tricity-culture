@@ -1,0 +1,67 @@
+{
+  "version": "v001",
+  "created": "2026-12-07T19:03:21Z",
+  "note": "Strona główna w trybie Śląsk (marka „Kultura Śląsk”, jasny żółty z ciemnym napisem, przełącznik Trójmiasto | Śląsk obok PL | EN, miasta Katowice–Tychy + Okolice, Katowice na start, filtr miasta przy wyszukiwarce), ta sama strona w trybie Trójmiasto z przełącznikiem oraz wersja na telefon trybu Śląsk.",
+  "parent": null,
+  "format": "html",
+  "fidelity": "sketch",
+  "screens": [
+    {
+      "slug": "slask-strona-glowna",
+      "title": "Strona główna – tryb Śląsk",
+      "changed": true,
+      "behaviour": [
+        "Kliknięcie „Trójmiasto” przełącza markę, kolor, listę miast i źródła na wersję Trójmiasto; wybór jest zapamiętany w przeglądarce.",
+        "Lista miasta przy wyszukiwarce zawęża wyniki wyszukiwania do jednego z wybranych miast (domyślnie wszystkie wybrane).",
+        "Filtry i ustawienia Trójmiasta nie przechodzą do trybu Śląsk; pierwsze wejście w Śląsk wybiera Katowice."
+      ],
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "phone": "slask-strona-glowna-telefon",
+      "page": "slask-strona-glowna.html",
+      "captures": [
+        {
+          "width": 1280,
+          "file": "captures/slask-strona-glowna-1280.png"
+        }
+      ],
+      "notes": "Tryb Śląsk: „Kultura Śląsk” na jasnym żółtym pasku z ciemnym napisem, przełącznik Trójmiasto | Śląsk nad PL | EN, przyciski Katowice…Tychy + Okolice (Katowice wybrane), filtr miasta obok wyszukiwarki, śląskie miejsca i serwisy w stopce."
+    },
+    {
+      "slug": "trojmiasto-z-przelacznikiem",
+      "title": "Strona główna – tryb Trójmiasto z przełącznikiem regionu",
+      "changed": true,
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "page": "trojmiasto-z-przelacznikiem.html",
+      "captures": [
+        {
+          "width": 1280,
+          "file": "captures/trojmiasto-z-przelacznikiem-1280.png"
+        }
+      ],
+      "notes": "Dzisiejsza strona Trójmiasta bez zmian poza przełącznikiem Trójmiasto | Śląsk w nagłówku i filtrem miasta obok wyszukiwarki."
+    },
+    {
+      "slug": "slask-strona-glowna-telefon",
+      "title": "Strona główna – tryb Śląsk na telefonie",
+      "changed": true,
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "page": "slask-strona-glowna-telefon.html",
+      "captures": [
+        {
+          "width": 390,
+          "file": "captures/slask-strona-glowna-telefon-390.png"
+        }
+      ],
+      "notes": "Tryb Śląsk na telefonie (390 px): przełączniki regionu i języka w jednym wierszu pod marką, filtr miasta pod polem wyszukiwania na całą szerokość."
+    }
+  ],
+  "grounding_digest": "9d8a41b183e9da360b7975d3a0cf84c1c9ae7a97",
+  "grounding_stale": false,
+  "reuse": [
+    "Przełącznik regionu korzysta z tych samych przycisków co przełącznik języka (.chips.lang).",
+    "Motyw Śląsk to nadpisanie zmiennych --accent / --accent-soft przez atrybut regionu; reszta stylów bez zmian."
+  ]
+}

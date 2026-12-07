@@ -1,0 +1,10 @@
+{"reviewer": "code-risk", "cycle": 1, "mode": "full",
+ "findings": [
+  {"id": "cr-1", "severity": "warning", "category": "standards",
+   "location": {"path": "public/app.js", "line": 117, "end_line": 399},
+   "title": "Two new code comments are written in Polish, against the project rule that comments are in English",
+   "evidence": "Spec, Standards Compliance: 'Project rule: comments, logs and errors in English; interface texts Polish with English beside them.' New comments at public/app.js:117 ('/** komunikat o pustej liście; q – szukany tekst ... */') and public/app.js:399 ('// przycisk „Wyczyść wyszukiwanie” w pustej liście; #results jest przerysowywane, więc nasłuch jest na kontenerze') are Polish; the other new comments in the change (fold, SEARCH_SUFFIXES, searchStem, matches) are English. Older surrounding comments are Polish and predate the rule, so they are not part of this finding.",
+   "fixable": true, "risky": false,
+   "suggestion": "Translate the two comments, e.g. '/** empty-list message; q is the search text (empty when no search is active) */' and '// \"Clear search\" button in the empty list; #results is re-rendered, so the listener sits on the container'.",
+   "refs": ["10", "user-story-clear-search"]}
+ ]}

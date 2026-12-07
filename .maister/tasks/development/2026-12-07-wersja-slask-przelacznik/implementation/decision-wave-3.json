@@ -1,0 +1,26 @@
+{"questions": [
+  {
+    "id": "implementation-group-2",
+    "header": "gaps test",
+    "question": "Group 2 (date picker) is done, but 2 polling tests in test/gaps.test.js now fail: that test loads the page script without the new public/dates.js. The fix is one line (around line 182, add 'dates.js' to the loaded scripts). The file is in no group's list, and the implementer's edit there was refused by the permission check. What now?",
+    "why": "Group 2's own 25 tests pass; groups 1 and 3 confirm the same 2 failures in the full suite (111 of 114 pass). Group 4 runs `npm test` as its last step, so it will hit them too.",
+    "allow_other": false,
+    "options": [
+      {"id": "fix", "label": "Add test/gaps.test.js to Group 4's files", "description": "Group 4 also gets test/gaps.test.js and adds dates.js to its loaded scripts, so the full suite can pass.", "recommended": true},
+      {"id": "accept", "label": "Leave the 2 tests failing", "description": "Group 4 does not touch test/gaps.test.js; the failures go to the known open problems for verification."},
+      {"id": "stop", "label": "Stop", "description": "Stop implementation here, before Group 4."}
+    ]
+  },
+  {
+    "id": "implementation-group-1",
+    "header": "Footer links",
+    "question": "Group 1 reports that the five ticket sites' links (eBilet, Eventim, Biletyna, KupBilecik, Alebilet) still point at Gdynia pages, e.g. ebilet.pl/miasto/gdynia. In Silesia mode the footer's \"Serwisy:\" would link to Gdynia listings. The plan gives these files to no remaining group. What now?",
+    "why": "Found by Group 1 (meta.url in src/sources/ebilet.js line 8 and the other four ticket readers). Group 4 builds the Silesian footer.",
+    "allow_other": false,
+    "options": [
+      {"id": "fix", "label": "Let Group 4 make the links follow the region", "description": "Group 4 also gets the five ticket readers and gives each a link for Silesia (e.g. the Katowice page), used by the footer in Silesia mode.", "recommended": true},
+      {"id": "accept", "label": "Leave the links as they are", "description": "The Silesian footer keeps pointing at Gdynia listings; noted as a known open problem."},
+      {"id": "stop", "label": "Stop", "description": "Stop implementation here, before Group 4."}
+    ]
+  }
+]}

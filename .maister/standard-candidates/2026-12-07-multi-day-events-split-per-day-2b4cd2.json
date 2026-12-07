@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-07-multi-day-events-split-per-day-2b4cd2",
+  "label": "Multi-day events split per day",
+  "line": "- A reader of date ranges emits a multi-day event as one event per day, starting at the later of its start and today and capped at 31 days, so the date filter works on `date` alone — why: one event carrying a range is missed or mis-filtered by date-based filtering and can flood the list; where: every source reader whose site lists date ranges (Spodek, ultramaryna, any future venue or ticket site); shown by: those readers' tests",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/backend/source-readers.md",
+  "guards": null,
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-07-wersja-slask-przelacznik","date":"2026-12-07","evidence":"Group 3"}
+  ]
+}

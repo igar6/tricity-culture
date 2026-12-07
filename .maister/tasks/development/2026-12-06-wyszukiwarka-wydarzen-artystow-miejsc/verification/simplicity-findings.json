@@ -1,0 +1,8 @@
+{"reviewer": "simplicity", "cycle": 1, "mode": "full",
+ "findings": [{"id": "si-1", "severity": "info", "category": "simplicity",
+   "location": {"path": "public/style.css", "line": 52, "end_line": 61},
+   "title": "Search input styled by a base rule and a higher-specificity override of it",
+   "evidence": "style.css:52 keeps `input[type=search] { flex: 1 1 220px; min-width: 180px; }` for the old in-row placement; style.css:60 `.controls .search input[type=search] { flex: 1; min-width: 0; ... }` overrides it. #q is the only search input on the page, so the base rule now only exists to be overridden.",
+   "fixable": true, "risky": false,
+   "suggestion": "Drop the line-52 rule (or fold the new values into it) and style the input from `.search input` alone; saves one rule and the specificity escalation through `.controls`.",
+   "refs": []}]}

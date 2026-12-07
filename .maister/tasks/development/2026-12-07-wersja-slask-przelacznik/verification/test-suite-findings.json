@@ -1,0 +1,21 @@
+{
+  "reviewer": "test-suite",
+  "cycle": 1,
+  "mode": "full",
+  "tests": {
+    "status": "skipped",
+    "passed": null,
+    "failed": null,
+    "errors": null,
+    "skipped": null,
+    "command": "npm test"
+  },
+  "checks": [
+    {
+      "name": "source parser check",
+      "command": "npm run check",
+      "status": "passed"
+    }
+  ],
+  "findings": []
+}

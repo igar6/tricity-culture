@@ -1,0 +1,29 @@
+{
+  "latest": "v002",
+  "versions": [
+    {
+      "version": "v001",
+      "created": "2026-12-06T20:48:42Z",
+      "note": "Move the existing search box higher and make it prominent; placeholder \"Szukaj: wydarzenie, artysta, miejsce…\"; the empty result message suggests clearing the search. One box only; it filters the loaded days and cities. Typing part of a word or an inflected form finds the event (\"muzyczny\" finds \"Teatr Muzyczny\" and \"Teatru Muzycznego\").",
+      "parent": null,
+      "changed": [
+        "strona-glowna-wyszukiwarka",
+        "brak-wynikow-wyszukiwania",
+        "strona-glowna-wyszukiwarka-telefon"
+      ],
+      "format": "html"
+    },
+    {
+      "version": "v002",
+      "created": "2026-12-06T20:50:12Z",
+      "note": "zamień lupkę na nowoczesną ikonkę konturową",
+      "parent": "v001",
+      "changed": [
+        "strona-glowna-wyszukiwarka",
+        "brak-wynikow-wyszukiwania",
+        "strona-glowna-wyszukiwarka-telefon"
+      ],
+      "format": "html"
+    }
+  ]
+}

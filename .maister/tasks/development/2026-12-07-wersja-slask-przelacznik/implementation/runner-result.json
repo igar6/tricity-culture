@@ -1,0 +1,22 @@
+{
+  "node": "implementation",
+  "attempt": 1,
+  "pass": 2,
+  "result": "done",
+  "work_log_path": "implementation/work-log.md",
+  "summary": {
+    "groups_done": 4,
+    "groups_total": 4,
+    "models": "deep 1, standard 3, escalations 0",
+    "test_suite": "passed: 123 of 124 (0 failed, 1 pre-existing todo)",
+    "docs_changed": [],
+    "standard_candidates": [
+      "Group 1: a cache shared by several scopes (regions, languages, users) keys every entry by its scope and clears only its own scope",
+      "Group 2: a plain script that touches the DOM reaches document through an element it was given (el.ownerDocument), not the global",
+      "Group 3: a reader of a site listing many months or past days leaves range filtering to the aggregator",
+      "Group 3: multi-day events are emitted one event per day, capped at 31 days, starting at max(start, today)",
+      "Group 4: browser code reads stored preferences through one validating function that also migrates older formats, tested with old and garbage shapes"
+    ],
+    "stopped": null
+  }
+}

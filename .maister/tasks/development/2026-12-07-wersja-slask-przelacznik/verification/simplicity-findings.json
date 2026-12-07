@@ -1,0 +1,19 @@
+{
+  "reviewer": "simplicity",
+  "cycle": 1,
+  "mode": "full",
+  "findings": [
+    {
+      "id": "si-1",
+      "severity": "info",
+      "category": "simplicity",
+      "location": { "path": "public/app.js", "line": 244, "end_line": 244 },
+      "title": "Late-answer region guard repeats what the request id already does",
+      "evidence": "app.js:244 drops an answer whose json.region differs from state.region, but the region switch calls load(), which bumps reqId (app.js:224), and app.js:242 already returns for any answer whose id !== reqId, polls included (they reuse their own id, app.js:238)",
+      "fixable": true,
+      "risky": false,
+      "suggestion": "drop the json.region check and rely on the reqId guard; saves one condition and a second staleness rule a reader has to reconcile with the first (the server may keep echoing region)",
+      "refs": ["6", "10"]
+    }
+  ]
+}

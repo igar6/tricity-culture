@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "consolidated": true,
+  "candidates": [
+    {
+      "id": "c1",
+      "label": "Validated stored preferences",
+      "line": "- Browser code reads a stored-preferences object (localStorage) only through one validating function that also migrates every earlier format, and its tests feed it old and garbage shapes — why: a format change (top-level cities to per-region) otherwise throws on load or silently loses the user's saved choices; where: every browser script that reads localStorage or other persisted client state; shown by: the readPrefs tests",
+      "action": "new",
+      "destination": ".maister/docs/standards/frontend/client-storage.md",
+      "evidence": "Group 4",
+      "guards": "data-loss",
+      "store": "2026-12-07-validated-stored-preferences-8b693c"
+    },
+    {
+      "id": "c2",
+      "label": "Scope-keyed shared cache",
+      "line": "- A cache shared by several scopes (regions, languages, users) keys every entry by its scope and clears only its own scope — why: an unscoped key served one region's events to the other, and a global clear on one region's refresh wiped the other's warm data; where: every store keyed by source id that more than one region or other scope uses; shown by: the Silesian refresh test",
+      "action": "new",
+      "destination": ".maister/docs/standards/backend/caching.md",
+      "evidence": "Group 1",
+      "store": "2026-12-07-scope-keyed-shared-cache-13e9b9"
+    },
+    {
+      "id": "c3",
+      "label": "Multi-day events split per day",
+      "line": "- A reader of date ranges emits a multi-day event as one event per day, starting at the later of its start and today and capped at 31 days, so the date filter works on `date` alone — why: one event carrying a range is missed or mis-filtered by date-based filtering and can flood the list; where: every source reader whose site lists date ranges (Spodek, ultramaryna, any future venue or ticket site); shown by: those readers' tests",
+      "action": "new",
+      "destination": ".maister/docs/standards/backend/source-readers.md",
+      "evidence": "Group 3",
+      "store": "2026-12-07-multi-day-events-split-per-day-2b4cd2"
+    },
+    {
+      "id": "c4",
+      "label": "Range filtering left to aggregator",
+      "line": "- A source reader returns every event its page lists, including other months and past days, and leaves date-range trimming to the aggregator's range filter instead of filtering again itself — why: per-reader filtering duplicates the aggregator's range logic and can drift from it, and a site that serves a whole season on one page needs none; where: every new venue or ticket-site reader under src/sources; shown by: npm run check date ranges with Teatr Śląski serving the whole season",
+      "action": "new",
+      "destination": ".maister/docs/standards/backend/source-readers.md",
+      "evidence": "Group 3",
+      "store": "2026-12-07-range-filtering-left-to-aggregator-f82f7a"
+    },
+    {
+      "id": "c5",
+      "label": "No guessed hour from page text",
+      "line": "- When an event hour is read from free page text, ignore hours next to ticket-sale or broadcast wording (sprzedaż, bilety, transmisja) and leave the time empty rather than guess — why: a sale-opening or broadcast hour was shown as the event's start time; where: every source reader that parses times out of descriptive text rather than a structured field; shown by: verification fix 1-1",
+      "action": "new",
+      "destination": ".maister/docs/standards/backend/source-readers.md",
+      "evidence": "Verification fix 1-1",
+      "store": "2026-12-07-no-guessed-hour-from-page-text-9d6f85"
+    }
+  ],
+  "attached": [],
+  "already_held": [],
+  "dropped": 0,
+  "merges": []
+}

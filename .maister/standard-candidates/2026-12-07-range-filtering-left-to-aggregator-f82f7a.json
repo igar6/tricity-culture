@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-07-range-filtering-left-to-aggregator-f82f7a",
+  "label": "Range filtering left to aggregator",
+  "line": "- A source reader returns every event its page lists, including other months and past days, and leaves date-range trimming to the aggregator's range filter instead of filtering again itself — why: per-reader filtering duplicates the aggregator's range logic and can drift from it, and a site that serves a whole season on one page needs none; where: every new venue or ticket-site reader under src/sources; shown by: npm run check date ranges with Teatr Śląski serving the whole season",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/backend/source-readers.md",
+  "guards": null,
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-07-wersja-slask-przelacznik","date":"2026-12-07","evidence":"Group 3"}
+  ]
+}

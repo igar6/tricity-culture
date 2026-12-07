@@ -1,0 +1,240 @@
+{
+  "cycle": 1,
+  "mode": "full",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "warning",
+      "category": "correctness",
+      "location": {
+        "path": "src/sources/spodek.js",
+        "line": 55,
+        "end_line": 63
+      },
+      "title": "Spodek pageTime takes the ticket-sale or TV-broadcast hour as the event's start",
+      "evidence": [
+        "code-risk: Live probe, 12 event pages: united-forces-of-metal-festival-2027,4184 gets 10:00 from 'Bilety ... trafią do sprzedaży w piątek, 27 listopada, o godz. 10:00'; sylwester-z-dwojka,4191 gets 19:50 from the TV broadcast sentence. The 'godz.' fallback matches the first hour anywhere in the page text, and the 'start' pattern would also match 'Start sprzedaży: 12.12' as 12:12. A wrong hour is shown on the card, written to the .ics file, and affects the 'Pora' and 'Teraz' filters. No test covers a page with a sale date."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "Read the hour only from the organiser block (the 'start ... godzina' wording after 'Informacje organizacyjne'), skip matches whose 40 characters before them mention sprzeda/bilet/transmisj, and add a fixture test with a ticket-sale sentence. When unsure, leave the time null.",
+      "refs": [
+        "8",
+        "user-story-przelacznik-regionu"
+      ],
+      "sources": [
+        {
+          "reviewer": "code-risk",
+          "id": "cr-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 2,
+      "severity": "info",
+      "category": "correctness",
+      "location": {
+        "path": "public/app.js",
+        "line": 11,
+        "end_line": 23
+      },
+      "title": "The client keeps a second copy of the region registry (cities, default city, Okolice)",
+      "evidence": [
+        "code-risk: public/app.js REGIONS repeats src/region.js REGIONS by hand. If someone edits only one of them, chips and filters stop matching the server's city keys. The work log lists this as a known open problem, not a decision."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "Send the region's cities and okolice in the /api/events answer (or a small /api/regions), or add a test that compares the two tables.",
+      "refs": [
+        "4",
+        "12"
+      ],
+      "sources": [
+        {
+          "reviewer": "code-risk",
+          "id": "cr-2"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 3,
+      "severity": "info",
+      "category": "simplicity",
+      "location": {
+        "path": "public/app.js",
+        "line": 244,
+        "end_line": 244
+      },
+      "title": "Late-answer region guard repeats what the request id already does",
+      "evidence": [
+        "simplicity: app.js:244 drops an answer whose json.region differs from state.region, but the region switch calls load(), which bumps reqId (app.js:224), and app.js:242 already returns for any answer whose id !== reqId, polls included (they reuse their own id, app.js:238)"
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "drop the json.region check and rely on the reqId guard; saves one condition and a second staleness rule a reader has to reconcile with the first (the server may keep echoing region)",
+      "refs": [
+        "6",
+        "10"
+      ],
+      "sources": [
+        {
+          "reviewer": "simplicity",
+          "id": "si-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 4,
+      "severity": "info",
+      "category": "tests",
+      "location": {
+        "path": "public/app.js",
+        "line": 456,
+        "end_line": 468
+      },
+      "title": "Region switch handler (remember cities on leave, restore on return, reset city filter, drop old data) has no test",
+      "evidence": [
+        "spec: test/client.test.js covers readPrefs and matches only; the #region click handler that saves state.regions[state.region] before switching, restores next.cities/okolice, clears cityFilter and data is exercised by no test, and neither is renderCityFilter's option list (chosen cities + Okolice when on) or the late-answer drop at app.js:244"
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "extract the switch into a pure function (state, nextRegion) -> state and test the round trip Trójmiasto -> Śląsk -> Trójmiasto, plus the city filter options",
+      "refs": [
+        "5",
+        "11",
+        "user-story-filtry-przy-zmianie-regionu",
+        "user-story-filtr-miasta"
+      ],
+      "sources": [
+        {
+          "reviewer": "spec",
+          "id": "sc-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 5,
+      "severity": "info",
+      "category": "delivery",
+      "location": {
+        "path": "public/style.css",
+        "line": 159,
+        "end_line": 175
+      },
+      "title": "Silesia links and tags use dark yellow-brown, the colour the spec lists as not yet approved",
+      "evidence": [
+        "spec: spec Open Questions: 'links and tags turn darker yellow, a colour no one has approved yet -> links and tags in dark text instead'; style.css sets --accent-ink #7a5a00 on a, .tag, .cal, .partial. requirements.md FR3 asks for 'darker yellow text for links and tags', so this follows the requirement; the colour remains for the person to confirm"
+      ],
+      "fixable": false,
+      "risky": false,
+      "suggestion": "confirm the colour with the person, or switch --accent-ink to var(--ink) per the spec's fallback",
+      "refs": [
+        "3",
+        "user-story-przelacznik-regionu"
+      ],
+      "sources": [
+        {
+          "reviewer": "spec",
+          "id": "sc-2"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 6,
+      "severity": "info",
+      "category": "resilience",
+      "location": {
+        "path": "src/aggregate.js",
+        "line": 123,
+        "end_line": 128
+      },
+      "title": "Old unprefixed cache entries are never removed from data/cache.json",
+      "evidence": [
+        "code-risk: Keys are now '<region>:…' and a refresh clears only its own prefix. Entries written by the previous version ('venue:<id>', unprefixed job keys) are never read again and never deleted; expired entries are never pruned. On Render the disk is ephemeral, so this matters only for long-running local installs."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "When the cache loads, drop entries whose key has no known region prefix, or whose t is older than the TTL.",
+      "refs": [
+        "10"
+      ],
+      "sources": [
+        {
+          "reviewer": "code-risk",
+          "id": "cr-3"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    }
+  ],
+  "out_of_scope": [
+    {
+      "reviewer": "code-risk",
+      "id": "cr-4",
+      "severity": "info",
+      "category": "security",
+      "location": {
+        "path": "src/sources/ultramaryna.js",
+        "line": 31,
+        "end_line": 33
+      },
+      "outside_change": true,
+      "title": "Links from the new third-party GraphQL source go into href with HTML escaping only, no scheme check",
+      "evidence": "publicLink() passes n.link through unchanged apart from the host. public/app.js:296 renders e.links[0].url with esc() only, so a 'javascript:' link would still be clickable. Every source already works this way; ultramaryna adds a CMS-fed feed to it.",
+      "fixable": true,
+      "risky": false,
+      "suggestion": "Keep only http(s) URLs (in the merge step or in esc'd href rendering).",
+      "refs": [
+        "9"
+      ],
+      "reason": "outside the change"
+    }
+  ],
+  "counts": {
+    "critical": 0,
+    "warning": 1,
+    "info": 5,
+    "fixed": 0,
+    "not_reported": 0,
+    "out_of_scope": 1
+  },
+  "failures": {
+    "introduced": {
+      "checks": [],
+      "tests": 0
+    },
+    "on_base": {
+      "checks": [],
+      "tests": 0
+    }
+  }
+}

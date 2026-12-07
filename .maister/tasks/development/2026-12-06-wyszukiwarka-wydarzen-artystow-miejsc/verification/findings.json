@@ -1,0 +1,86 @@
+{
+  "cycle": 1,
+  "mode": "full",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "warning",
+      "category": "standards",
+      "location": {
+        "path": "public/app.js",
+        "line": 117,
+        "end_line": 399
+      },
+      "title": "Two new code comments are written in Polish, against the project rule that comments are in English",
+      "evidence": [
+        "code-risk: Spec, Standards Compliance: 'Project rule: comments, logs and errors in English; interface texts Polish with English beside them.' New comments at public/app.js:117 ('/** komunikat o pustej liście; q – szukany tekst ... */') and public/app.js:399 ('// przycisk „Wyczyść wyszukiwanie” w pustej liście; #results jest przerysowywane, więc nasłuch jest na kontenerze') are Polish; the other new comments in the change (fold, SEARCH_SUFFIXES, searchStem, matches) are English. Older surrounding comments are Polish and predate the rule, so they are not part of this finding."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "Translate the two comments, e.g. '/** empty-list message; q is the search text (empty when no search is active) */' and '// \"Clear search\" button in the empty list; #results is re-rendered, so the listener sits on the container'.",
+      "refs": [
+        "10",
+        "user-story-clear-search"
+      ],
+      "sources": [
+        {
+          "reviewer": "code-risk",
+          "id": "cr-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 2,
+      "severity": "info",
+      "category": "simplicity",
+      "location": {
+        "path": "public/style.css",
+        "line": 52,
+        "end_line": 61
+      },
+      "title": "Search input styled by a base rule and a higher-specificity override of it",
+      "evidence": [
+        "simplicity: style.css:52 keeps `input[type=search] { flex: 1 1 220px; min-width: 180px; }` for the old in-row placement; style.css:60 `.controls .search input[type=search] { flex: 1; min-width: 0; ... }` overrides it. #q is the only search input on the page, so the base rule now only exists to be overridden."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "Drop the line-52 rule (or fold the new values into it) and style the input from `.search input` alone; saves one rule and the specificity escalation through `.controls`.",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "simplicity",
+          "id": "si-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    }
+  ],
+  "out_of_scope": [],
+  "counts": {
+    "critical": 0,
+    "warning": 1,
+    "info": 1,
+    "fixed": 0,
+    "not_reported": 0,
+    "out_of_scope": 0
+  },
+  "failures": {
+    "introduced": {
+      "checks": [],
+      "tests": 0
+    },
+    "on_base": {
+      "checks": [],
+      "tests": 0
+    }
+  }
+}

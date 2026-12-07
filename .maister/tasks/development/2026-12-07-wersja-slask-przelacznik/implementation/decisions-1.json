@@ -1,0 +1,18 @@
+{
+  "node": "implementation",
+  "attempt": 1,
+  "pass": 1,
+  "kind": "groups",
+  "answers": [
+    {
+      "id": "implementation-group-2",
+      "answer": "Add test/gaps.test.js to Group 4's files",
+      "by": "operator"
+    },
+    {
+      "id": "implementation-group-1",
+      "answer": "Let Group 4 make the links follow the region",
+      "by": "operator"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{"reviewer": "spec", "cycle": 1, "mode": "full",
+ "findings": [
+  {"id": "sc-1", "severity": "info", "category": "tests",
+   "location": {"path": "public/app.js", "line": 456, "end_line": 468},
+   "title": "Region switch handler (remember cities on leave, restore on return, reset city filter, drop old data) has no test",
+   "evidence": "test/client.test.js covers readPrefs and matches only; the #region click handler that saves state.regions[state.region] before switching, restores next.cities/okolice, clears cityFilter and data is exercised by no test, and neither is renderCityFilter's option list (chosen cities + Okolice when on) or the late-answer drop at app.js:244",
+   "fixable": true, "risky": false,
+   "suggestion": "extract the switch into a pure function (state, nextRegion) -> state and test the round trip Trójmiasto -> Śląsk -> Trójmiasto, plus the city filter options",
+   "refs": ["5", "11", "user-story-filtry-przy-zmianie-regionu", "user-story-filtr-miasta"]},
+  {"id": "sc-2", "severity": "info", "category": "delivery",
+   "location": {"path": "public/style.css", "line": 159, "end_line": 175},
+   "title": "Silesia links and tags use dark yellow-brown, the colour the spec lists as not yet approved",
+   "evidence": "spec Open Questions: 'links and tags turn darker yellow, a colour no one has approved yet -> links and tags in dark text instead'; style.css sets --accent-ink #7a5a00 on a, .tag, .cal, .partial. requirements.md FR3 asks for 'darker yellow text for links and tags', so this follows the requirement; the colour remains for the person to confirm",
+   "fixable": false, "risky": false,
+   "suggestion": "confirm the colour with the person, or switch --accent-ink to var(--ink) per the spec's fallback",
+   "refs": ["3", "user-story-przelacznik-regionu"]}
+ ]}
