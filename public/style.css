@@ -45,7 +45,11 @@ a { color: var(--accent); }
 .chips .sep { width: 1px; background: var(--line); margin: 2px 4px; }
 .chips button.okolice { border-style: dashed; color: var(--muted); }
 .chips button.okolice.on { border-style: solid; color: #fff; }
-.range { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; }
+.range { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 6px 3px 12px; }
+.range.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.range-clear { border: 0; background: none; color: inherit; font: inherit; font-size: 1.1rem; line-height: 1; padding: 0 4px; cursor: pointer; opacity: .85; }
+.range-clear:hover { opacity: 1; }
+html[data-region="slask"] .range.on { color: var(--ink); }
 input[type=date], input[type=time], input[type=search] {
   font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
 }

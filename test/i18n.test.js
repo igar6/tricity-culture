@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import '../public/i18n.js';
 
 const I = globalThis.kulturaI18n;
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 
 test('słowniki pl i en mają te same klucze (także formy liczby mnogiej)', () => {
   assert.deepEqual(Object.keys(I.en).sort(), Object.keys(I.pl).sort());
@@ -37,6 +39,28 @@ test('plural daje polskie i angielskie formy; locale zwraca pl-PL / en-GB', () =
   assert.equal(I.plural('en', 5, 'events'), '5 events');
   assert.equal(I.locale('pl'), 'pl-PL');
   assert.equal(I.locale('en'), 'en-GB');
+});
+
+test('etykiety grupy godzin i przycisku × istnieją w obu językach', () => {
+  for (const key of ['range.clear', 'range.label', 'range.fromLabel', 'range.toLabel']) {
+    assert.equal(typeof I.pl[key], 'string', key);
+    assert.equal(typeof I.en[key], 'string', key);
+  }
+});
+
+test('index.html: od/do to time inputs z krokiem 15 min (step 900)', () => {
+  assert.match(html, /<input type="time" id="tFrom" step="900"/);
+  assert.match(html, /<input type="time" id="tTo" step="900"/);
+});
+
+test('index.html: jedna grupa .range z obiema godzinami, myślnikiem i przyciskiem × (#clearHours)', () => {
+  const block = html.match(/<div class="range" id="hours"[\s\S]*?<\/div>/);
+  assert.ok(block, 'brak bloku .range#hours');
+  assert.match(block[0], /id="tFrom"/);
+  assert.match(block[0], /–/);
+  assert.match(block[0], /id="tTo"/);
+  assert.match(block[0], /<button[^>]*id="clearHours"[^>]*hidden[^>]*>×<\/button>/);
+  assert.match(block[0], /aria-label:range\.clear/);
 });
 
 test('date picker labels exist in both languages', () => {

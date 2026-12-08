@@ -423,6 +423,9 @@ function syncButtons() {
   chip.textContent = state.when === 'custom' && state.from && state.to ? DATES.rangeLabel(state.lang, state.from, state.to) : t('when.custom');
   $('#tFrom').value = state.tFrom;
   $('#tTo').value = state.tTo;
+  const hours = Boolean(state.tFrom || state.tTo); // the grouped hour control is lit and shows × while an hour is set
+  $('#hours').classList.toggle('on', hours);
+  $('#clearHours').hidden = !hours;
 }
 const savePrefs = () => localStorage.setItem('kultura-prefs', JSON.stringify({
   region: state.region,
@@ -488,6 +491,10 @@ function init() {
       state.part = 'custom'; syncButtons(); render();
     });
   }
+  $('#clearHours').addEventListener('click', () => { // back to the whole day
+    state.tFrom = ''; state.tTo = ''; state.part = 'all';
+    syncButtons(); render();
+  });
   $('#cities').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'okolice') state.okolice = !state.okolice;
