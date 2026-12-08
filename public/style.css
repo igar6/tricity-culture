@@ -76,6 +76,9 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
 .pk-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .pk-presets button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 4px 10px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer; }
 .pk-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+.pk-close { display: block; width: 100%; margin-top: 10px; padding: 7px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.pk-close:hover { border-color: var(--accent); color: var(--accent); }
+.pk-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* search box: first row of the filter bar, full width */
 .search-row { padding: 4px 0 8px; }
