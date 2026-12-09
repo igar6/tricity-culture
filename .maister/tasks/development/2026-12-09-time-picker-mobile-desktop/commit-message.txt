@@ -1,0 +1,18 @@
+Replace the time inputs with an hour picker matching the date picker
+
+The "Pora" row drops the bordered from–to box with native time inputs and
+its × clear button. Two chip-style "od" / "do" buttons open a picker with
+two lists of times every 15 minutes ("dowolnie" for an open end): a popover
+on desktop, a bottom sheet on phones. "Cały dzień" and the other daypart
+chips still reset or fill the hours.
+
+- public/dates.js: timeSlots() and createHourPicker(), modelled on the
+  date range picker (Esc, outside tap, backdrop, focus return, arrow keys);
+  re-reads the stored hours after an od/do swap
+- public/index.html, app.js, style.css: od/do chips, wiring, styles; the
+  date and hour pickers close each other
+- style.css: .pk-backdrop rule, so both phone sheets dim the page (the
+  date sheet's backdrop had no style before)
+- public/i18n.js: hour picker strings in PL and EN; range.clear removed
+- tests updated for the new markup, plus hour picker tests
+- .maister/docs/design-context: grounding pack refreshed for the new look

@@ -1,0 +1,20 @@
+{
+  "node": "implementation",
+  "attempt": 1,
+  "pass": 1,
+  "result": "done",
+  "work_log_path": "implementation/work-log.md",
+  "summary": {
+    "groups_done": 2,
+    "groups_total": 2,
+    "models": "standard 2, escalations 0",
+    "test_suite": "not re-run: the full-suite run was stopped by the user; group 2's npm test passed 140 of 140",
+    "docs_changed": [],
+    "standard_candidates": [
+      "Use single-element selectors (data attributes), not descendant combinators, in code tested through the fake DOM in test/",
+      "Compare ids or attributes, not fake DOM elements, in assert.equal: a failure can exhaust memory printing cyclic nodes",
+      "A class JS creates for an overlay needs its CSS too, and a phone-only dim must cover every sheet sharing it (public/ popovers and sheets)"
+    ],
+    "stopped": null
+  }
+}

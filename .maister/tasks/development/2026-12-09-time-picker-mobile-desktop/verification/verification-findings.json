@@ -1,0 +1,10 @@
+{"findings": [
+  {"id": "simplicity-missing", "severity": "warning",
+   "title": "The simplicity review wrote no report or findings file",
+   "evidence": "simplicity-review returned without verification/simplicity-review.md or simplicity-findings.json; its 3 info findings (#3 roving-tabindex focus, #4 duplicated backdrop, #5 unused range.*Label strings) were transcribed from its reply into artifacts-findings.json",
+   "cites": [{"path": "verification/artifacts-findings.json"},
+             {"path": "verification/implementation-verification.md", "section": "open-questions--risks"}],
+   "options": [{"label": "Re-run the simplicity review", "description": "Send the simplicity review again so its report and findings file reach disk"},
+               {"label": "Keep the transcription", "description": "Treat the three transcribed info findings as the simplicity review's result"}],
+   "recommended": 1, "reason": "The reply gave three info findings with file and line, and info never fails the verdict"}
+]}

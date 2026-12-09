@@ -1,0 +1,14 @@
+{
+  "node": "verification",
+  "attempt": 1,
+  "cycle": 1,
+  "kind": "findings",
+  "answers": [
+    {
+      "id": "simplicity-missing",
+      "answer": "Accept the risk and list it",
+      "by": "operator"
+    }
+  ],
+  "stop": null
+}

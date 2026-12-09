@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-09-overlay-classes-need-their-css-a86a0a",
+  "label": "Overlay classes need their CSS",
+  "line": "- A class that JS creates for an overlay (backdrop, sheet, popover) has a stylesheet rule, and a phone-only dim covers every sheet that shares that class — why: the date picker created `.pk-backdrop` with no rule, so the date sheet never dimmed on phones; where: any popover or bottom sheet in public/ (date picker, hour picker); shown by: a grep for `.pk-backdrop` found no rule before group 2",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/frontend/overlays.md",
+  "guards": null,
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-09-time-picker-mobile-desktop","date":"2026-12-09","evidence":"group 2"}
+  ]
+}

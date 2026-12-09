@@ -1,0 +1,16 @@
+{
+  "latest": "v001",
+  "versions": [
+    {
+      "version": "v001",
+      "created": "2026-12-08T23:47:55Z",
+      "note": "Własny wybierak godzin: przyciski „od”/„do” jak chipy, bez ramki i bez ×; dymek na komputerze, panel od dołu na telefonie; krok 15 min.",
+      "parent": null,
+      "changed": [
+        "pora-godziny",
+        "pora-godziny-telefon"
+      ],
+      "format": "html"
+    }
+  ]
+}

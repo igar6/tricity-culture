@@ -1,0 +1,38 @@
+{
+  "node": "verification",
+  "attempt": 2,
+  "agents": {
+    "suite": {
+      "output": "verification/test-suite-results.md",
+      "session": "06eb74e0-95cd-4f91-9f93-c1829849ed59",
+      "host_pid": 1400,
+      "dispatched": "2026-12-09T00:10:17Z",
+      "agent": "a753ac6fd51443f3c",
+      "cycle": 2,
+      "kept": {
+        "size": 2446,
+        "mtime_ms": 1796774462135.344
+      }
+    },
+    "review-spec-conformance": {
+      "output": "verification/spec-conformance-review.md",
+      "session": "06eb74e0-95cd-4f91-9f93-c1829849ed59",
+      "host_pid": 1400,
+      "dispatched": "2026-12-09T00:12:18Z",
+      "agent": "a5b1138811c8692ee",
+      "cycle": 2,
+      "kept": {
+        "size": 1776,
+        "mtime_ms": 1796774520940.2117
+      }
+    },
+    "review-simplicity": {
+      "output": "verification/simplicity-review.md",
+      "session": "06eb74e0-95cd-4f91-9f93-c1829849ed59",
+      "host_pid": 1400,
+      "dispatched": "2026-12-09T00:12:18Z",
+      "agent": "a29c7b5dbff387a35",
+      "cycle": 2
+    }
+  }
+}

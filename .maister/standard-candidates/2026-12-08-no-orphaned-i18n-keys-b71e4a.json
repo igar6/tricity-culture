@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-08-no-orphaned-i18n-keys-b71e4a",
+  "label": "No orphaned i18n keys",
+  "line": "- Every key in the UI string dictionary is referenced from code or markup, and removing or renaming a control removes or renames its keys in both languages — why: a key orphaned by removed markup survives in pl and en alike, so the pl/en key-parity test still passes and dead strings pile up unnoticed; where: the UI dictionary in public/i18n.js and every change that removes or renames a control in public/index.html or a string public/app.js renders; shown by: the grouped hour control's markup was removed while its keys stayed in both languages",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/frontend/i18n.md",
+  "guards": null,
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-08-zakres-dat-web-ux","date":"2026-12-08","evidence":"task group 1 (Grouped hour control)"}
+  , {"run":"development/2026-12-09-time-picker-mobile-desktop","date":"2026-12-09","evidence":"group 2 and verification: removing the time inputs left range.fromLabel and range.toLabel unused"}
+  ]
+}

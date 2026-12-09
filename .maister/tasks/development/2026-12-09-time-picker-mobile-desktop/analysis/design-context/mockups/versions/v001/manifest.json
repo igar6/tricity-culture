@@ -1,0 +1,53 @@
+{
+  "version": "v001",
+  "created": "2026-12-08T23:47:55Z",
+  "note": "Własny wybierak godzin: przyciski „od”/„do” jak chipy, bez ramki i bez ×; dymek na komputerze, panel od dołu na telefonie; krok 15 min.",
+  "parent": null,
+  "format": "html",
+  "fidelity": "sketch",
+  "screens": [
+    {
+      "slug": "pora-godziny",
+      "title": "Strona główna – wybór godzin w filtrze Pora",
+      "changed": true,
+      "behaviour": [
+        "Clicking \"od\" or \"do\" opens the popover with that column active; picking a time applies the filter at once.",
+        "After picking \"od\" the \"do\" column becomes active; times before \"od\" are disabled in \"do\".",
+        "Click outside or Esc closes the popover; \"Cały dzień\" clears both hours.",
+        "Choosing a daypart chip fills the buttons with its hours (e.g. Wieczór → od 17:00)."
+      ],
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "phone": "pora-godziny-telefon",
+      "page": "pora-godziny.html",
+      "captures": [
+        {
+          "width": 1280,
+          "file": "captures/pora-godziny-1280.png"
+        }
+      ],
+      "notes": "Pora row with chip-style od/do buttons and a two-column hour popover (15-minute steps, \"dowolnie\" for an open end); no bordered pill and no × button."
+    },
+    {
+      "slug": "pora-godziny-telefon",
+      "title": "Strona główna – wybór godzin w filtrze Pora (telefon)",
+      "changed": true,
+      "existing": "Strona główna",
+      "base": "strona-glowna",
+      "page": "pora-godziny-telefon.html",
+      "captures": [
+        {
+          "width": 390,
+          "file": "captures/pora-godziny-telefon-390.png"
+        }
+      ],
+      "notes": "Phone, 390 wide: the same od/do chips; the hour lists open as a bottom sheet with a dimmed backdrop and larger tap targets."
+    }
+  ],
+  "grounding_digest": "a2525de959d553030a8b30ec47a67d800c3a21e3",
+  "grounding_stale": false,
+  "reuse": [
+    "Reuse the date picker popover/bottom-sheet geometry (.picker rules) for the hour popover.",
+    "Reuse chip styles (.chips button, .on) for the od/do buttons."
+  ]
+}

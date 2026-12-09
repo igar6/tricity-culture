@@ -1,0 +1,201 @@
+{
+  "cycle": 1,
+  "mode": "full",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "warning",
+      "category": "correctness",
+      "location": {
+        "path": "public/dates.js",
+        "line": 321,
+        "end_line": 327
+      },
+      "title": "Hour picker redraws with its own stale values after onApply swaps an inverted pair",
+      "evidence": [
+        "spec: pick() sets sel[c], calls onApply (app.js applies orderTimes, so picking od 20:00 while do is 18:00 stores od 18:00 / do 20:00) and then show() repaints from the local sel (from 20:00, to 18:00). The open lists then disagree with the chips, and the highlighted 'do' 18:00 is disabled. The spec says an end before the start swaps the two (orderTimes); sel is not re-read from get() after onApply. No test covers it."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "after onApply, refresh sel from get() before show(), and add a test for picking an od later than the current do",
+      "refs": [
+        "user-story-pick-hours",
+        "4"
+      ],
+      "sources": [
+        {
+          "reviewer": "spec",
+          "id": "sc-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 2,
+      "severity": "warning",
+      "category": "docs",
+      "location": {
+        "path": "verification/simplicity-review.md"
+      },
+      "title": "Simplicity review wrote no report or findings file",
+      "evidence": [
+        "artifacts: dev-flow-lite:simplicity-review returned without writing verification/simplicity-review.md or verification/simplicity-findings.json; its findings exist only in its reply and are transcribed below (art-2..art-4)"
+      ],
+      "fixable": false,
+      "risky": false,
+      "suggestion": "accept the transcription, or re-run the simplicity review",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "artifacts",
+          "id": "art-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 3,
+      "severity": "info",
+      "category": "simplicity",
+      "location": {
+        "path": "public/dates.js",
+        "line": 289,
+        "end_line": 293
+      },
+      "title": "(transcribed from simplicity review) focusActive plus roving tabindex bookkeeping could be simpler",
+      "evidence": [
+        "artifacts: paintList sets tabindex, focusActive looks it up, arrow handler resets it"
+      ],
+      "fixable": true,
+      "risky": true,
+      "suggestion": "focus the .sel button directly, only if roving tabindex is not required",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "artifacts",
+          "id": "art-3"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 4,
+      "severity": "info",
+      "category": "simplicity",
+      "location": {
+        "path": "public/dates.js",
+        "line": 330,
+        "end_line": 335
+      },
+      "title": "(transcribed from simplicity review) createHourPicker duplicates the backdrop and outside-tap handling of createPicker",
+      "evidence": [
+        "artifacts: public/dates.js:330-335 creates its own .pk-backdrop, copying public/dates.js:207-211; insideTap repeated at :215 and :338"
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "share one backdrop/outside-tap helper; optional",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "artifacts",
+          "id": "art-2"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 5,
+      "severity": "info",
+      "category": "simplicity",
+      "location": {
+        "path": "public/i18n.js",
+        "line": 41,
+        "end_line": 42
+      },
+      "title": "(transcribed from simplicity review) range.fromLabel/range.toLabel strings likely unused now",
+      "evidence": [
+        "artifacts: type=time inputs are gone; hp.fromList/hp.toList carry the same text (also i18n.js:145-146); CSS input[type=time] at public/style.css:58 may be unused"
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "delete the unused keys and CSS rule",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "artifacts",
+          "id": "art-4"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    },
+    {
+      "id": 6,
+      "severity": "info",
+      "category": "delivery",
+      "location": {
+        "path": "public/index.html",
+        "line": 60
+      },
+      "title": "Hour picker dialog aria-label stays in the start language after a PL/EN switch",
+      "evidence": [
+        "spec: #hourPicker has a static aria-label and no data-i18n-attr, and createHourPicker sets aria-label once from t('hp.label'). The date picker root uses data-i18n-attr aria-label:picker.label. Requirement 6 and assumption 4 say labels and aria texts go through i18n in PL and EN."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "add data-i18n-attr=\"aria-label:hp.label\" to #hourPicker",
+      "refs": [
+        "6"
+      ],
+      "sources": [
+        {
+          "reviewer": "spec",
+          "id": "sc-2"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": []
+    }
+  ],
+  "out_of_scope": [],
+  "counts": {
+    "critical": 0,
+    "warning": 2,
+    "info": 4,
+    "fixed": 0,
+    "not_reported": 0,
+    "out_of_scope": 0
+  },
+  "failures": {
+    "introduced": {
+      "checks": [],
+      "tests": 0
+    },
+    "on_base": {
+      "checks": [],
+      "tests": 0
+    }
+  }
+}

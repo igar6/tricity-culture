@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-09-assert-on-ids-not-fake-dom-elements-f8ee1e",
+  "label": "Assert on ids, not fake DOM elements",
+  "line": "- Tests compare ids or attributes of fake DOM elements in assert.equal, never the elements themselves — why: a failing assertion prints the cyclic node graph and can exhaust memory, hiding the real failure; where: any test in test/ that asserts on elements from the fake page; shown by: the hour picker tests",
+  "action": "new",
+  "extends": null,
+  "destination": ".maister/docs/standards/testing/fake-dom.md",
+  "guards": null,
+  "caught_by": null,
+  "state": "open",
+  "closed": null,
+  "seen_in": [
+    {"run":"development/2026-12-09-time-picker-mobile-desktop","date":"2026-12-09","evidence":"groups 1 and 2"}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "candidates": [
+    {
+      "id": "c1",
+      "label": "Single-element selectors under the fake DOM",
+      "line": "- Code tested through the hand-rolled fake DOM queries with single-element selectors (data attributes, ids, one class), never descendant combinators — why: the fake matcher reads `a b` as one compound selector and silently finds nothing, so the code looks broken or a test passes vacuously; where: any browser module in public/ exercised through the fake page in test/; shown by: the first failing run of the hour picker tests",
+      "action": "new",
+      "destination": ".maister/docs/standards/testing/fake-dom.md",
+      "evidence": "groups 1 and 2",
+      "store": "2026-12-09-single-element-selectors-under-the-fake-c60bbe"
+    },
+    {
+      "id": "c2",
+      "label": "Assert on ids, not fake DOM elements",
+      "line": "- Tests compare ids or attributes of fake DOM elements in assert.equal, never the elements themselves — why: a failing assertion prints the cyclic node graph and can exhaust memory, hiding the real failure; where: any test in test/ that asserts on elements from the fake page; shown by: the hour picker tests",
+      "action": "new",
+      "destination": ".maister/docs/standards/testing/fake-dom.md",
+      "evidence": "groups 1 and 2",
+      "store": "2026-12-09-assert-on-ids-not-fake-dom-elements-f8ee1e"
+    },
+    {
+      "id": "c3",
+      "label": "Overlay classes need their CSS",
+      "line": "- A class that JS creates for an overlay (backdrop, sheet, popover) has a stylesheet rule, and a phone-only dim covers every sheet that shares that class — why: the date picker created `.pk-backdrop` with no rule, so the date sheet never dimmed on phones; where: any popover or bottom sheet in public/ (date picker, hour picker); shown by: a grep for `.pk-backdrop` found no rule before group 2",
+      "action": "new",
+      "destination": ".maister/docs/standards/frontend/overlays.md",
+      "evidence": "group 2",
+      "store": "2026-12-09-overlay-classes-need-their-css-a86a0a"
+    }
+  ],
+  "attached": [
+    {
+      "id": "2026-12-08-no-orphaned-i18n-keys-b71e4a",
+      "evidence": "group 2 and verification: removing the time inputs left range.fromLabel and range.toLabel unused",
+      "line": "- Removing a control removes its UI string keys in both languages — why: the time inputs were removed but range.fromLabel and range.toLabel stayed in the dictionary, unused; shown by: this run's verification"
+    }
+  ],
+  "already_held": [],
+  "dropped": 0,
+  "merges": []
+}

@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "workflow": "Development",
+  "task": "Lepszy wybór godzin na telefonie i komputerze",
+  "phase": {
+    "index": 10,
+    "total": 10,
+    "title": "Finalization",
+    "skipped": [
+      3,
+      8
+    ],
+    "started": null
+  },
+  "checkpoint": null,
+  "status": "completed",
+  "line": "Development · completed · Lepszy wybór godzin na telefonie i komputerze",
+  "run_dir": "C:\\Users\\rygie\\projects\\kultura-trojmiasto\\.maister\\tasks\\development\\2026-12-09-time-picker-mobile-desktop",
+  "run_url": "file:///C:/Users/rygie/projects/kultura-trojmiasto/.maister/tasks/development/2026-12-09-time-picker-mobile-desktop",
+  "dashboard": "file:///C:/Users/rygie/projects/kultura-trojmiasto/.maister/tasks/development/2026-12-09-time-picker-mobile-desktop/dashboard.html",
+  "started": "2026-12-08T23:39:18.673Z",
+  "nodes": {
+    "intake": {
+      "title": "Intake",
+      "status": "completed"
+    },
+    "gap-analysis": {
+      "title": "Analysis",
+      "status": "completed"
+    },
+    "tdd-red": {
+      "title": "Failing test",
+      "status": "skipped"
+    },
+    "tdd-red-approval": {
+      "title": "Approve the failing test",
+      "status": "skipped"
+    },
+    "ui-mockups": {
+      "title": "UI mockups",
+      "status": "completed"
+    },
+    "mockup-approval": {
+      "title": "Approve UI mockups",
+      "status": "completed"
+    },
+    "architecture": {
+      "title": "Architecture diagrams",
+      "status": "completed"
+    },
+    "arch-approval": {
+      "title": "Approve architecture diagrams",
+      "status": "completed"
+    },
+    "specification": {
+      "title": "Specification and plan",
+      "status": "completed"
+    },
+    "planning-approval": {
+      "title": "Approve specification and plan",
+      "status": "completed"
+    },
+    "planning-approval-publish": {
+      "title": "Approve specification and plan, and publish",
+      "status": "skipped"
+    },
+    "implementation": {
+      "title": "Implementation",
+      "status": "completed"
+    },
+    "tdd-green": {
+      "title": "Passing test",
+      "status": "skipped"
+    },
+    "verification": {
+      "title": "Verification",
+      "status": "completed"
+    },
+    "verification-approval": {
+      "title": "Approve verification",
+      "status": "completed"
+    },
+    "finalization": {
+      "title": "Finalization",
+      "status": "completed"
+    }
+  },
+  "saved": [
+    {
+      "node": "finalization",
+      "title": "Finalization",
+      "status": "completed"
+    }
+  ],
+  "gate_open": false,
+  "artifacts": [
+    "analysis/architecture-context",
+    "analysis/architecture-diagrams.md",
+    "analysis/clarifications.md",
+    "analysis/design-context",
+    "analysis/design-context/INDEX.md",
+    "analysis/gap-analysis.md",
+    "analysis/requirements.md",
+    "analysis/scope-clarifications.md",
+    "analysis/technical-clarifications.md",
+    "analysis/work-context",
+    "implementation/implementation-plan.md",
+    "implementation/spec.md",
+    "implementation/tdd-green-gate.md",
+    "implementation/tdd-red-gate.md",
+    "implementation/visual-coverage.md",
+    "implementation/work-log.md",
+    "verification/change-explainer.html",
+    "verification/implementation-verification.md"
+  ],
+  "parts": null,
+  "updated": "2026-12-09T00:21:42.823Z"
+}

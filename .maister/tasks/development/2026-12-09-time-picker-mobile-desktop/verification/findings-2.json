@@ -1,0 +1,233 @@
+{
+  "cycle": 2,
+  "mode": "full",
+  "findings": [
+    {
+      "id": 2,
+      "severity": "warning",
+      "category": "docs",
+      "location": {
+        "path": "verification/simplicity-review.md"
+      },
+      "title": "Simplicity review wrote no report or findings file",
+      "evidence": [
+        "artifacts: dev-flow-lite:simplicity-review returned without writing verification/simplicity-review.md or verification/simplicity-findings.json; its findings exist only in its reply and are transcribed below (art-2..art-4)"
+      ],
+      "fixable": false,
+      "risky": false,
+      "suggestion": "accept the transcription, or re-run the simplicity review",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "artifacts",
+          "id": "art-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": [
+        {
+          "cycle": 2,
+          "status": "not_reported"
+        }
+      ],
+      "not_reported": true
+    },
+    {
+      "id": 3,
+      "severity": "info",
+      "category": "simplicity",
+      "location": {
+        "path": "public/dates.js",
+        "line": 258,
+        "end_line": 380
+      },
+      "title": "Local sel mirror next to get() needs readSel re-sync after every pick",
+      "evidence": [
+        "simplicity: createHourPicker keeps its own sel and re-reads get() in open() and after onApply (readSel). Because the app already holds the truth and swaps inverted pairs, the mirror caused the cycle-1 stale-value bug and its fix."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "read get() inside paintList and pick instead of a cached sel; removes one state variable and the readSel sync",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "simplicity",
+          "id": "sm-2"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 2,
+      "history": []
+    },
+    {
+      "id": 1,
+      "severity": "info",
+      "category": "correctness",
+      "location": {
+        "path": "public/dates.js",
+        "line": 330,
+        "end_line": 335
+      },
+      "title": "Hour dialog aria-label stays in the language it was created in after an EN/PL switch",
+      "evidence": [
+        "spec: createHourPicker sets root aria-label once via t('hp.label') at init; #hourPicker in index.html has no data-i18n-attr (the date picker's #picker has), so applyLang never refreshes it. Spec assumption 4: aria texts go through i18n, PL and EN."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "add data-i18n-attr=\"aria-label:hp.label\" to #hourPicker in index.html",
+      "refs": [
+        "user-story-pick-hours",
+        "6"
+      ],
+      "sources": [
+        {
+          "reviewer": "spec",
+          "id": "sc-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 2,
+      "history": []
+    },
+    {
+      "id": 4,
+      "severity": "info",
+      "category": "simplicity",
+      "location": {
+        "path": "public/dates.js",
+        "line": 345,
+        "end_line": 378
+      },
+      "title": "Hour picker repeats the date picker's backdrop, outside-tap and Escape plumbing",
+      "evidence": [
+        "simplicity: createHourPicker builds its own pk-backdrop element, outside-click handler (with an insideTap workaround for detached targets) and Escape handling, mirroring createPicker in the same file. app.js then wires the two together with extra click listeners so one closes the other."
+      ],
+      "fixable": true,
+      "risky": true,
+      "suggestion": "extract a small shared popover helper (backdrop, outside tap, Escape, close-the-other) used by both pickers; saves one duplicated block and the cross-close wiring in app.js. Optional: the duplication is modest at this size",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "simplicity",
+          "id": "sm-3"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 2,
+      "history": []
+    },
+    {
+      "id": 5,
+      "severity": "info",
+      "category": "simplicity",
+      "location": {
+        "path": "public/i18n.js",
+        "line": 40,
+        "end_line": 41
+      },
+      "title": "Unused i18n keys left behind by the swap to the hour picker",
+      "evidence": [
+        "simplicity: range.fromLabel and range.toLabel (pl and en) are no longer referenced by index.html or app.js; the new hp.fromList and hp.toList carry the same strings ('Godzina od', 'Hour from')."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "drop range.fromLabel/range.toLabel, or reuse them for hp.fromList/hp.toList; saves 4 duplicated strings",
+      "refs": [],
+      "sources": [
+        {
+          "reviewer": "simplicity",
+          "id": "sm-1"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 2,
+      "history": []
+    },
+    {
+      "id": 6,
+      "severity": "info",
+      "category": "delivery",
+      "location": {
+        "path": "public/index.html",
+        "line": 60
+      },
+      "title": "Hour picker dialog aria-label stays in the start language after a PL/EN switch",
+      "evidence": [
+        "spec: #hourPicker has a static aria-label and no data-i18n-attr, and createHourPicker sets aria-label once from t('hp.label'). The date picker root uses data-i18n-attr aria-label:picker.label. Requirement 6 and assumption 4 say labels and aria texts go through i18n in PL and EN."
+      ],
+      "fixable": true,
+      "risky": false,
+      "suggestion": "add data-i18n-attr=\"aria-label:hp.label\" to #hourPicker",
+      "refs": [
+        "6"
+      ],
+      "sources": [
+        {
+          "reviewer": "spec",
+          "id": "sc-2"
+        }
+      ],
+      "status": "open",
+      "fixed": false,
+      "first_cycle": 1,
+      "last_cycle": 1,
+      "history": [
+        {
+          "cycle": 2,
+          "status": "not_reported"
+        }
+      ],
+      "not_reported": true
+    }
+  ],
+  "out_of_scope": [
+    {
+      "reviewer": "test-suite",
+      "id": "ts-1",
+      "severity": "info",
+      "category": "tests",
+      "location": {
+        "path": "test/gaps.test.js",
+        "line": 90,
+        "end_line": 96
+      },
+      "title": "Known-open todo test still fails: the same show listed twice when the theatre name comes before and after the title",
+      "evidence": "Run of npm test: 'ℹ todo 1', exit 0, not counted as a failure; node output for the test: 'AssertionError: Expected values to be strictly equal: 2 !== 1'. Base 224e09382e8680f45372aba752d52433799a95e2 (export run of this one test): 'ℹ todo 1' and '2 !== 1' at the same test id 'łączenie prawdziwych tytułów: ten sam spektakl z nazwą teatru przed i po tytule to jedna karta'.",
+      "fixable": false,
+      "risky": false,
+      "suggestion": "Decide whether titlesMatch should match a title contained in a longer one; the todo marker stays until then.",
+      "refs": [],
+      "fails_on_base": true,
+      "reason": "fails on the base too"
+    }
+  ],
+  "counts": {
+    "critical": 0,
+    "warning": 1,
+    "info": 5,
+    "fixed": 0,
+    "not_reported": 2,
+    "out_of_scope": 1
+  },
+  "failures": {
+    "introduced": {
+      "checks": [],
+      "tests": 0
+    },
+    "on_base": {
+      "checks": [],
+      "tests": 0
+    }
+  }
+}

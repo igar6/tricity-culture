@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "frozen": "2026-12-08T23:39:18.673Z",
+  "lines": [
+    "dev-flow-lite run started: Development",
+    "Task: Lepszy wybór godzin na telefonie i komputerze",
+    "Checkpoints: up to 6 where you decide",
+    "Directory: C:\\Users\\rygie\\projects\\kultura-trojmiasto\\.maister\\tasks\\development\\2026-12-09-time-picker-mobile-desktop",
+    "Dashboard: file:///C:/Users/rygie/projects/kultura-trojmiasto/.maister/tasks/development/2026-12-09-time-picker-mobile-desktop/dashboard.html",
+    "First phase: Intake"
+  ],
+  "workflow": "Development",
+  "task": "Lepszy wybór godzin na telefonie i komputerze",
+  "checkpoints": 6,
+  "first_phase": "Intake",
+  "run_dir": "C:\\Users\\rygie\\projects\\kultura-trojmiasto\\.maister\\tasks\\development\\2026-12-09-time-picker-mobile-desktop",
+  "run_url": "file:///C:/Users/rygie/projects/kultura-trojmiasto/.maister/tasks/development/2026-12-09-time-picker-mobile-desktop",
+  "dashboard": "file:///C:/Users/rygie/projects/kultura-trojmiasto/.maister/tasks/development/2026-12-09-time-picker-mobile-desktop/dashboard.html"
+}

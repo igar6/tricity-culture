@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strona główna – wybór godzin w filtrze Pora</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+    /* Mockup content: the viewer's container only, never a screen's own <main>.
+       It draws nothing around a screen, so the screen fills the page at the app's own width and background.
+       Each value is stated because the container is a <main> too: a screen's own main rule would else reach it. */
+    #mockup-container {
+      display: block;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      min-height: 300px;
+      position: relative;
+    }
+    /* A screen's phone version is drawn at a phone's width, centred, however wide the window. */
+    body.phone > #mockup-container { width: 390px; max-width: 100%; margin: 0 auto; }
+    /* A bare fragment has no frame of its own: only it keeps off the page's edge. */
+    #mockup-content:not(:has(header, main)) { padding: 1.5rem; }
+
+    /* A page opened at its still, <slug>.html#still, is the page after its motion has ended: every animation
+       has run to its end at once, once, with no delay, and nothing eases or scrolls smoothly. The same holds
+       under the system's reduced-motion setting. A style rule and no script, so it holds where no script runs. */
+    :root:has(#still:target), :root:has(#still:target) *,
+    :root:has(#still:target) *::before, :root:has(#still:target) *::after {
+      animation-delay: 0s !important;
+      animation-duration: 0.001s !important;
+      animation-iteration-count: 1 !important;
+      transition-delay: 0s !important;
+      transition-duration: 0s !important;
+      scroll-behavior: auto !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-delay: 0s !important;
+        animation-duration: 0.001s !important;
+        animation-iteration-count: 1 !important;
+        transition-delay: 0s !important;
+        transition-duration: 0s !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="still"></div>
+  <main id="mockup-container"><style>
+/* ===== public/style.css, verbatim ===== */
+:root {
+  --bg: #f6f4ef;
+  --card: #fff;
+  --ink: #1d2433;
+  --muted: #667085;
+  --line: #e4e1d8;
+  --accent: #0b6e8a;      /* morski – Gdynia */
+  --accent-soft: #e3f1f5;
+  --warm: #c2551b;
+  --radius: 12px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+a { color: var(--accent); }
+
+.top { background: var(--accent); color: #fff; padding: 22px 0 18px; }
+.top h1 { margin: 0; font-size: 1.7rem; letter-spacing: -.01em; }
+.top h1 span { font-weight: 400; opacity: .8; }
+.top .sub { margin: 4px 0 0; opacity: .85; }
+.top .wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.lang { flex: none; align-items: center; gap: 4px; }
+.lang .bar { opacity: .6; }
+.top .lang button { padding: 2px 9px; font-size: .78rem; background: transparent; border-color: rgba(255, 255, 255, .55); color: #fff; }
+.top .lang button:hover { border-color: #fff; }
+.top .lang button.on { background: #fff; border-color: #fff; color: var(--accent); }
+
+.controls { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 4px 0; }
+.label { width: 52px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#cats { flex: 1; }
+.chips button, .ghost {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .9rem;
+}
+.chips.small button { padding: 4px 10px; font-size: .84rem; }
+.chips button:hover, .ghost:hover { border-color: var(--accent); }
+.chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chips button .n { opacity: .6; margin-left: 4px; font-size: .8em; }
+.chips .sep { width: 1px; background: var(--line); margin: 2px 4px; }
+.chips button.okolice { border-style: dashed; color: var(--muted); }
+.chips button.okolice.on { border-style: solid; color: #fff; }
+.range { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 6px 3px 12px; }
+.range.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.range-clear { border: 0; background: none; color: inherit; font: inherit; font-size: 1.1rem; line-height: 1; padding: 0 4px; cursor: pointer; opacity: .85; }
+.range-clear:hover { opacity: 1; }
+html[data-region="slask"] .range.on { color: var(--ink); }
+input[type=date], input[type=time], input[type=search] {
+  font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+}
+input[type=search] { flex: 1 1 220px; min-width: 180px; }
+.tog { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+/* date range picker: popover under the "Zakres…" chip, bottom sheet on phones */
+.when-row { position: relative; }
+.picker { position: absolute; top: 100%; left: 64px; z-index: 20; width: 300px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(29, 36, 51, .18); }
+.pk-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; text-transform: capitalize; }
+.pk-nav { border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 32px; height: 32px; border-radius: 999px; font-size: 1.1rem; cursor: pointer; }
+.pk-nav:hover, .pk-presets button:hover { border-color: var(--accent); }
+.pk-grid { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; }
+.pk-grid th { font-size: .72rem; font-weight: 600; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
+.pk-grid td { padding: 1px 0; }
+.pk-grid .d { width: 100%; height: 34px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .9rem; border-radius: 8px; cursor: pointer; }
+.pk-grid .d.out { color: var(--muted); opacity: .6; }
+.pk-grid .d.today { font-weight: 700; box-shadow: inset 0 0 0 1px var(--line); }
+.pk-grid .d.in { background: var(--accent-soft); color: var(--ink); border-radius: 0; }
+.pk-grid .d.start, .pk-grid .d.end { background: var(--accent); color: #fff; border-radius: 8px; }
+.pk-grid .d:hover:not(:disabled) { outline: 1px solid var(--accent); }
+.pk-grid .d:focus-visible, .pk-nav:focus-visible, .pk-presets button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pk-grid .d:disabled { opacity: .3; cursor: not-allowed; }
+.pk-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pk-presets button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 4px 10px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer; }
+.pk-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+.pk-close { display: block; width: 100%; margin-top: 10px; padding: 7px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.pk-close:hover { border-color: var(--accent); color: var(--accent); }
+.pk-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* search box: first row of the filter bar, full width */
+.search-row { padding: 4px 0 8px; }
+.search { position: relative; display: flex; flex: 1; align-items: center; color: var(--muted); }
+.search .ico { position: absolute; left: 12px; width: 18px; height: 18px; pointer-events: none; }
+.search:focus-within { color: var(--accent); }
+.controls .search input[type=search] { flex: 1; min-width: 0; font-size: 1rem; padding: 10px 12px 10px 40px; border-radius: 8px; color: var(--ink); }
+.controls .search input[type=search]:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+
+.summary { margin: 18px 0 8px; color: var(--muted); }
+.summary.loading::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.partial { margin: 8px 0; padding: 8px 12px; background: var(--accent-soft); color: var(--accent); border-radius: 8px; font-size: .88rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.partial::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+.partial .pend { color: var(--muted); }
+
+.day { margin: 22px 0 8px; font-size: 1.05rem; position: sticky; top: var(--controls-h, 0); background: var(--bg); padding: 6px 0; z-index: 2; }
+.day small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ev {
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: start;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+}
+.ev.cancelled { opacity: .5; }
+.ev.cancelled .title { text-decoration: line-through; }
+.time { font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.time small { display: block; font-weight: 400; color: var(--muted); font-size: .75rem; }
+.title { font-weight: 600; text-decoration: none; color: var(--ink); }
+.title:hover { color: var(--accent); }
+.meta { margin-top: 3px; color: var(--muted); font-size: .88rem; }
+.tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: .74rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tag.src { background: #f0eee8; color: var(--muted); text-decoration: none; }
+.tag.src:hover { color: var(--ink); }
+.tag.kid { background: #fdeee4; color: var(--warm); }
+.side { text-align: right; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.price { font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.buy { font-size: .85rem; text-decoration: none; background: var(--warm); color: #fff; padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
+.buy:hover { filter: brightness(1.1); }
+.cal { font-size: .85rem; text-decoration: none; background: var(--card); color: var(--accent); border: 1px solid var(--line); padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+.cal:hover { border-color: var(--accent); }
+
+.ongoing { margin: 10px 0 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+.ongoing summary { cursor: pointer; font-weight: 600; }
+.ongoing .list { margin-top: 10px; }
+.ongoing .ev { grid-template-columns: 1fr auto; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0 4px; }
+
+.empty { padding: 30px; text-align: center; color: var(--muted); background: var(--card); border-radius: var(--radius); border: 1px dashed var(--line); }
+.empty .ghost { margin-top: 12px; }
+
+.foot { margin: 40px auto 30px; color: var(--muted); font-size: .82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+.foot .ok { color: #2f7d32; }
+.foot .err { color: #b42318; }
+.foot .warn { color: var(--warm); }
+.foot .grp { display: block; margin-top: 4px; }
+.foot .grp b { font-weight: 600; color: var(--ink); }
+.ghost[disabled] { opacity: .55; cursor: not-allowed; }
+.ghost[disabled]:hover { border-color: var(--line); }
+.refresh-box { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.refresh-box small { color: var(--muted); }
+
+@media (max-width: 640px) {
+  .label { width: 100%; }
+  .ev { grid-template-columns: 52px 1fr; }
+  .side { grid-column: 2; flex-direction: row; justify-content: flex-start; align-items: center; flex-wrap: wrap; }
+  .controls { position: static; }
+  .day { top: 0; }
+  .refresh-box { align-items: flex-start; }
+  .picker { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
+  .pk-grid .d { height: 40px; }
+}
+
+/* region switch (Trójmiasto | Śląsk) above PL | EN, and the city list beside the search box */
+.top .tools { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.region { flex: none; align-items: center; gap: 4px; }
+.top .region button { padding: 3px 11px; font-size: .84rem; background: transparent; border-color: rgba(255, 255, 255, .55); color: #fff; }
+.top .region button:hover { border-color: #fff; }
+.top .region button.on { background: #fff; border-color: #fff; color: var(--accent-ink); font-weight: 600; }
+.city-filter { font: inherit; font-size: .95rem; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); flex: none; max-width: 45%; }
+.search-row { flex-wrap: nowrap; }
+:root { --accent-ink: var(--accent); }
+
+/* Silesia theme: yellow bar with dark text; links and tags in dark yellow-brown */
+html[data-region="slask"] {
+  --accent: #f5c400;
+  --accent-soft: #fdf5cc;
+  --accent-ink: #7a5a00;
+}
+html[data-region="slask"] .top { color: var(--ink); }
+html[data-region="slask"] .top .lang button,
+html[data-region="slask"] .top .region button { border-color: rgba(29, 36, 51, .45); color: var(--ink); }
+html[data-region="slask"] .top .lang button.on,
+html[data-region="slask"] .top .region button.on { background: var(--ink); border-color: var(--ink); color: var(--accent); }
+html[data-region="slask"] a,
+html[data-region="slask"] .tag,
+html[data-region="slask"] .cal,
+html[data-region="slask"] .partial,
+html[data-region="slask"] .title:hover { color: var(--accent-ink); }
+html[data-region="slask"] .tag.src { color: var(--muted); }
+html[data-region="slask"] .title { color: var(--ink); }
+html[data-region="slask"] .buy { color: #fff; }
+html[data-region="slask"] .chips button.on { color: var(--ink); }
+html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .top .wrap { flex-direction: column; }
+  .top .tools { flex-direction: row; align-items: center; gap: 10px; }
+  .search-row { flex-wrap: wrap; }
+  .city-filter { width: 100%; max-width: none; }
+}
+/* ===== pack-only: state labels on reference pages, not part of the product ===== */
+.ref-state { margin: 34px 0 10px; padding-top: 8px; border-top: 1px dashed #b9b2a2; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8a6d3b; }
+.ref-phone { width: 375px; border: 1px solid #b9b2a2; border-radius: 18px; overflow: hidden; background: var(--bg); position: relative; }
+
+/* ===== proposed: hour picker (replaces .range pill and the × button) ===== */
+.hours-row { position: relative; }
+.hours { display: flex; align-items: center; gap: 6px; }
+.hours .dash { color: var(--muted); }
+.hours button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .9rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hours button .k { color: var(--muted); margin-right: 4px; }
+.hours button:hover { border-color: var(--accent); }
+.hours button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.hours button.on .k { color: inherit; opacity: .8; }
+.hours button.open { box-shadow: 0 0 0 2px var(--accent-soft); border-color: var(--accent); }
+.hp { position: absolute; top: 100%; left: 64px; z-index: 20; width: 300px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(29, 36, 51, .18); }
+.hp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hp-col h4 { margin: 0 0 6px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.hp-col.active h4 { color: var(--accent); }
+.hp-list { height: 232px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+.hp-list button { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .9rem; text-align: left; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hp-list button:hover { background: var(--accent-soft); }
+.hp-list button.sel { background: var(--accent); color: #fff; }
+.hp-list button.any { color: var(--muted); }
+.hp-list button:disabled { opacity: .3; cursor: not-allowed; }
+.hp-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+.ref-state { margin: 34px 0 10px; }
+.ref-phone { width: 390px; }
+.ref-phone .hp { position: absolute; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
+.ref-phone .hp-list { height: 300px; }
+.ref-phone .hp-list button { padding: 10px 12px; font-size: 1rem; }
+.hp-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: -6px auto 12px; }
+.backdrop { position: absolute; inset: 0; background: rgba(29, 36, 51, .35); z-index: 25; }
+.ref-phone .label { width: 100%; }
+</style>
+<div id="mockup-content"><header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Kultura <span id="brand">Trójmiasto</span></h1>
+      <p class="sub">Teatry, koncerty, wystawy i wydarzenia z kilku źródeł naraz.</p>
+    </div>
+    <div class="tools">
+      <div class="chips region" role="group" aria-label="Region"><button class="on" aria-pressed="true">Trójmiasto</button><button aria-pressed="false">Śląsk</button></div>
+      <div class="chips lang" role="group" aria-label="Język"><button class="on" lang="pl" aria-pressed="true">PL</button><span class="bar" aria-hidden="true">|</span><button lang="en" aria-pressed="false">EN</button></div>
+    </div>
+  </div>
+</header>
+
+<section class="controls">
+    <div class="wrap">
+      <div class="row search-row">
+        <label class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Szukaj: wydarzenie, artysta, miejsce…" aria-label="Szukaj: wydarzenie, artysta, miejsce"></label>
+        <select class="city-filter" aria-label="Szukaj w mieście"><option>Wszystkie wybrane miasta</option><option>Gdynia</option></select>
+      </div>
+
+      <div class="row when-row">
+        <span class="label">Kiedy</span>
+        <div class="chips" id="when"><button>Teraz</button> <button class="on">Dziś</button> <button>Jutro</button> <button>Weekend</button> <button>7 dni</button> <button aria-haspopup="dialog" aria-expanded="false">Zakres…</button></div>
+      </div>
+
+      <div class="row hours-row">
+        <span class="label">Pora</span>
+        <div class="chips" id="daypart"><button>Cały dzień</button> <button>Rano (do 12)</button> <button>Popołudnie (12–17)</button> <button>Wieczór (od 17)</button></div>
+        <div class="hours" role="group" aria-label="Godziny"><button class="on" aria-haspopup="dialog"><span class="k">od</span>18:00</button><span class="dash" aria-hidden="true">–</span><button class="open" aria-haspopup="dialog"><span class="k">do</span>—:—</button></div>
+        <div class="hp" role="dialog" aria-label="Wybierz godziny">
+  <div class="hp-cols">
+    <div class="hp-col"><h4>Od</h4><div class="hp-list"><button class="any">dowolnie</button><button>06:00</button><button>06:15</button><button>06:30</button><button>06:45</button><button>07:00</button><button>07:15</button><button>07:30</button><button>07:45</button><button>08:00</button><button>08:15</button><button>08:30</button><button>08:45</button><button>09:00</button><button>09:15</button><button>09:30</button><button>09:45</button><button>10:00</button><button>10:15</button><button>10:30</button><button>10:45</button><button>11:00</button><button>11:15</button><button>11:30</button><button>11:45</button><button>12:00</button><button>12:15</button><button>12:30</button><button>12:45</button><button>13:00</button><button>13:15</button><button>13:30</button><button>13:45</button><button>14:00</button><button>14:15</button><button>14:30</button><button>14:45</button><button>15:00</button><button>15:15</button><button>15:30</button><button>15:45</button><button>16:00</button><button>16:15</button><button>16:30</button><button>16:45</button><button>17:00</button><button>17:15</button><button>17:30</button><button>17:45</button><button class="sel">18:00</button><button>18:15</button><button>18:30</button><button>18:45</button><button>19:00</button><button>19:15</button><button>19:30</button><button>19:45</button><button>20:00</button><button>20:15</button><button>20:30</button><button>20:45</button><button>21:00</button><button>21:15</button><button>21:30</button><button>21:45</button><button>22:00</button><button>22:15</button><button>22:30</button><button>22:45</button><button>23:00</button><button>23:15</button><button>23:30</button><button>23:45</button></div></div>
+    <div class="hp-col active"><h4>Do</h4><div class="hp-list"><button class="any sel">dowolnie</button><button>06:00</button><button>06:15</button><button>06:30</button><button>06:45</button><button>07:00</button><button>07:15</button><button>07:30</button><button>07:45</button><button>08:00</button><button>08:15</button><button>08:30</button><button>08:45</button><button>09:00</button><button>09:15</button><button>09:30</button><button>09:45</button><button>10:00</button><button>10:15</button><button>10:30</button><button>10:45</button><button>11:00</button><button>11:15</button><button>11:30</button><button>11:45</button><button>12:00</button><button>12:15</button><button>12:30</button><button>12:45</button><button>13:00</button><button>13:15</button><button>13:30</button><button>13:45</button><button>14:00</button><button>14:15</button><button>14:30</button><button>14:45</button><button>15:00</button><button>15:15</button><button>15:30</button><button>15:45</button><button>16:00</button><button>16:15</button><button>16:30</button><button>16:45</button><button>17:00</button><button>17:15</button><button>17:30</button><button>17:45</button><button>18:00</button><button>18:15</button><button>18:30</button><button>18:45</button><button>19:00</button><button>19:15</button><button>19:30</button><button>19:45</button><button>20:00</button><button>20:15</button><button>20:30</button><button>20:45</button><button>21:00</button><button>21:15</button><button>21:30</button><button>21:45</button><button>22:00</button><button>22:15</button><button>22:30</button><button>22:45</button><button>23:00</button><button>23:15</button><button>23:30</button><button>23:45</button></div></div>
+  </div>
+  <p class="hp-hint">Co 15 minut. „Cały dzień” czyści godziny.</p>
+</div>
+      </div>
+
+      <div class="row">
+        <span class="label">Gdzie</span>
+        <div class="chips" id="cities"><button class="on">Gdynia</button><button>Sopot</button><button>Gdańsk</button><span class="sep"></span><button class="okolice" title="Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo">+ Okolice</button></div>
+      </div>
+      <div class="row">
+        <span class="label">Co</span>
+        <div class="chips small" id="cats"><button>Teatr<span class="n">5</span></button><button>Koncerty<span class="n">3</span></button><button>Wystawy<span class="n">2</span></button><button>Kino<span class="n">3</span></button><button>Dla dzieci<span class="n">2</span></button><button>Spotkania<span class="n">1</span></button><button>Inne<span class="n">1</span></button></div>
+      </div>
+      <div class="row">
+        <label class="tog"><input type="checkbox"> <span>dla dzieci</span></label>
+        <label class="tog"><input type="checkbox"> <span>tylko z biletem online</span></label>
+        <label class="tog"><input type="checkbox" checked> <span>ukryj pokazy szkolne</span></label>
+      </div>
+    </div>
+</section>
+<main class="wrap" style="min-height:320px">
+  <div class="summary">Popover otwarty: wybrano „od 18:00”, teraz wybór „do”. Klik poza dymkiem lub Esc zamyka.</div>
+  <p class="ref-state">Stan domyślny: Cały dzień, godziny puste</p>
+  <div class="controls" style="position:static"><div class="row hours-row">
+        <span class="label">Pora</span>
+        <div class="chips" id="daypart"><button class="on">Cały dzień</button> <button>Rano (do 12)</button> <button>Popołudnie (12–17)</button> <button>Wieczór (od 17)</button></div>
+        <div class="hours" role="group" aria-label="Godziny"><button class="" aria-haspopup="dialog"><span class="k">od</span>—:—</button><span class="dash" aria-hidden="true">–</span><button class="" aria-haspopup="dialog"><span class="k">do</span>—:—</button></div>
+        
+      </div></div>
+  <p class="ref-state">Wieczór (od 17): chip włączony, „od 17:00” podświetlone, bez ×</p>
+  <div class="controls" style="position:static"><div class="row hours-row">
+        <span class="label">Pora</span>
+        <div class="chips" id="daypart"><button>Cały dzień</button> <button>Rano (do 12)</button> <button>Popołudnie (12–17)</button> <button class="on">Wieczór (od 17)</button></div>
+        <div class="hours" role="group" aria-label="Godziny"><button class="on" aria-haspopup="dialog"><span class="k">od</span>17:00</button><span class="dash" aria-hidden="true">–</span><button class="" aria-haspopup="dialog"><span class="k">do</span>—:—</button></div>
+        
+      </div></div>
+  <p class="ref-state">Własne godziny 18:00–21:00: żaden chip, oba przyciski podświetlone</p>
+  <div class="controls" style="position:static"><div class="row hours-row">
+        <span class="label">Pora</span>
+        <div class="chips" id="daypart"><button>Cały dzień</button> <button>Rano (do 12)</button> <button>Popołudnie (12–17)</button> <button>Wieczór (od 17)</button></div>
+        <div class="hours" role="group" aria-label="Godziny"><button class="on" aria-haspopup="dialog"><span class="k">od</span>18:00</button><span class="dash" aria-hidden="true">–</span><button class="on" aria-haspopup="dialog"><span class="k">do</span>21:00</button></div>
+        
+      </div></div>
+</main></div></main>
+</body>
+</html>

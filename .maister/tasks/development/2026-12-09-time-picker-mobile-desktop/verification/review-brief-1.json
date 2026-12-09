@@ -1,0 +1,100 @@
+{
+  "cycle": 1,
+  "mode": "full",
+  "base": "224e09382e8680f45372aba752d52433799a95e2",
+  "snapshot": "344c403f5c9659266461410980bd97fd4517d550",
+  "previous_snapshot": null,
+  "contract": "C:\\Users\\rygie\\.claude\\plugins\\cache\\dev-flow-lite\\dev-flow-lite\\3.3.3\\skills\\implementation-verifier\\references\\review-findings.md",
+  "changed": [
+    {
+      "path": "public/app.js",
+      "status": "M",
+      "added": 20,
+      "removed": 17
+    },
+    {
+      "path": "public/dates.js",
+      "status": "M",
+      "added": 138,
+      "removed": 1
+    },
+    {
+      "path": "public/i18n.js",
+      "status": "M",
+      "added": 16,
+      "removed": 2
+    },
+    {
+      "path": "public/index.html",
+      "status": "M",
+      "added": 6,
+      "removed": 7
+    },
+    {
+      "path": "public/style.css",
+      "status": "M",
+      "added": 34,
+      "removed": 5
+    },
+    {
+      "path": "test/dates.test.js",
+      "status": "M",
+      "added": 6,
+      "removed": 0
+    },
+    {
+      "path": "test/i18n.test.js",
+      "status": "M",
+      "added": 20,
+      "removed": 13
+    },
+    {
+      "path": "test/picker.test.js",
+      "status": "M",
+      "added": 103,
+      "removed": 0
+    }
+  ],
+  "diffstat": "8 files changed, 343 insertions(+), 45 deletions(-)",
+  "excluded": [
+    ".maister/**"
+  ],
+  "fix": null,
+  "recheck": null,
+  "documents": {
+    "spec": "implementation/spec.md",
+    "plan": "implementation/implementation-plan.md",
+    "work_log": "implementation/work-log.md",
+    "requirements": "analysis/requirements.md",
+    "clarifications": "analysis/clarifications.md",
+    "scope_clarifications": "analysis/scope-clarifications.md",
+    "gap_analysis": "analysis/gap-analysis.md",
+    "design_context": "analysis/design-context/INDEX.md",
+    "state": "orchestrator-state.yml"
+  },
+  "plan": {
+    "path": "implementation/implementation-plan.md",
+    "groups": 2,
+    "done": 2
+  },
+  "tests": {
+    "status": "passed",
+    "passed": 140,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "command": "npm test",
+    "results": "verification/test-suite-results.md",
+    "findings": "verification/test-suite-findings.json"
+  },
+  "checks": [
+    {
+      "name": "check (source diagnostic)",
+      "command": "npm run check",
+      "status": "passed"
+    }
+  ],
+  "profile": {
+    "source": "none"
+  }
+}

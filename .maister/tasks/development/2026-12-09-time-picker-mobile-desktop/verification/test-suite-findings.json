@@ -1,0 +1,44 @@
+{
+  "reviewer": "test-suite",
+  "cycle": 2,
+  "mode": "full",
+  "tests": {
+    "status": "passed",
+    "passed": 141,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "command": "npm test (node --test test/*.test.js)"
+  },
+  "checks": [
+    {
+      "name": "syntax check (node --check)",
+      "command": "node --check server.js and node --check on each .js file in public/, src/ and scripts/",
+      "status": "passed"
+    },
+    {
+      "name": "project check script",
+      "command": "npm run check",
+      "status": "passed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ts-1",
+      "severity": "info",
+      "category": "tests",
+      "location": {
+        "path": "test/gaps.test.js",
+        "line": 90,
+        "end_line": 96
+      },
+      "title": "Known-open todo test still fails: the same show listed twice when the theatre name comes before and after the title",
+      "evidence": "Run of npm test: 'ℹ todo 1', exit 0, not counted as a failure; node output for the test: 'AssertionError: Expected values to be strictly equal: 2 !== 1'. Base 224e09382e8680f45372aba752d52433799a95e2 (export run of this one test): 'ℹ todo 1' and '2 !== 1' at the same test id 'łączenie prawdziwych tytułów: ten sam spektakl z nazwą teatru przed i po tytule to jedna karta'.",
+      "fixable": false,
+      "risky": false,
+      "suggestion": "Decide whether titlesMatch should match a title contained in a longer one; the todo marker stays until then.",
+      "refs": [],
+      "fails_on_base": true
+    }
+  ]
+}

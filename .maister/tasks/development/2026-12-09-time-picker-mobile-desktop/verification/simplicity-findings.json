@@ -1,0 +1,21 @@
+{"reviewer": "simplicity", "cycle": 2, "mode": "full",
+ "findings": [
+  {"id": "sm-1", "severity": "info", "category": "simplicity",
+   "location": {"path": "public/i18n.js", "line": 40, "end_line": 41},
+   "title": "Unused i18n keys left behind by the swap to the hour picker",
+   "evidence": "range.fromLabel and range.toLabel (pl and en) are no longer referenced by index.html or app.js; the new hp.fromList and hp.toList carry the same strings ('Godzina od', 'Hour from').",
+   "fixable": true, "risky": false,
+   "suggestion": "drop range.fromLabel/range.toLabel, or reuse them for hp.fromList/hp.toList; saves 4 duplicated strings"},
+  {"id": "sm-2", "severity": "info", "category": "simplicity",
+   "location": {"path": "public/dates.js", "line": 258, "end_line": 380},
+   "title": "Local sel mirror next to get() needs readSel re-sync after every pick",
+   "evidence": "createHourPicker keeps its own sel and re-reads get() in open() and after onApply (readSel). Because the app already holds the truth and swaps inverted pairs, the mirror caused the cycle-1 stale-value bug and its fix.",
+   "fixable": true, "risky": false,
+   "suggestion": "read get() inside paintList and pick instead of a cached sel; removes one state variable and the readSel sync"},
+  {"id": "sm-3", "severity": "info", "category": "simplicity",
+   "location": {"path": "public/dates.js", "line": 345, "end_line": 378},
+   "title": "Hour picker repeats the date picker's backdrop, outside-tap and Escape plumbing",
+   "evidence": "createHourPicker builds its own pk-backdrop element, outside-click handler (with an insideTap workaround for detached targets) and Escape handling, mirroring createPicker in the same file. app.js then wires the two together with extra click listeners so one closes the other.",
+   "fixable": true, "risky": true,
+   "suggestion": "extract a small shared popover helper (backdrop, outside tap, Escape, close-the-other) used by both pickers; saves one duplicated block and the cross-close wiring in app.js. Optional: the duplication is modest at this size"}
+ ]}
