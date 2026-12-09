@@ -45,11 +45,16 @@ a { color: var(--accent); }
 .chips .sep { width: 1px; background: var(--line); margin: 2px 4px; }
 .chips button.okolice { border-style: dashed; color: var(--muted); }
 .chips button.okolice.on { border-style: solid; color: #fff; }
-.range { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 6px 3px 12px; }
-.range.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-.range-clear { border: 0; background: none; color: inherit; font: inherit; font-size: 1.1rem; line-height: 1; padding: 0 4px; cursor: pointer; opacity: .85; }
-.range-clear:hover { opacity: 1; }
-html[data-region="slask"] .range.on { color: var(--ink); }
+.hours { display: flex; align-items: center; gap: 6px; }
+.hours .dash { color: var(--muted); }
+.hours button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .9rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hours button .k { color: var(--muted); margin-right: 4px; }
+.hours button:hover { border-color: var(--accent); }
+.hours button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hours button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.hours button.on .k { color: inherit; opacity: .8; }
+.hours button[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--accent-soft); border-color: var(--accent); }
+html[data-region="slask"] .hours button.on { color: var(--ink); }
 input[type=date], input[type=time], input[type=search] {
   font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
 }
@@ -79,6 +84,24 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
 .pk-close { display: block; width: 100%; margin-top: 10px; padding: 7px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
 .pk-close:hover { border-color: var(--accent); color: var(--accent); }
 .pk-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* hour picker: popover under the Pora row, bottom sheet on phones */
+.hours-row { position: relative; }
+.hp { position: absolute; top: 100%; left: 64px; z-index: 20; width: 300px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(29, 36, 51, .18); }
+.hp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hp-col h4 { margin: 0 0 6px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.hp-col.active h4 { color: var(--accent-ink); }
+.hp-list { height: 232px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+.hp-list button { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .9rem; text-align: left; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hp-list button:hover { background: var(--accent-soft); }
+.hp-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hp-list button.sel { background: var(--accent); color: #fff; }
+.hp-list button.any { color: var(--muted); }
+.hp-list button.any.sel { color: #fff; }
+.hp-list button:disabled { opacity: .3; cursor: not-allowed; }
+.hp-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+html[data-region="slask"] .hp-list button.sel,
+html[data-region="slask"] .hp-list button.any.sel { color: var(--ink); }
 
 /* search box: first row of the filter bar, full width */
 .search-row { padding: 4px 0 8px; }
@@ -150,6 +173,12 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
   .refresh-box { align-items: flex-start; }
   .picker { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
   .pk-grid .d { height: 40px; }
+  .hp { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
+  .hp::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: -6px auto 12px; }
+  .hp-list { height: 300px; }
+  .hp-list button { padding: 10px 12px; font-size: 1rem; }
+  /* dimmed page behind either sheet (the date sheet and the hour sheet share one backdrop class); a tap on it closes the sheet */
+  .pk-backdrop { position: fixed; inset: 0; background: rgba(29, 36, 51, .35); z-index: 25; }
 }
 
 /* region switch (Trójmiasto | Śląsk) above PL | EN, and the city list beside the search box */

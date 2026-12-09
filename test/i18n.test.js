@@ -41,26 +41,33 @@ test('plural daje polskie i angielskie formy; locale zwraca pl-PL / en-GB', () =
   assert.equal(I.locale('en'), 'en-GB');
 });
 
-test('etykiety grupy godzin i przycisku × istnieją w obu językach', () => {
-  for (const key of ['range.clear', 'range.label', 'range.fromLabel', 'range.toLabel']) {
+test('hour picker labels exist in both languages and range.clear is gone', () => {
+  for (const key of ['range.from', 'range.to', 'hp.label', 'hp.fromHead', 'hp.toHead', 'hp.any', 'hp.fromList', 'hp.toList', 'hp.hint']) {
     assert.equal(typeof I.pl[key], 'string', key);
     assert.equal(typeof I.en[key], 'string', key);
   }
+  assert.equal('range.clear' in I.pl, false);
+  assert.equal('range.clear' in I.en, false);
 });
 
-test('index.html: od/do to time inputs z krokiem 15 min (step 900)', () => {
-  assert.match(html, /<input type="time" id="tFrom" step="900"/);
-  assert.match(html, /<input type="time" id="tTo" step="900"/);
+test('index.html: two hour chips (od, do) and a picker root, no time inputs', () => {
+  assert.match(html, /<button[^>]*id="hFrom"/);
+  assert.match(html, /<button[^>]*id="hTo"/);
+  assert.match(html, /<div class="hp" id="hourPicker"[^>]*hidden/);
+  assert.doesNotMatch(html, /type="time"/);
+  assert.doesNotMatch(html, /id="tFrom"|id="tTo"/);
 });
 
-test('index.html: jedna grupa .range z obiema godzinami, myślnikiem i przyciskiem × (#clearHours)', () => {
-  const block = html.match(/<div class="range" id="hours"[\s\S]*?<\/div>/);
-  assert.ok(block, 'brak bloku .range#hours');
-  assert.match(block[0], /id="tFrom"/);
-  assert.match(block[0], /–/);
-  assert.match(block[0], /id="tTo"/);
-  assert.match(block[0], /<button[^>]*id="clearHours"[^>]*hidden[^>]*>×<\/button>/);
-  assert.match(block[0], /aria-label:range\.clear/);
+test('index.html: no .range block and no clear-hours button', () => {
+  assert.doesNotMatch(html, /class="range/);
+  assert.doesNotMatch(html, /clearHours/);
+});
+
+test('index.html: row order is daypart chips, then od chip, then do chip', () => {
+  const at = (needle) => html.indexOf(needle);
+  assert.ok(at('id="daypart"') > 0);
+  assert.ok(at('id="daypart"') < at('id="hFrom"'));
+  assert.ok(at('id="hFrom"') < at('id="hTo"'));
 });
 
 test('date picker labels exist in both languages', () => {

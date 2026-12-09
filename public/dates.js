@@ -240,5 +240,149 @@ globalThis.kulturaDates = (() => {
     return { open, close, isOpen, repaint: () => isOpen() && paint(false) };
   }
 
-  return { MAX_DAYS, addDays, isDisabled, clampRange, pickDay, monthGrid, rangeLabel, presetRange, orderTimes, createPicker };
+  // ---------- hour picker ----------
+  /** every quarter hour of a day, "00:00" to "23:45" */
+  function timeSlots() {
+    const out = [];
+    for (let h = 0; h < 24; h++) for (let m = 0; m < 60; m += 15) out.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    return out;
+  }
+
+  /**
+   * Hour popover under the "od" / "do" chips (a bottom sheet on phones, by CSS): two lists of quarter hours,
+   * each led by "any". opts: chips { from, to } (the two buttons), root (the popover element), t(key),
+   * get() → { from, to } ("HH:MM" or ""), onApply(from, to) with both values after each pick.
+   */
+  function createHourPicker({ chips, root, t, get, onApply }) {
+    const slots = timeSlots();
+    const COLS = ['from', 'to'];
+    let sel = { from: '', to: '' };
+    let col = 'from'; // the active column
+
+    const isOpen = () => !root.hidden;
+    const trigger = (c) => chips[c];
+
+    function paintList(c) {
+      const value = sel[c];
+      const items = [''].concat(slots).map((time) => {
+        const off = c === 'to' && time && sel.from && time < sel.from;
+        const on = time === value;
+        const cls = [time ? '' : 'any', on ? 'sel' : ''].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" data-col="${c}" data-time="${time}" tabindex="${on || (!value && !time) ? 0 : -1}"`
+          + `${off ? ' disabled' : ''} aria-pressed="${on ? 'true' : 'false'}">${time || t('hp.any')}</button>`;
+      }).join('');
+      return `<div class="hp-col${c === col ? ' active' : ''}" data-colbox="${c}"><h4>${t(c === 'from' ? 'hp.fromHead' : 'hp.toHead')}</h4>`
+        + `<div class="hp-list" data-list="${c}" role="group" aria-label="${t(c === 'from' ? 'hp.fromList' : 'hp.toList')}">${items}</div></div>`;
+    }
+
+    function paint() {
+      root.innerHTML = `<div class="hp-cols">${COLS.map(paintList).join('')}</div><p class="hp-hint">${t('hp.hint')}</p>`;
+    }
+
+    /** put the current value of a list in the middle of it; an empty value shows 18:00, an off-grid one the next slot */
+    function scrollToValue(c) {
+      const list = root.querySelector(`[data-list="${c}"]`);
+      if (!list) return;
+      const target = sel[c] ? (slots.find((s) => s >= sel[c]) || slots[slots.length - 1]) : '18:00';
+      const btn = list.querySelector(`[data-time="${target}"]`);
+      if (!btn) return;
+      const offset = btn.getBoundingClientRect().top - list.getBoundingClientRect().top + (list.scrollTop || 0);
+      list.scrollTop = Math.max(0, offset - ((list.clientHeight || 0) - (btn.offsetHeight || 0)) / 2);
+    }
+
+    function focusActive() {
+      const el = root.querySelectorAll(`[data-col="${col}"]`).find((b) => b.getAttribute('tabindex') === '0');
+      if (el && !el.disabled) el.focus();
+    }
+
+    /** draw both lists, scroll both to their values and focus the active one */
+    function show() {
+      paint();
+      COLS.forEach(scrollToValue);
+      focusActive();
+      COLS.forEach((c) => trigger(c).setAttribute('aria-expanded', String(isOpen() && c === col)));
+    }
+
+    function open(which) {
+      sel = readSel();
+      col = which;
+      root.hidden = false;
+      backdrop.hidden = false;
+      show();
+    }
+
+    function close(returnFocus) {
+      const was = col;
+      root.hidden = true;
+      backdrop.hidden = true;
+      COLS.forEach((c) => trigger(c).setAttribute('aria-expanded', 'false'));
+      if (returnFocus) trigger(was).focus();
+    }
+
+    /** the pair as the app holds it now; onApply may have changed it (an end before the start swaps the two) */
+    function readSel() {
+      const g = get() || {};
+      return { from: g.from || '', to: g.to || '' };
+    }
+
+    function pick(c, time) {
+      if (c === 'to' && time && sel.from && time < sel.from) return;
+      sel[c] = time;
+      onApply(sel.from, sel.to);
+      sel = readSel();
+      if (c === 'from') { col = 'to'; show(); } // the next thing to choose is the end
+      else close(true);
+    }
+
+    // the same dimmed backdrop as the date picker (see createPicker)
+    const backdrop = root.ownerDocument.createElement('div');
+    backdrop.className = 'pk-backdrop';
+    backdrop.hidden = true;
+    root.before(backdrop);
+    backdrop.addEventListener('click', () => close(false));
+
+    // a tap inside redraws the lists, which detaches ev.target; remember it for the outside-tap handler
+    let insideTap = null;
+
+    root.hidden = true;
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-label', t('hp.label'));
+    COLS.forEach((c) => {
+      trigger(c).setAttribute('aria-haspopup', 'dialog');
+      trigger(c).setAttribute('aria-expanded', 'false');
+      trigger(c).addEventListener('click', () => {
+        if (isOpen() && col === c) close(false);
+        else if (isOpen()) { col = c; show(); }
+        else open(c);
+      });
+    });
+    root.addEventListener('click', (ev) => {
+      insideTap = ev;
+      const b = ev.target.closest('[data-time]');
+      if (b && !b.disabled) pick(b.dataset.col, b.dataset.time);
+    });
+    root.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { ev.preventDefault(); close(true); return; }
+      const b = ev.target.closest && ev.target.closest('[data-time]');
+      if (!b) return;
+      if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        const all = root.querySelectorAll(`[data-col="${b.dataset.col}"]`).filter((x) => !x.disabled);
+        const i = all.indexOf(b) + (ev.key === 'ArrowDown' ? 1 : -1);
+        if (all[i]) { all.forEach((x) => x.setAttribute('tabindex', '-1')); all[i].setAttribute('tabindex', '0'); all[i].focus(); }
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        col = ev.key === 'ArrowLeft' ? 'from' : 'to';
+        show();
+      }
+      // Enter and Space on a time button click it, which calls pick()
+    });
+    root.ownerDocument.addEventListener('click', (ev) => {
+      if (ev === insideTap) return;
+      if (isOpen() && !root.contains(ev.target) && !COLS.some((c) => trigger(c).contains(ev.target))) close(false);
+    });
+    return { open, close, isOpen };
+  }
+
+  return { MAX_DAYS, addDays, isDisabled, clampRange, pickDay, monthGrid, rangeLabel, presetRange, orderTimes, createPicker, timeSlots, createHourPicker };
 })();

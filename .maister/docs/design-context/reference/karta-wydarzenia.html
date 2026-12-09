@@ -3,8 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Karta wydarzenia — Kultura Trójmiasto</title>
+  <title>Kultura Trójmiasto – co dziś w Gdyni?</title>
+  <!-- Reference: Karta wydarzenia (li.ev). Drawn from public/app.js (card, isOngoing, render), public/i18n.js
+       and public/style.css (inlined). State: Trójmiasto, PL, "7 dni" (9–15 grudnia 2026), Gdynia with
+       "+ Okolice" on, "ukryj pokazy szkolne" off, ongoing fold open – so every card variant shows:
+       ongoing card without time column (multi-day "do <date>"), nearby tag, kids tag on another category,
+       note in the meta line, group booking (note hidden), cancelled (struck, no calendar link), end time,
+       several source links, free entry, no price. Titles, times and prices are sample data. -->
   <style>
+/* public/style.css, inlined as it is */
 :root {
   --bg: #f6f4ef;
   --card: #fff;
@@ -52,7 +59,16 @@ a { color: var(--accent); }
 .chips .sep { width: 1px; background: var(--line); margin: 2px 4px; }
 .chips button.okolice { border-style: dashed; color: var(--muted); }
 .chips button.okolice.on { border-style: solid; color: #fff; }
-.range { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; }
+.hours { display: flex; align-items: center; gap: 6px; }
+.hours .dash { color: var(--muted); }
+.hours button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .9rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hours button .k { color: var(--muted); margin-right: 4px; }
+.hours button:hover { border-color: var(--accent); }
+.hours button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hours button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.hours button.on .k { color: inherit; opacity: .8; }
+.hours button[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--accent-soft); border-color: var(--accent); }
+html[data-region="slask"] .hours button.on { color: var(--ink); }
 input[type=date], input[type=time], input[type=search] {
   font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
 }
@@ -79,6 +95,27 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
 .pk-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .pk-presets button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 4px 10px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer; }
 .pk-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+.pk-close { display: block; width: 100%; margin-top: 10px; padding: 7px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.pk-close:hover { border-color: var(--accent); color: var(--accent); }
+.pk-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* hour picker: popover under the Pora row, bottom sheet on phones */
+.hours-row { position: relative; }
+.hp { position: absolute; top: 100%; left: 64px; z-index: 20; width: 300px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(29, 36, 51, .18); }
+.hp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hp-col h4 { margin: 0 0 6px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.hp-col.active h4 { color: var(--accent-ink); }
+.hp-list { height: 232px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+.hp-list button { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .9rem; text-align: left; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hp-list button:hover { background: var(--accent-soft); }
+.hp-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hp-list button.sel { background: var(--accent); color: #fff; }
+.hp-list button.any { color: var(--muted); }
+.hp-list button.any.sel { color: #fff; }
+.hp-list button:disabled { opacity: .3; cursor: not-allowed; }
+.hp-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+html[data-region="slask"] .hp-list button.sel,
+html[data-region="slask"] .hp-list button.any.sel { color: var(--ink); }
 
 /* search box: first row of the filter bar, full width */
 .search-row { padding: 4px 0 8px; }
@@ -150,6 +187,12 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
   .refresh-box { align-items: flex-start; }
   .picker { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
   .pk-grid .d { height: 40px; }
+  .hp { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
+  .hp::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: -6px auto 12px; }
+  .hp-list { height: 300px; }
+  .hp-list button { padding: 10px 12px; font-size: 1rem; }
+  /* dimmed page behind either sheet (the date sheet and the hour sheet share one backdrop class); a tap on it closes the sheet */
+  .pk-backdrop { position: fixed; inset: 0; background: rgba(29, 36, 51, .35); z-index: 25; }
 }
 
 /* region switch (Trójmiasto | Śląsk) above PL | EN, and the city list beside the search box */
@@ -190,13 +233,6 @@ html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
   .search-row { flex-wrap: wrap; }
   .city-filter { width: 100%; max-width: none; }
 }
-
-
-/* mockup-only annotations (not part of the product) */
-.mk-note { max-width: 980px; margin: 28px auto 8px; padding: 0 16px; font: 600 .75rem/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #98a2b3; }
-.mk-frame { border-top: 2px dashed #d0d5dd; padding-top: 4px; }
-.mk-phone { width: 390px; margin: 0 auto; border: 1px solid #d0d5dd; border-radius: 18px; overflow: hidden; position: relative; min-height: 620px; background: var(--bg); }
-
   </style>
 </head>
 <body>
@@ -208,7 +244,7 @@ html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
       </div>
       <div class="tools">
         <div class="chips region" role="group" aria-label="Region">
-          <button class="on" aria-pressed="true">Trójmiasto</button><button class="" aria-pressed="false">Śląsk</button>
+          <button class="on" aria-pressed="true">Trójmiasto</button><button aria-pressed="false">Śląsk</button>
         </div>
         <div class="chips lang" role="group" aria-label="Język">
           <button class="on" lang="pl" aria-pressed="true">PL</button><span class="bar" aria-hidden="true">|</span><button lang="en" aria-pressed="false">EN</button>
@@ -217,121 +253,177 @@ html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
     </div>
   </header>
 
+  <section class="controls">
+    <div class="wrap">
+      <div class="row search-row">
+        <label class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Szukaj: wydarzenie, artysta, miejsce…" aria-label="Szukaj: wydarzenie, artysta, miejsce"></label>
+        <select class="city-filter" aria-label="Szukaj w mieście"><option>Wszystkie wybrane miasta</option><option>Gdynia</option><option>Okolice</option></select>
+      </div>
+      <div class="row when-row">
+        <span class="label">Kiedy</span>
+        <div class="chips">
+          <button>Teraz</button><button>Dziś</button><button>Jutro</button><button>Weekend</button><button class="on">7 dni</button><button aria-haspopup="dialog" aria-expanded="false">Zakres…</button>
+        </div>
+      </div>
+      <div class="row hours-row">
+        <span class="label">Pora</span>
+        <div class="chips">
+          <button class="on">Cały dzień</button><button>Rano (do 12)</button><button>Popołudnie (12–17)</button><button>Wieczór (od 17)</button>
+        </div>
+        <div class="hours" role="group" aria-label="Godziny">
+          <button type="button" aria-haspopup="dialog" aria-expanded="false"><span class="k">od</span>—:—</button>
+          <span class="dash" aria-hidden="true">–</span>
+          <button type="button" aria-haspopup="dialog" aria-expanded="false"><span class="k">do</span>—:—</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">Gdzie</span>
+        <div class="chips">
+          <button class="on">Gdynia</button><button>Sopot</button><button>Gdańsk</button><span class="sep"></span><button class="okolice on" title="Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo">+ Okolice</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">Co</span>
+        <div class="chips small">
+          <button>Teatr<span class="n">3</span></button><button>Koncerty<span class="n">1</span></button><button>Wystawy<span class="n">1</span></button><button>Dla dzieci<span class="n">1</span></button><button>Spotkania<span class="n">1</span></button><button>Okolicznościowe<span class="n">1</span></button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="tog"><input type="checkbox"> <span>dla dzieci</span></label>
+        <label class="tog"><input type="checkbox"> <span>tylko z biletem online</span></label>
+        <label class="tog"><input type="checkbox"> <span>ukryj pokazy szkolne</span></label>
+      </div>
+    </div>
+  </section>
+
   <main class="wrap">
-<div class="mk-note mk-frame">Karta z godziną, końcem, ceną, biletem, kalendarzem i dwoma źródłami</div>
-    <ul class="list"><li class="ev">
-    <div class="time">19:00<small>do 21:45</small></div>
+    <div class="summary">6 wydarzeń o konkretnej godzinie + 2 trwające · 9 grudnia – 15 grudnia</div>
+
+    <details class="ongoing" open>
+      <summary>Trwające w tym czasie: wystawy, iluminacje, jarmarki… (2)</summary>
+      <ul class="list">
+        <li class="ev">
+          <div>
+            <a class="title" href="#">Gdynia – miasto z morza</a>
+            <div class="meta">Muzeum Miasta Gdyni · Gdynia · do 31 stycznia</div>
+            <div class="tags"><span class="tag">Wystawy</span><a class="tag src" href="#">Muzeum Miasta Gdyni ↗</a></div>
+          </div>
+          <div class="side">
+            <span class="price">od 15 zł</span>
+            <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
+          </div>
+        </li>
+        <li class="ev">
+          <div>
+            <a class="title" href="#">Iluminacje świąteczne na Skwerze Kościuszki</a>
+            <div class="meta">Skwer Kościuszki · Gdynia · do 6 stycznia</div>
+            <div class="tags"><span class="tag">Okolicznościowe</span><a class="tag src" href="#">trojmiasto.pl ↗</a></div>
+          </div>
+          <div class="side">
+            <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
+          </div>
+        </li>
+      </ul>
+    </details>
+
     <div>
-      <a class="title" href="#">Lalka</a>
-      <div class="meta">Teatr Muzyczny Gdynia · Duża Scena · Gdynia</div>
-      <div class="tags"><span class="tag">Teatr</span><a class="tag src" href="#">Teatr Muzyczny Gdynia ↗</a><a class="tag src" href="#">eBilet ↗</a></div>
+      <h2 class="day">Dziś, środa, 9 grudnia<small>3 wydarzenia</small></h2>
+      <ul class="list">
+        <li class="ev">
+          <div class="time">11:00</div>
+          <div>
+            <a class="title" href="#">Mikołajkowe czytanie dla najmłodszych</a>
+            <div class="meta">Miejska Biblioteka Publiczna · Rumia</div>
+            <div class="tags"><span class="tag">Dla dzieci</span><span class="tag kid">okolice</span><a class="tag src" href="#">Biletyna ↗</a></div>
+          </div>
+          <div class="side">
+            <span class="price">wstęp wolny</span>
+            <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
+          </div>
+        </li>
+        <li class="ev">
+          <div class="time">18:00</div>
+          <div>
+            <a class="title" href="#">Spotkanie autorskie: reportaż o emigracji</a>
+            <div class="meta">Muzeum Emigracji · Sala kinowa · Gdynia · prowadzenie: Anna Nowak</div>
+            <div class="tags"><span class="tag">Spotkania</span><a class="tag src" href="#">Muzeum Emigracji ↗</a></div>
+          </div>
+          <div class="side">
+            <span class="price">od 20 zł</span>
+            <a class="buy" href="#">Bilety</a>
+            <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
+          </div>
+        </li>
+        <li class="ev">
+          <div class="time">19:00<small>do 21:30</small></div>
+          <div>
+            <a class="title" href="#">Kopciuszek</a>
+            <div class="meta">Teatr Muzyczny Gdynia · Duża Scena · Gdynia</div>
+            <div class="tags"><span class="tag">Teatr</span><span class="tag kid">dla dzieci</span><a class="tag src" href="#">Teatr Muzyczny Gdynia ↗</a><a class="tag src" href="#">eBilet ↗</a><a class="tag src" href="#">KupBilecik ↗</a></div>
+          </div>
+          <div class="side">
+            <span class="price">od 75 zł</span>
+            <a class="buy" href="#">Bilety</a>
+            <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
+          </div>
+        </li>
+      </ul>
+
+      <h2 class="day">Jutro, czwartek, 10 grudnia<small>2 wydarzenia</small></h2>
+      <ul class="list">
+        <li class="ev">
+          <div class="time">10:00</div>
+          <div>
+            <a class="title" href="#">Pinokio</a>
+            <div class="meta">Teatr Miejski Gdynia · Duża Scena · Gdynia</div>
+            <div class="tags"><span class="tag">Teatr</span><span class="tag kid">rezerwacja grupowa</span><a class="tag src" href="#">Teatr Miejski Gdynia ↗</a></div>
+          </div>
+          <div class="side">
+            <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
+          </div>
+        </li>
+        <li class="ev cancelled">
+          <div class="time">19:00</div>
+          <div>
+            <a class="title" href="#">Wieczór improwizacji</a>
+            <div class="meta">Teatr Gdynia Główna · Gdynia</div>
+            <div class="tags"><span class="tag">Teatr</span><span class="tag kid">odwołane</span><a class="tag src" href="#">Teatr Gdynia Główna ↗</a></div>
+          </div>
+          <div class="side">
+            <span class="price">od 50 zł</span>
+            <a class="buy" href="#">Bilety</a>
+          </div>
+        </li>
+      </ul>
+
+      <h2 class="day">sobota, 12 grudnia<small>1 wydarzenie</small></h2>
+      <ul class="list">
+        <li class="ev">
+          <div class="time">20:00<small>do 23:00</small></div>
+          <div>
+            <a class="title" href="#">Koncert świąteczny</a>
+            <div class="meta">Polsat Plus Arena Gdynia · Gdynia</div>
+            <div class="tags"><span class="tag">Koncerty</span><a class="tag src" href="#">Polsat Plus Arena Gdynia ↗</a><a class="tag src" href="#">Eventim ↗</a></div>
+          </div>
+          <div class="side">
+            <span class="price">od 149 zł</span>
+            <a class="buy" href="#">Bilety</a>
+            <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
+          </div>
+        </li>
+      </ul>
     </div>
-    <div class="side">
-      <span class="price">od 89 zł</span>
-      <a class="buy" href="#">Bilety</a>
-      <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
-    </div>
-  </li></ul>
-<div class="mk-note mk-frame">Wstęp wolny, bez biletu online</div>
-    <ul class="list"><li class="ev">
-    <div class="time">17:30</div>
-    <div>
-      <a class="title" href="#">Spotkanie autorskie: Jacek Dehnel</a>
-      <div class="meta">Gdyńskie Centrum Kultury / Konsulat Kultury · Gdynia</div>
-      <div class="tags"><span class="tag">Spotkania</span><a class="tag src" href="#">Gdyńskie Centrum Kultury / Konsulat Kultury ↗</a><a class="tag src" href="#">trojmiasto.pl ↗</a></div>
-    </div>
-    <div class="side">
-      <span class="price">wstęp wolny</span>
-      
-      <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
-    </div>
-  </li></ul>
-<div class="mk-note mk-frame">Dla dzieci (tag ciepły, gdy kategoria nie jest „Dla dzieci”)</div>
-    <ul class="list"><li class="ev">
-    <div class="time">10:00<small>do 11:00</small></div>
-    <div>
-      <a class="title" href="#">Calineczka</a>
-      <div class="meta">Teatr Miejski Gdynia · Scena Kameralna · Gdynia</div>
-      <div class="tags"><span class="tag">Teatr</span><span class="tag kid">dla dzieci</span><a class="tag src" href="#">Teatr Miejski Gdynia ↗</a></div>
-    </div>
-    <div class="side">
-      <span class="price">od 35 zł</span>
-      <a class="buy" href="#">Bilety</a>
-      <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
-    </div>
-  </li></ul>
-<div class="mk-note mk-frame">Okolice (widoczne tylko z „+ Okolice”), bez ceny</div>
-    <ul class="list"><li class="ev">
-    <div class="time">18:30</div>
-    <div>
-      <a class="title" href="#">Koncert Mikołajkowy</a>
-      <div class="meta">Miejski Dom Kultury · Rumia</div>
-      <div class="tags"><span class="tag">Koncerty</span><span class="tag kid">okolice</span><a class="tag src" href="#">trojmiasto.pl ↗</a></div>
-    </div>
-    <div class="side">
-      
-      
-      <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
-    </div>
-  </li></ul>
-<div class="mk-note mk-frame">Rezerwacja grupowa (ukryta domyślnie przez „ukryj pokazy szkolne”; notatka nie jest wtedy pokazywana)</div>
-    <ul class="list"><li class="ev">
-    <div class="time">09:00</div>
-    <div>
-      <a class="title" href="#">Pinokio</a>
-      <div class="meta">Teatr Miejski Gdynia · Scena Kameralna · Gdynia</div>
-      <div class="tags"><span class="tag">Teatr</span><span class="tag kid">rezerwacja grupowa</span><a class="tag src" href="#">Teatr Miejski Gdynia ↗</a></div>
-    </div>
-    <div class="side">
-      <span class="price">od 30 zł</span>
-      
-      <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
-    </div>
-  </li></ul>
-<div class="mk-note mk-frame">Odwołane (przekreślony tytuł, przygaszona karta, bez kalendarza)</div>
-    <ul class="list"><li class="ev cancelled">
-    <div class="time">19:00</div>
-    <div>
-      <a class="title" href="#">Mayday</a>
-      <div class="meta">Teatr Miejski Gdynia · Gdynia</div>
-      <div class="tags"><span class="tag">Teatr</span><span class="tag kid">odwołane</span><a class="tag src" href="#">Teatr Miejski Gdynia ↗</a></div>
-    </div>
-    <div class="side">
-      <span class="price">od 70 zł</span>
-      <a class="buy" href="#">Bilety</a>
-      
-    </div>
-  </li></ul>
-<div class="mk-note mk-frame">Bez godziny („—”) i z notatką źródła</div>
-    <ul class="list"><li class="ev">
-    <div class="time">—</div>
-    <div>
-      <a class="title" href="#">Warsztaty ceramiczne dla dorosłych</a>
-      <div class="meta">Gdyńskie Centrum Kultury / Konsulat Kultury · Gdynia · zapisy mailowo</div>
-      <div class="tags"><span class="tag">Warsztaty</span><a class="tag src" href="#">Gdyńskie Centrum Kultury / Konsulat Kultury ↗</a></div>
-    </div>
-    <div class="side">
-      <span class="price">od 120 zł</span>
-      
-      <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
-    </div>
-  </li></ul>
-<div class="mk-note mk-frame">Karta trwająca (w foldzie „Trwające”: bez kolumny godziny, „do <data>”)</div>
-    <details class="ongoing" open><summary>Trwające w tym czasie: wystawy, iluminacje, jarmarki… (1)</summary><ul class="list"><li class="ev">
-    
-    <div>
-      <a class="title" href="#">Polska na emigracji 1945–1989</a>
-      <div class="meta">Muzeum Emigracji · Gdynia · do 31 stycznia</div>
-      <div class="tags"><span class="tag">Wystawy</span><a class="tag src" href="#">Muzeum Emigracji ↗</a></div>
-    </div>
-    <div class="side">
-      <span class="price">od 20 zł</span>
-      <a class="buy" href="#">Bilety</a>
-      <a class="cal" href="#" title="Pobierz plik .ics do kalendarza w telefonie">📅 Do kalendarza</a>
-    </div>
-  </li></ul></details>
   </main>
 
-<div class="wrap"><div class="mk-note mk-frame">Motyw Śląsk — patrz reference/strona-glowna-slask.html</div></div>
+  <footer class="wrap foot">
+    <div>
+      <span class="grp"><b>Miejsca w Gdyni:</b> <a href="#">Teatr Muzyczny Gdynia</a> ✓ · <a href="#">Teatr Miejski Gdynia</a> ✓ · <a href="#">Teatr Gdynia Główna</a> ✓ · <a href="#">Gdyńskie Centrum Kultury / Konsulat Kultury</a> ✓ · <a href="#">Gdyńskie Centrum Filmowe</a> ✓ · <a href="#">Muzeum Miasta Gdyni</a> ✓ · <a href="#">Muzeum Emigracji</a> ✓ · <a href="#">Polsat Plus Arena Gdynia</a> ✓</span>
+      <span class="grp"><b>Serwisy:</b> <a href="#">trojmiasto.pl</a> ✓ · <a href="#">eBilet</a> ✓ · <a href="#">Biletyna</a> ✓ · <a href="#">Eventim</a> ✓ · <a href="#">KupBilecik</a> ✓ · <a href="#">Alebilet</a> ✓</span>
+    </div>
+    <div class="refresh-box">
+      <button class="ghost">Odśwież dane ze stron</button>
+      <small>Dane z 08:42</small>
+    </div>
+  </footer>
 </body>
 </html>

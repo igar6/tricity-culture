@@ -421,11 +421,11 @@ function syncButtons() {
   $('#okolice').classList.toggle('on', state.okolice);
   const chip = $('#when [data-when="custom"]');
   chip.textContent = state.when === 'custom' && state.from && state.to ? DATES.rangeLabel(state.lang, state.from, state.to) : t('when.custom');
-  $('#tFrom').value = state.tFrom;
-  $('#tTo').value = state.tTo;
-  const hours = Boolean(state.tFrom || state.tTo); // the grouped hour control is lit and shows × while an hour is set
-  $('#hours').classList.toggle('on', hours);
-  $('#clearHours').hidden = !hours;
+  for (const [id, key, value] of [['#hFrom', 'range.from', state.tFrom], ['#hTo', 'range.to', state.tTo]]) {
+    const el = $(id); // "od 18:00" lit when set, "od —:—" when not
+    el.innerHTML = `<span class="k">${esc(t(key))}</span>${value ? esc(value) : '—:—'}`;
+    el.classList.toggle('on', Boolean(value));
+  }
 }
 const savePrefs = () => localStorage.setItem('kultura-prefs', JSON.stringify({
   region: state.region,
@@ -434,7 +434,8 @@ const savePrefs = () => localStorage.setItem('kultura-prefs', JSON.stringify({
   lang: state.lang,
 }));
 
-let picker = { repaint() {} };
+let picker = { repaint() {}, close() {} };
+let hourPicker = { close() {} };
 
 function init() {
   picker = DATES.createPicker({
@@ -450,6 +451,19 @@ function init() {
       syncButtons(); load();
     },
   });
+  hourPicker = DATES.createHourPicker({
+    chips: { from: $('#hFrom'), to: $('#hTo') },
+    root: $('#hourPicker'),
+    t,
+    get: () => ({ from: state.tFrom, to: state.tTo }),
+    onApply: (from, to) => {
+      [state.tFrom, state.tTo] = DATES.orderTimes(from, to); // an end before the start swaps the two
+      state.part = 'custom'; syncButtons(); render();
+    },
+  });
+  // opening one popover closes the other
+  $('#when [data-when="custom"]').addEventListener('click', () => hourPicker.close(false));
+  for (const id of ['#hFrom', '#hTo']) $(id).addEventListener('click', () => picker.close(false));
   $('#lang').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b || b.dataset.lang === state.lang) return;
     state.lang = b.dataset.lang;
@@ -482,17 +496,6 @@ function init() {
     const b = ev.target.closest('button'); if (!b) return;
     state.part = b.dataset.part;
     [state.tFrom, state.tTo] = PARTS[state.part];
-    syncButtons(); render();
-  });
-  for (const id of ['tFrom', 'tTo']) {
-    $('#' + id).addEventListener('change', (ev) => {
-      state[id] = ev.target.value;
-      [state.tFrom, state.tTo] = DATES.orderTimes(state.tFrom, state.tTo); // an end before the start swaps the two
-      state.part = 'custom'; syncButtons(); render();
-    });
-  }
-  $('#clearHours').addEventListener('click', () => { // back to the whole day
-    state.tFrom = ''; state.tTo = ''; state.part = 'all';
     syncButtons(); render();
   });
   $('#cities').addEventListener('click', (ev) => {

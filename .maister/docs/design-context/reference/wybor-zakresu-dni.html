@@ -3,8 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wybór zakresu dni — Kultura Trójmiasto</title>
+  <title>Kultura Trójmiasto – co dziś w Gdyni?</title>
+  <!-- Reference: Wybór zakresu dni. Drawn from public/index.html (#when, #picker, #hourPicker),
+       public/dates.js (createPicker: paint, monthGrid, rangeLabel, presets; createHourPicker), public/app.js
+       (syncButtons, init: onApply, the custom chip label), public/i18n.js; public/style.css inlined.
+       Today is środa, 9 grudnia 2026.
+       State 1: the popover open under the "Zakres…" chip, the chosen range 12–18 grudnia (the chip shows it).
+       State 2: the first day picked, the end still open (start = end, 31-day cap).
+       State 3: the same picker as a phone bottom sheet (rules of @media (max-width: 640px), scoped to a
+       375px frame here) over the dimmed backdrop.
+       State 4: the hour popover under "od" / "do" after picking "od 18:00" (active column "Do").
+       The hour lists hold "dowolnie" and 00:00–23:45 every 15 minutes and scroll to the value; only the
+       part in view is drawn. -->
   <style>
+/* public/style.css, inlined as it is */
 :root {
   --bg: #f6f4ef;
   --card: #fff;
@@ -52,7 +64,16 @@ a { color: var(--accent); }
 .chips .sep { width: 1px; background: var(--line); margin: 2px 4px; }
 .chips button.okolice { border-style: dashed; color: var(--muted); }
 .chips button.okolice.on { border-style: solid; color: #fff; }
-.range { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; }
+.hours { display: flex; align-items: center; gap: 6px; }
+.hours .dash { color: var(--muted); }
+.hours button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .9rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hours button .k { color: var(--muted); margin-right: 4px; }
+.hours button:hover { border-color: var(--accent); }
+.hours button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hours button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.hours button.on .k { color: inherit; opacity: .8; }
+.hours button[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--accent-soft); border-color: var(--accent); }
+html[data-region="slask"] .hours button.on { color: var(--ink); }
 input[type=date], input[type=time], input[type=search] {
   font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
 }
@@ -79,6 +100,27 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
 .pk-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .pk-presets button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 4px 10px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer; }
 .pk-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+.pk-close { display: block; width: 100%; margin-top: 10px; padding: 7px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.pk-close:hover { border-color: var(--accent); color: var(--accent); }
+.pk-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* hour picker: popover under the Pora row, bottom sheet on phones */
+.hours-row { position: relative; }
+.hp { position: absolute; top: 100%; left: 64px; z-index: 20; width: 300px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(29, 36, 51, .18); }
+.hp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hp-col h4 { margin: 0 0 6px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.hp-col.active h4 { color: var(--accent-ink); }
+.hp-list { height: 232px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+.hp-list button { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .9rem; text-align: left; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.hp-list button:hover { background: var(--accent-soft); }
+.hp-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hp-list button.sel { background: var(--accent); color: #fff; }
+.hp-list button.any { color: var(--muted); }
+.hp-list button.any.sel { color: #fff; }
+.hp-list button:disabled { opacity: .3; cursor: not-allowed; }
+.hp-hint { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
+html[data-region="slask"] .hp-list button.sel,
+html[data-region="slask"] .hp-list button.any.sel { color: var(--ink); }
 
 /* search box: first row of the filter bar, full width */
 .search-row { padding: 4px 0 8px; }
@@ -150,6 +192,12 @@ input[type=search] { flex: 1 1 220px; min-width: 180px; }
   .refresh-box { align-items: flex-start; }
   .picker { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
   .pk-grid .d { height: 40px; }
+  .hp { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
+  .hp::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: -6px auto 12px; }
+  .hp-list { height: 300px; }
+  .hp-list button { padding: 10px 12px; font-size: 1rem; }
+  /* dimmed page behind either sheet (the date sheet and the hour sheet share one backdrop class); a tap on it closes the sheet */
+  .pk-backdrop { position: fixed; inset: 0; background: rgba(29, 36, 51, .35); z-index: 25; }
 }
 
 /* region switch (Trójmiasto | Śląsk) above PL | EN, and the city list beside the search box */
@@ -190,13 +238,19 @@ html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
   .search-row { flex-wrap: wrap; }
   .city-filter { width: 100%; max-width: none; }
 }
-
-
-/* mockup-only annotations (not part of the product) */
-.mk-note { max-width: 980px; margin: 28px auto 8px; padding: 0 16px; font: 600 .75rem/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #98a2b3; }
-.mk-frame { border-top: 2px dashed #d0d5dd; padding-top: 4px; }
-.mk-phone { width: 390px; margin: 0 auto; border: 1px solid #d0d5dd; border-radius: 18px; overflow: hidden; position: relative; min-height: 620px; background: var(--bg); }
-
+  </style>
+  <style>
+    .ref-state { max-width: 980px; margin: 48px auto 0; padding: 16px 16px 0; border-top: 2px dashed var(--line); font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .ref-stage { min-height: 520px; }
+    .ref-picker-static { position: static; margin: 12px 0 0 64px; }
+    /* phone frame: the 640px media rules applied inside a 375px box */
+    .phone { position: relative; width: 375px; height: 700px; margin: 16px auto; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: var(--bg); }
+    .phone .pk-backdrop { position: absolute; inset: 0; background: rgba(29, 36, 51, .35); z-index: 25; }
+    .phone .picker { position: absolute; left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: var(--radius) var(--radius) 0 0; padding: 16px 16px 20px; z-index: 30; }
+    .phone .pk-grid .d { height: 40px; }
+    .phone .label { width: 100%; }
+    .phone .top .wrap { flex-direction: column; }
+    .phone .top .tools { flex-direction: row; align-items: center; gap: 10px; }
   </style>
 </head>
 <body>
@@ -208,7 +262,7 @@ html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
       </div>
       <div class="tools">
         <div class="chips region" role="group" aria-label="Region">
-          <button class="on" aria-pressed="true">Trójmiasto</button><button class="" aria-pressed="false">Śląsk</button>
+          <button class="on" aria-pressed="true">Trójmiasto</button><button aria-pressed="false">Śląsk</button>
         </div>
         <div class="chips lang" role="group" aria-label="Język">
           <button class="on" lang="pl" aria-pressed="true">PL</button><span class="bar" aria-hidden="true">|</span><button lang="en" aria-pressed="false">EN</button>
@@ -217,62 +271,68 @@ html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
     </div>
   </header>
 
-  <section class="controls">
+  <section class="controls ref-stage">
     <div class="wrap">
       <div class="row search-row">
-        <label class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Szukaj: wydarzenie, artysta, miejsce…" aria-label="Szukaj: wydarzenie, artysta, miejsce" value=""></label>
+        <label class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Szukaj: wydarzenie, artysta, miejsce…" aria-label="Szukaj: wydarzenie, artysta, miejsce"></label>
         <select class="city-filter" aria-label="Szukaj w mieście"><option>Wszystkie wybrane miasta</option><option>Gdynia</option></select>
       </div>
 
       <div class="row when-row">
         <span class="label">Kiedy</span>
         <div class="chips">
-          <button data-when="now" class="">Teraz</button>
-          <button data-when="today" class="">Dziś</button>
-          <button data-when="tomorrow" class="">Jutro</button>
-          <button data-when="weekend" class="">Weekend</button>
-          <button data-when="week" class="">7 dni</button>
-          <button data-when="custom" class="on" aria-haspopup="dialog" aria-expanded="true">12–13 grudnia</button>
+          <button>Teraz</button><button>Dziś</button><button>Jutro</button><button>Weekend</button><button>7 dni</button><button class="on" aria-haspopup="dialog" aria-expanded="true">12–18 grudnia</button>
         </div>
         <div class="picker" role="dialog" aria-label="Wybierz zakres dni">
-        <div class="pk-head">
-          <button type="button" class="pk-nav" aria-label="Poprzedni miesiąc">‹</button>
-          <strong aria-live="polite">grudzień 2026</strong>
-          <button type="button" class="pk-nav" aria-label="Następny miesiąc">›</button>
-        </div>
-        <table class="pk-grid" role="grid"><thead><tr><th scope="col">pn</th><th scope="col">wt</th><th scope="col">śr</th><th scope="col">cz</th><th scope="col">pt</th><th scope="col">sb</th><th scope="col">nd</th></tr></thead><tbody><tr><td><button type="button" class="d out" disabled aria-pressed="false">30</button></td><td><button type="button" class="d" disabled aria-pressed="false">1</button></td><td><button type="button" class="d" disabled aria-pressed="false">2</button></td><td><button type="button" class="d" disabled aria-pressed="false">3</button></td><td><button type="button" class="d" disabled aria-pressed="false">4</button></td><td><button type="button" class="d" disabled aria-pressed="false">5</button></td><td><button type="button" class="d" disabled aria-pressed="false">6</button></td></tr><tr><td><button type="button" class="d today" aria-pressed="false">7</button></td><td><button type="button" class="d" aria-pressed="false">8</button></td><td><button type="button" class="d" aria-pressed="false">9</button></td><td><button type="button" class="d" aria-pressed="false">10</button></td><td><button type="button" class="d" aria-pressed="false">11</button></td><td><button type="button" class="d in start" aria-pressed="true">12</button></td><td><button type="button" class="d in end" aria-pressed="true">13</button></td></tr><tr><td><button type="button" class="d" aria-pressed="false">14</button></td><td><button type="button" class="d" aria-pressed="false">15</button></td><td><button type="button" class="d" aria-pressed="false">16</button></td><td><button type="button" class="d" aria-pressed="false">17</button></td><td><button type="button" class="d" aria-pressed="false">18</button></td><td><button type="button" class="d" aria-pressed="false">19</button></td><td><button type="button" class="d" aria-pressed="false">20</button></td></tr><tr><td><button type="button" class="d" aria-pressed="false">21</button></td><td><button type="button" class="d" aria-pressed="false">22</button></td><td><button type="button" class="d" aria-pressed="false">23</button></td><td><button type="button" class="d" aria-pressed="false">24</button></td><td><button type="button" class="d" aria-pressed="false">25</button></td><td><button type="button" class="d" aria-pressed="false">26</button></td><td><button type="button" class="d" aria-pressed="false">27</button></td></tr><tr><td><button type="button" class="d" aria-pressed="false">28</button></td><td><button type="button" class="d" aria-pressed="false">29</button></td><td><button type="button" class="d" aria-pressed="false">30</button></td><td><button type="button" class="d" aria-pressed="false">31</button></td><td><button type="button" class="d out" aria-pressed="false">1</button></td><td><button type="button" class="d out" aria-pressed="false">2</button></td><td><button type="button" class="d out" aria-pressed="false">3</button></td></tr></tbody></table>
-        <div class="pk-presets">
-          <button type="button">14 dni</button>
-          <button type="button">Następny weekend</button>
-          <button type="button">Do końca miesiąca</button>
-        </div>
-        <p class="pk-hint">Wybierz pierwszy i ostatni dzień (do 31 dni).</p>
+          <div class="pk-head">
+            <button type="button" class="pk-nav" aria-label="Poprzedni miesiąc">‹</button>
+            <strong aria-live="polite">grudzień 2026</strong>
+            <button type="button" class="pk-nav" aria-label="Następny miesiąc">›</button>
+          </div>
+          <table class="pk-grid" role="grid">
+            <thead><tr><th scope="col">pn</th><th scope="col">wt</th><th scope="col">śr</th><th scope="col">cz</th><th scope="col">pt</th><th scope="col">sb</th><th scope="col">nd</th></tr></thead>
+            <tbody>
+              <tr><td><button class="d out" disabled>30</button></td><td><button class="d" disabled>1</button></td><td><button class="d" disabled>2</button></td><td><button class="d" disabled>3</button></td><td><button class="d" disabled>4</button></td><td><button class="d" disabled>5</button></td><td><button class="d" disabled>6</button></td></tr>
+              <tr><td><button class="d" disabled>7</button></td><td><button class="d" disabled>8</button></td><td><button class="d today">9</button></td><td><button class="d">10</button></td><td><button class="d">11</button></td><td><button class="d in start" aria-pressed="true">12</button></td><td><button class="d in" aria-pressed="true">13</button></td></tr>
+              <tr><td><button class="d in" aria-pressed="true">14</button></td><td><button class="d in" aria-pressed="true">15</button></td><td><button class="d in" aria-pressed="true">16</button></td><td><button class="d in" aria-pressed="true">17</button></td><td><button class="d in end" aria-pressed="true">18</button></td><td><button class="d">19</button></td><td><button class="d">20</button></td></tr>
+              <tr><td><button class="d">21</button></td><td><button class="d">22</button></td><td><button class="d">23</button></td><td><button class="d">24</button></td><td><button class="d">25</button></td><td><button class="d">26</button></td><td><button class="d">27</button></td></tr>
+              <tr><td><button class="d">28</button></td><td><button class="d">29</button></td><td><button class="d">30</button></td><td><button class="d">31</button></td><td><button class="d out">1</button></td><td><button class="d out">2</button></td><td><button class="d out">3</button></td></tr>
+            </tbody>
+          </table>
+          <div class="pk-presets">
+            <button type="button">14 dni</button>
+            <button type="button">Następny weekend</button>
+            <button type="button">Do końca miesiąca</button>
+          </div>
+          <p class="pk-hint">Wybierz pierwszy i ostatni dzień (do 31 dni).</p>
+          <button type="button" class="pk-close">Zamknij</button>
         </div>
       </div>
 
-      <div class="row">
+      <div class="row hours-row">
         <span class="label">Pora</span>
         <div class="chips">
-          <button class="on">Cały dzień</button>
-          <button>Rano (do 12)</button>
-          <button>Popołudnie (12–17)</button>
-          <button>Wieczór (od 17)</button>
+          <button class="on">Cały dzień</button><button>Rano (do 12)</button><button>Popołudnie (12–17)</button><button>Wieczór (od 17)</button>
         </div>
-        <div class="range">
-          <span>od</span> <input type="time"> <span>do</span> <input type="time">
+        <div class="hours" role="group" aria-label="Godziny">
+          <button type="button" aria-haspopup="dialog" aria-expanded="false"><span class="k">od</span>—:—</button>
+          <span class="dash" aria-hidden="true">–</span>
+          <button type="button" aria-haspopup="dialog" aria-expanded="false"><span class="k">do</span>—:—</button>
         </div>
       </div>
 
       <div class="row">
         <span class="label">Gdzie</span>
-        <div class="chips"><button class="on">Gdynia</button><button class="">Sopot</button><button class="">Gdańsk</button><span class="sep"></span><button class="okolice" title="Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo">+ Okolice</button></div>
+        <div class="chips">
+          <button class="on">Gdynia</button><button>Sopot</button><button>Gdańsk</button><span class="sep"></span><button class="okolice" title="Rumia, Reda, Wejherowo, Pruszcz Gdański, Kosakowo, Żukowo">+ Okolice</button>
+        </div>
       </div>
-
       <div class="row">
         <span class="label">Co</span>
-        <div class="chips small" id="cats"><button>Teatr<span class="n">4</span></button><button>Koncerty<span class="n">3</span></button><button>Wystawy<span class="n">3</span></button><button>Kino<span class="n">2</span></button><button>Dla dzieci<span class="n">1</span></button><button>Spotkania<span class="n">1</span></button></div>
+        <div class="chips small">
+          <button>Teatr<span class="n">14</span></button><button>Koncerty<span class="n">9</span></button><button>Wystawy<span class="n">4</span></button><button>Kino<span class="n">21</span></button><button>Dla dzieci<span class="n">6</span></button><button>Spotkania<span class="n">3</span></button>
+        </div>
       </div>
-
       <div class="row">
         <label class="tog"><input type="checkbox"> <span>dla dzieci</span></label>
         <label class="tog"><input type="checkbox"> <span>tylko z biletem online</span></label>
@@ -281,47 +341,120 @@ html[data-region="slask"] .chips button.okolice.on { color: var(--ink); }
     </div>
   </section>
 
-  <main class="wrap" style="min-height:420px">
-    <div class="summary">7 wydarzeń o konkretnej godzinie + 3 trwające · 12 grudnia – 13 grudnia</div>
+  <main class="wrap">
+    <div class="summary">57 wydarzeń o konkretnej godzinie + 4 trwające · 12 grudnia – 18 grudnia</div>
   </main>
 
-<div class="mk-note mk-frame">Stan: wybrany tylko pierwszy dzień (zakres otwarty „12 grudnia –”); dni po 31 dniach zablokowane</div>
-  <div class="wrap" style="position:relative;min-height:440px">
-        <div class="picker" role="dialog" aria-label="Wybierz zakres dni" style="position:relative;top:0;left:0">
-        <div class="pk-head">
-          <button type="button" class="pk-nav" aria-label="Poprzedni miesiąc">‹</button>
-          <strong aria-live="polite">grudzień 2026</strong>
-          <button type="button" class="pk-nav" aria-label="Następny miesiąc">›</button>
-        </div>
-        <table class="pk-grid" role="grid"><thead><tr><th scope="col">pn</th><th scope="col">wt</th><th scope="col">śr</th><th scope="col">cz</th><th scope="col">pt</th><th scope="col">sb</th><th scope="col">nd</th></tr></thead><tbody><tr><td><button type="button" class="d out" disabled aria-pressed="false">30</button></td><td><button type="button" class="d" disabled aria-pressed="false">1</button></td><td><button type="button" class="d" disabled aria-pressed="false">2</button></td><td><button type="button" class="d" disabled aria-pressed="false">3</button></td><td><button type="button" class="d" disabled aria-pressed="false">4</button></td><td><button type="button" class="d" disabled aria-pressed="false">5</button></td><td><button type="button" class="d" disabled aria-pressed="false">6</button></td></tr><tr><td><button type="button" class="d today" aria-pressed="false">7</button></td><td><button type="button" class="d" aria-pressed="false">8</button></td><td><button type="button" class="d" aria-pressed="false">9</button></td><td><button type="button" class="d" aria-pressed="false">10</button></td><td><button type="button" class="d" aria-pressed="false">11</button></td><td><button type="button" class="d in start end" aria-pressed="true">12</button></td><td><button type="button" class="d" aria-pressed="false">13</button></td></tr><tr><td><button type="button" class="d" aria-pressed="false">14</button></td><td><button type="button" class="d" aria-pressed="false">15</button></td><td><button type="button" class="d" aria-pressed="false">16</button></td><td><button type="button" class="d" aria-pressed="false">17</button></td><td><button type="button" class="d" aria-pressed="false">18</button></td><td><button type="button" class="d" aria-pressed="false">19</button></td><td><button type="button" class="d" aria-pressed="false">20</button></td></tr><tr><td><button type="button" class="d" aria-pressed="false">21</button></td><td><button type="button" class="d" aria-pressed="false">22</button></td><td><button type="button" class="d" aria-pressed="false">23</button></td><td><button type="button" class="d" aria-pressed="false">24</button></td><td><button type="button" class="d" aria-pressed="false">25</button></td><td><button type="button" class="d" aria-pressed="false">26</button></td><td><button type="button" class="d" aria-pressed="false">27</button></td></tr><tr><td><button type="button" class="d" aria-pressed="false">28</button></td><td><button type="button" class="d" aria-pressed="false">29</button></td><td><button type="button" class="d" aria-pressed="false">30</button></td><td><button type="button" class="d" aria-pressed="false">31</button></td><td><button type="button" class="d out" aria-pressed="false">1</button></td><td><button type="button" class="d out" aria-pressed="false">2</button></td><td><button type="button" class="d out" aria-pressed="false">3</button></td></tr></tbody></table>
-        <div class="pk-presets">
-          <button type="button">14 dni</button>
-          <button type="button">Następny weekend</button>
-          <button type="button">Do końca miesiąca</button>
-        </div>
-        <p class="pk-hint">Wybierz pierwszy i ostatni dzień (do 31 dni).</p>
-        </div>
-  </div>
-
-<div class="mk-note mk-frame">Telefon (≤ 640px): ten sam picker jako dolny arkusz</div>
-  <div class="mk-phone">
-    <div class="picker" role="dialog" aria-label="Wybierz zakres dni" style="position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:var(--radius) var(--radius) 0 0;padding:16px 16px 20px">
-
-        <div class="pk-head">
-          <button type="button" class="pk-nav" aria-label="Poprzedni miesiąc">‹</button>
-          <strong aria-live="polite">grudzień 2026</strong>
-          <button type="button" class="pk-nav" aria-label="Następny miesiąc">›</button>
-        </div>
-        <table class="pk-grid" role="grid"><thead><tr><th scope="col">pn</th><th scope="col">wt</th><th scope="col">śr</th><th scope="col">cz</th><th scope="col">pt</th><th scope="col">sb</th><th scope="col">nd</th></tr></thead><tbody><tr><td><button type="button" style="height:40px" class="d out" disabled aria-pressed="false">30</button></td><td><button type="button" style="height:40px" class="d" disabled aria-pressed="false">1</button></td><td><button type="button" style="height:40px" class="d" disabled aria-pressed="false">2</button></td><td><button type="button" style="height:40px" class="d" disabled aria-pressed="false">3</button></td><td><button type="button" style="height:40px" class="d" disabled aria-pressed="false">4</button></td><td><button type="button" style="height:40px" class="d" disabled aria-pressed="false">5</button></td><td><button type="button" style="height:40px" class="d" disabled aria-pressed="false">6</button></td></tr><tr><td><button type="button" style="height:40px" class="d today" aria-pressed="false">7</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">8</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">9</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">10</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">11</button></td><td><button type="button" style="height:40px" class="d in start" aria-pressed="true">12</button></td><td><button type="button" style="height:40px" class="d in end" aria-pressed="true">13</button></td></tr><tr><td><button type="button" style="height:40px" class="d" aria-pressed="false">14</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">15</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">16</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">17</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">18</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">19</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">20</button></td></tr><tr><td><button type="button" style="height:40px" class="d" aria-pressed="false">21</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">22</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">23</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">24</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">25</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">26</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">27</button></td></tr><tr><td><button type="button" style="height:40px" class="d" aria-pressed="false">28</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">29</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">30</button></td><td><button type="button" style="height:40px" class="d" aria-pressed="false">31</button></td><td><button type="button" style="height:40px" class="d out" aria-pressed="false">1</button></td><td><button type="button" style="height:40px" class="d out" aria-pressed="false">2</button></td><td><button type="button" style="height:40px" class="d out" aria-pressed="false">3</button></td></tr></tbody></table>
-        <div class="pk-presets">
-          <button type="button">14 dni</button>
-          <button type="button">Następny weekend</button>
-          <button type="button">Do końca miesiąca</button>
-        </div>
-        <p class="pk-hint">Wybierz pierwszy i ostatni dzień (do 31 dni).</p>
-        
+  <!-- ===== state 2 ===== -->
+  <div class="ref-state">Stan: wybrany pierwszy dzień, koniec jeszcze otwarty (chip pokazuje poprzedni zakres)</div>
+  <div class="wrap">
+    <div class="picker ref-picker-static" role="dialog" aria-label="Wybierz zakres dni">
+      <div class="pk-head">
+        <button type="button" class="pk-nav" aria-label="Poprzedni miesiąc">‹</button>
+        <strong aria-live="polite">grudzień 2026</strong>
+        <button type="button" class="pk-nav" aria-label="Następny miesiąc">›</button>
+      </div>
+      <table class="pk-grid" role="grid">
+        <thead><tr><th scope="col">pn</th><th scope="col">wt</th><th scope="col">śr</th><th scope="col">cz</th><th scope="col">pt</th><th scope="col">sb</th><th scope="col">nd</th></tr></thead>
+        <tbody>
+          <tr><td><button class="d out" disabled>30</button></td><td><button class="d" disabled>1</button></td><td><button class="d" disabled>2</button></td><td><button class="d" disabled>3</button></td><td><button class="d" disabled>4</button></td><td><button class="d" disabled>5</button></td><td><button class="d" disabled>6</button></td></tr>
+          <tr><td><button class="d" disabled>7</button></td><td><button class="d" disabled>8</button></td><td><button class="d today">9</button></td><td><button class="d">10</button></td><td><button class="d">11</button></td><td><button class="d in start end" aria-pressed="true">12</button></td><td><button class="d">13</button></td></tr>
+          <tr><td><button class="d">14</button></td><td><button class="d">15</button></td><td><button class="d">16</button></td><td><button class="d">17</button></td><td><button class="d">18</button></td><td><button class="d">19</button></td><td><button class="d">20</button></td></tr>
+          <tr><td><button class="d">21</button></td><td><button class="d">22</button></td><td><button class="d">23</button></td><td><button class="d">24</button></td><td><button class="d">25</button></td><td><button class="d">26</button></td><td><button class="d">27</button></td></tr>
+          <tr><td><button class="d">28</button></td><td><button class="d">29</button></td><td><button class="d">30</button></td><td><button class="d">31</button></td><td><button class="d out">1</button></td><td><button class="d out">2</button></td><td><button class="d out">3</button></td></tr>
+        </tbody>
+      </table>
+      <div class="pk-presets">
+        <button type="button">14 dni</button>
+        <button type="button">Następny weekend</button>
+        <button type="button">Do końca miesiąca</button>
+      </div>
+      <p class="pk-hint">Wybierz pierwszy i ostatni dzień (do 31 dni).</p>
+      <button type="button" class="pk-close">Zamknij</button>
     </div>
   </div>
 
+  <!-- ===== state 3 ===== -->
+  <div class="ref-state">Stan: telefon (do 640px) – wybór dni jako arkusz od dołu</div>
+  <div class="phone">
+    <header class="top">
+      <div class="wrap">
+        <div>
+          <h1>Kultura <span>Trójmiasto</span></h1>
+          <p class="sub">Teatry, koncerty, wystawy i wydarzenia z kilku źródeł naraz.</p>
+        </div>
+        <div class="tools">
+          <div class="chips region"><button class="on">Trójmiasto</button><button>Śląsk</button></div>
+          <div class="chips lang"><button class="on">PL</button><span class="bar">|</span><button>EN</button></div>
+        </div>
+      </div>
+    </header>
+    <section class="controls" style="position: static">
+      <div class="wrap">
+        <div class="row when-row">
+          <span class="label">Kiedy</span>
+          <div class="chips"><button>Teraz</button><button>Dziś</button><button>Jutro</button><button>Weekend</button><button>7 dni</button><button class="on" aria-expanded="true">12–18 grudnia</button></div>
+        </div>
+      </div>
+    </section>
+    <div class="pk-backdrop"></div>
+    <div class="picker" role="dialog" aria-label="Wybierz zakres dni">
+      <div class="pk-head">
+        <button type="button" class="pk-nav" aria-label="Poprzedni miesiąc">‹</button>
+        <strong>grudzień 2026</strong>
+        <button type="button" class="pk-nav" aria-label="Następny miesiąc">›</button>
+      </div>
+      <table class="pk-grid" role="grid">
+        <thead><tr><th>pn</th><th>wt</th><th>śr</th><th>cz</th><th>pt</th><th>sb</th><th>nd</th></tr></thead>
+        <tbody>
+          <tr><td><button class="d out" disabled>30</button></td><td><button class="d" disabled>1</button></td><td><button class="d" disabled>2</button></td><td><button class="d" disabled>3</button></td><td><button class="d" disabled>4</button></td><td><button class="d" disabled>5</button></td><td><button class="d" disabled>6</button></td></tr>
+          <tr><td><button class="d" disabled>7</button></td><td><button class="d" disabled>8</button></td><td><button class="d today">9</button></td><td><button class="d">10</button></td><td><button class="d">11</button></td><td><button class="d in start">12</button></td><td><button class="d in">13</button></td></tr>
+          <tr><td><button class="d in">14</button></td><td><button class="d in">15</button></td><td><button class="d in">16</button></td><td><button class="d in">17</button></td><td><button class="d in end">18</button></td><td><button class="d">19</button></td><td><button class="d">20</button></td></tr>
+          <tr><td><button class="d">21</button></td><td><button class="d">22</button></td><td><button class="d">23</button></td><td><button class="d">24</button></td><td><button class="d">25</button></td><td><button class="d">26</button></td><td><button class="d">27</button></td></tr>
+          <tr><td><button class="d">28</button></td><td><button class="d">29</button></td><td><button class="d">30</button></td><td><button class="d">31</button></td><td><button class="d out">1</button></td><td><button class="d out">2</button></td><td><button class="d out">3</button></td></tr>
+        </tbody>
+      </table>
+      <div class="pk-presets">
+        <button type="button">14 dni</button>
+        <button type="button">Następny weekend</button>
+        <button type="button">Do końca miesiąca</button>
+      </div>
+      <p class="pk-hint">Wybierz pierwszy i ostatni dzień (do 31 dni).</p>
+      <button type="button" class="pk-close">Zamknij</button>
+    </div>
+  </div>
+
+  <!-- ===== state 4 ===== -->
+  <div class="ref-state">Stan: wybór godzin – po wybraniu „od 18:00”, aktywna kolumna „Do”</div>
+  <section class="controls" style="position: static; min-height: 360px">
+    <div class="wrap">
+      <div class="row hours-row">
+        <span class="label">Pora</span>
+        <div class="chips">
+          <button>Cały dzień</button><button>Rano (do 12)</button><button>Popołudnie (12–17)</button><button>Wieczór (od 17)</button>
+        </div>
+        <div class="hours" role="group" aria-label="Godziny">
+          <button type="button" class="on" aria-haspopup="dialog" aria-expanded="false"><span class="k">od</span>18:00</button>
+          <span class="dash" aria-hidden="true">–</span>
+          <button type="button" aria-haspopup="dialog" aria-expanded="true"><span class="k">do</span>—:—</button>
+        </div>
+        <div class="hp" role="dialog" aria-label="Wybierz godziny">
+          <div class="hp-cols">
+            <div class="hp-col"><h4>Od</h4>
+              <div class="hp-list" role="group" aria-label="Godzina od">
+                <button type="button" class="any">dowolnie</button><button type="button">16:45</button><button type="button">17:00</button><button type="button">17:15</button><button type="button">17:30</button><button type="button">17:45</button><button type="button" class="sel" aria-pressed="true">18:00</button><button type="button">18:15</button><button type="button">18:30</button><button type="button">18:45</button><button type="button">19:00</button><button type="button">19:15</button>
+              </div>
+            </div>
+            <div class="hp-col active"><h4>Do</h4>
+              <div class="hp-list" role="group" aria-label="Godzina do">
+                <button type="button" class="any sel" aria-pressed="true">dowolnie</button><button type="button" disabled>16:45</button><button type="button" disabled>17:00</button><button type="button" disabled>17:15</button><button type="button" disabled>17:30</button><button type="button" disabled>17:45</button><button type="button">18:00</button><button type="button">18:15</button><button type="button">18:30</button><button type="button">18:45</button><button type="button">19:00</button><button type="button">19:15</button>
+              </div>
+            </div>
+          </div>
+          <p class="hp-hint">Co 15 minut. „Cały dzień” czyści godziny.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </body>
 </html>

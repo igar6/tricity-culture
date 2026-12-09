@@ -65,3 +65,9 @@ test('orderTimes swaps an end earlier than the start and leaves the rest alone',
   assert.deepEqual(D.orderTimes('18:00', ''), ['18:00', '']);
   assert.deepEqual(D.orderTimes('', '09:00'), ['', '09:00']);
 });
+
+test('timeSlots lists every quarter hour of the day', () => {
+  const slots = D.timeSlots();
+  assert.equal(slots.length, 96);
+  assert.deepEqual([slots[0], slots[1], slots[4], slots[95]], ['00:00', '00:15', '01:00', '23:45']);
+});

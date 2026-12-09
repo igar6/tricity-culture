@@ -44,7 +44,7 @@
         <div class="picker" id="picker" role="dialog" data-i18n-attr="aria-label:picker.label" aria-label="Wybierz zakres dni" hidden></div>
       </div>
 
-      <div class="row">
+      <div class="row hours-row">
         <span class="label" data-i18n="label.part">Pora</span>
         <div class="chips" id="daypart">
           <button data-part="all" data-i18n="part.all">Cały dzień</button>
@@ -52,13 +52,12 @@
           <button data-part="afternoon" data-i18n="part.afternoon">Popołudnie (12–17)</button>
           <button data-part="evening" data-i18n="part.evening">Wieczór (od 17)</button>
         </div>
-        <div class="range" id="hours" role="group" data-i18n-attr="aria-label:range.label" aria-label="Godziny">
-          <span data-i18n="range.from">od</span>
-          <input type="time" id="tFrom" step="900" data-i18n-attr="aria-label:range.fromLabel" aria-label="Godzina od">
-          <span aria-hidden="true">–</span>
-          <input type="time" id="tTo" step="900" data-i18n-attr="aria-label:range.toLabel" aria-label="Godzina do">
-          <button type="button" id="clearHours" class="range-clear" data-i18n-attr="aria-label:range.clear;title:range.clear" aria-label="Wyczyść godziny" title="Wyczyść godziny" hidden>×</button>
+        <div class="hours" role="group" data-i18n-attr="aria-label:range.label" aria-label="Godziny">
+          <button type="button" id="hFrom" aria-haspopup="dialog" aria-expanded="false"></button>
+          <span class="dash" aria-hidden="true">–</span>
+          <button type="button" id="hTo" aria-haspopup="dialog" aria-expanded="false"></button>
         </div>
+        <div class="hp" id="hourPicker" role="dialog" aria-label="Wybierz godziny" hidden></div>
       </div>
 
       <div class="row">

@@ -223,3 +223,121 @@ test('tapping the chip again closes the open picker', () => {
   click(chip);
   assert.equal(picker.isOpen(), false);
 });
+
+// ---------- the hour picker (createHourPicker) ----------
+function setupHours(initial = { from: '', to: '' }) {
+  const page = makePage();
+  const chips = { from: page.doc.createElement('button'), to: page.doc.createElement('button') };
+  page.body.append(chips.from, chips.to);
+  const state = { ...initial };
+  const applied = [];
+  const picker = D.createHourPicker({
+    chips,
+    root: page.root,
+    t: (k) => k,
+    get: () => ({ ...state }),
+    // as app.js does: an end before the start swaps the two before they are stored
+    onApply: (from, to) => { [state.from, state.to] = D.orderTimes(from, to); applied.push([state.from, state.to]); },
+  });
+  return { ...page, chips, picker, applied, state };
+}
+
+const hour = (root, col, time) => root.querySelector(`[data-col="${col}"][data-time="${time}"]`);
+const press = (target, key) => {
+  let prevented = false;
+  const ev = { type: 'keydown', key, target, preventDefault() { prevented = true; } };
+  for (let n = target; n; n = n.parentNode) for (const fn of [...(n.listeners.keydown || [])]) fn.call(n, ev);
+  return prevented;
+};
+
+test('open scrolls each list to its value and marks it', () => {
+  // rows are 20px tall in the fake page: the list is 100px high, the button 20px
+  const proto = FakeElement.prototype;
+  const rect = proto.getBoundingClientRect;
+  proto.getBoundingClientRect = function () {
+    const top = this.parentNode && this.parentNode.classList.contains('hp-list') ? this.parentNode.children.indexOf(this) * 20 : 0;
+    return { top, left: 0, right: 0, bottom: 0, width: 0, height: 0 };
+  };
+  Object.defineProperty(proto, 'clientHeight', { configurable: true, get() { return 100; } });
+  try {
+    const { chips, root, picker } = setupHours({ from: '09:00', to: '' });
+    click(chips.from);
+    assert.equal(picker.isOpen(), true);
+    assert.ok(hour(root, 'from', '09:00').classList.contains('sel'));
+    assert.ok(hour(root, 'to', '').classList.contains('sel'), '"any" is marked when the value is empty');
+    const lists = root.querySelectorAll('.hp-list');
+    // 09:00 is entry 37 (after "any"); scrolled so it sits in the middle: 37*20 - (100 - 0) / 2
+    assert.equal(lists[0].scrollTop, 37 * 20 - 50 + 0, 'scrolled to the current value');
+  } finally { proto.getBoundingClientRect = rect; delete proto.clientHeight; }
+});
+
+test('picking "od" applies it and activates the "Do" column; "do" before "od" is not offered', () => {
+  const { chips, root, picker, applied } = setupHours();
+  click(chips.from);
+  click(hour(root, 'from', '18:00'));
+  assert.deepEqual(applied, [['18:00', '']]);
+  assert.equal(picker.isOpen(), true, 'stays open for the end');
+  assert.ok(root.querySelector('[data-colbox="to"]').classList.contains('active'));
+  assert.ok(hour(root, 'to', '17:45').disabled, 'earlier than od is disabled');
+  assert.ok(!hour(root, 'to', '18:00').disabled);
+  assert.ok(!hour(root, 'to', '').disabled, '"any" stays available');
+  click(hour(root, 'to', '17:45')); // a disabled entry does nothing
+  assert.equal(applied.length, 1);
+  click(hour(root, 'to', '21:00'));
+  assert.deepEqual(applied.at(-1), ['18:00', '21:00']);
+  assert.equal(picker.isOpen(), false, 'picking "do" closes it');
+});
+
+test('picking "od" later than "do" swaps them, and the open lists show the swapped values', () => {
+  const { chips, root, picker, applied, state } = setupHours({ from: '', to: '18:00' });
+  click(chips.from);
+  click(hour(root, 'from', '20:00'));
+  assert.deepEqual(applied, [['18:00', '20:00']], 'the pair is stored swapped');
+  assert.deepEqual(state, { from: '18:00', to: '20:00' });
+  assert.equal(picker.isOpen(), true, 'stays open for the end');
+  assert.ok(hour(root, 'from', '18:00').classList.contains('sel'), 'od list shows the swapped start');
+  assert.ok(!hour(root, 'from', '20:00').classList.contains('sel'), 'od list does not keep the unswapped start');
+  assert.ok(hour(root, 'to', '20:00').classList.contains('sel'), 'do list shows the swapped end');
+  assert.ok(!hour(root, 'to', '18:00').disabled, 'the start is not earlier than itself, so it stays selectable');
+  assert.ok(!hour(root, 'to', '18:00').classList.contains('sel'), 'do list does not highlight the old end');
+});
+
+test('"dowolnie" clears a value', () => {
+  const { chips, root, applied } = setupHours({ from: '18:00', to: '21:00' });
+  click(chips.to);
+  click(hour(root, 'to', ''));
+  assert.deepEqual(applied, [['18:00', '']]);
+});
+
+test('Esc closes the hour picker and returns focus to the chip', () => {
+  const { chips, root, picker, doc } = setupHours({ from: '', to: '' });
+  click(chips.to);
+  assert.equal(doc.activeElement, hour(root, 'to', ''));
+  assert.equal(press(doc.activeElement, 'Escape'), true);
+  assert.equal(picker.isOpen(), false);
+  assert.equal(doc.activeElement, chips.to);
+});
+
+test('a tap outside or on the backdrop closes the hour picker; a tap inside does not', () => {
+  const { chips, root, other, picker, body } = setupHours();
+  click(chips.from);
+  click(hour(root, 'from', '10:00')); // redraws the lists, must not count as an outside tap
+  assert.equal(picker.isOpen(), true);
+  click(other);
+  assert.equal(picker.isOpen(), false);
+  click(chips.from);
+  const backdrop = body.querySelector('.pk-backdrop');
+  click(backdrop);
+  assert.equal(picker.isOpen(), false);
+});
+
+test('arrow keys move within a list', () => {
+  const { chips, root, doc } = setupHours({ from: '09:00', to: '' });
+  click(chips.from);
+  assert.equal(doc.activeElement, hour(root, 'from', '09:00'));
+  press(doc.activeElement, 'ArrowDown');
+  assert.equal(doc.activeElement, hour(root, 'from', '09:15'));
+  press(doc.activeElement, 'ArrowUp');
+  press(doc.activeElement, 'ArrowUp');
+  assert.equal(doc.activeElement, hour(root, 'from', '08:45'));
+});
