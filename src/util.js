@@ -108,11 +108,15 @@ export function prettyTitle(t) {
   return t;
 }
 
+/** Stand-up and open mic shows – their own category (a kabaret stays under theatre). */
+export const STANDUP_RE = /stand[\s-]?up|open[\s-]?mic/i;
+
 /** Proste mapowanie kategorii z różnych źródeł na wspólny zestaw. */
 export function mapCategory(raw = '', title = '') {
   const s = (raw + ' ' + title).toLowerCase();
   if (/dzieci|rodzin|malucha|bajk/.test(raw.toLowerCase())) return 'dzieci';
-  if (/spektak|teatr|kabaret|stand.?up|musical|opera|balet|przedstaw/.test(s)) return 'teatr';
+  if (STANDUP_RE.test(s)) return 'standup';
+  if (/spektak|teatr|kabaret|musical|opera|balet|przedstaw/.test(s)) return 'teatr';
   if (/koncert|muzyk|jazz|rock|recital|filharmon|dj|potańc|potanc/.test(s)) return 'koncert';
   if (/wystaw|galeri|sztuk|muze|ekspozyc/.test(s)) return 'wystawa';
   if (/film|kino|seans|imax/.test(s)) return 'film';
@@ -121,6 +125,20 @@ export function mapCategory(raw = '', title = '') {
   if (/sport|mecz|koszyk|siatk|bieg|boks/.test(s)) return 'sport';
   if (/festiwal|jarmark|targi|iluminac|plener/.test(s)) return 'festiwal';
   return 'inne';
+}
+
+/** Category of a library event: one that fits no category is a meeting. */
+export function libraryCategory(title) {
+  const cat = mapCategory('', title);
+  return cat === 'inne' ? 'spotkanie' : cat;
+}
+
+/** Days an exhibition from start to end is listed on: from today, at most windowDays ahead. */
+export function exhibitionDays(start, end, today = todayWarsaw(), windowDays = 60) {
+  const from = start > today ? start : today;
+  const last = addDays(today, windowDays);
+  const to = end < last ? end : last;
+  return from <= to ? daysBetween(from, to) : [];
 }
 
 /** Ogranicza liczbę równoległych zadań. */

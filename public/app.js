@@ -5,7 +5,7 @@ const DATES = globalThis.kulturaDates; // z dates.js, ładowanego przed app.js
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
-const CATS = ['teatr', 'koncert', 'wystawa', 'film', 'dzieci', 'spotkanie', 'warsztaty', 'rozrywka', 'okolicznościowe', 'festiwal', 'kulinaria', 'targi', 'sport', 'inne'];
+const CATS = ['teatr', 'standup', 'koncert', 'wystawa', 'film', 'dzieci', 'spotkanie', 'warsztaty', 'rozrywka', 'okolicznościowe', 'festiwal', 'kulinaria', 'targi', 'sport', 'inne'];
 const PARTS = { all: ['', ''], morning: ['', '12:00'], afternoon: ['12:00', '17:00'], evening: ['17:00', ''] };
 const GROUPS = ['gdynia', 'gdansk', 'sopot', 'slask', 'service'];
 // regions of the page (the server's REGIONS in src/region.js, same keys and names): chip cities, default city, Okolice towns

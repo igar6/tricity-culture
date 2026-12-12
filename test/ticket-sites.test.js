@@ -92,7 +92,7 @@ test('kupbilecik: karty listy wyników HTML, wyprzedane w notatce, Żelistrzewo 
   assert.equal(joanna.category, 'koncert');
   assert.equal(joanna.note, 'wyprzedane');
   assert.equal(joanna.ticketUrl, 'https://www.kupbilecik.pl/pl/event/215155/gdynia/joanna-knitter-artur-jurek');
-  assert.equal(find(events, 'Zero Presji Show').category, 'teatr');
+  assert.equal(find(events, 'Zero Presji Show').category, 'standup'); // listed as stand-up
   assert.ok(events.some((e) => e.city === 'Żelistrzewo'));
 });
 

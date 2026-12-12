@@ -5,14 +5,14 @@ import { SOURCES, SOURCE_GROUPS, REGION_SOURCES, REGION_GROUPS } from '../src/ag
 // Rejestr źródeł: same importy modułów, bez sieci.
 const byGroup = (g) => SOURCES.filter((s) => s.group === g).map((s) => s.id);
 
-test('rejestr: 28 źródeł o unikalnych id, 8 Gdynia, 9 Gdańsk, 5 Sopot, 6 serwisów', () => {
-  assert.equal(SOURCES.length, 28);
-  assert.equal(new Set(SOURCES.map((s) => s.id)).size, 28);
+test('rejestr: 30 źródeł o unikalnych id, 9 Gdynia, 10 Gdańsk, 5 Sopot, 6 serwisów', () => {
+  assert.equal(SOURCES.length, 30);
+  assert.equal(new Set(SOURCES.map((s) => s.id)).size, 30);
   assert.deepEqual(byGroup('gdynia').sort(), [
-    'gck', 'gcf', 'gdyniaArena', 'gdyniaGlowna', 'miejski', 'muzeumEmigracji', 'muzeumGdyni', 'muzyczny',
+    'bibliotekaGdynia', 'gck', 'gcf', 'gdyniaArena', 'gdyniaGlowna', 'miejski', 'muzeumEmigracji', 'muzeumGdyni', 'muzyczny',
   ].sort());
   assert.deepEqual(byGroup('gdansk').sort(), [
-    'b90', 'filharmonia', 'miniatura', 'nck', 'operaBaltycka', 'staryManez', 'szekspirowski', 'wybrzeze', 'zak',
+    'b90', 'bibliotekaGdansk', 'filharmonia', 'miniatura', 'nck', 'operaBaltycka', 'staryManez', 'szekspirowski', 'wybrzeze', 'zak',
   ].sort());
   assert.deepEqual(byGroup('sopot').sort(), ['atelier', 'dworekSierakowskich', 'muzeumSopotu', 'operaLesna', 'pgs'].sort());
   // trojmiasto.pl pierwszy, potem serwisy biletowe
@@ -48,18 +48,19 @@ test('rejestr: każdy moduł ma meta (id, name, url), parse i fetchAll; trojmias
   assert.deepEqual(Object.keys(SOURCE_GROUPS).sort(), ['gdansk', 'gdynia', 'service', 'sopot']);
 });
 
-test('regions: Silesia registers its five venues and six services, no Trójmiasto source', () => {
+test('regions: Silesia registers its eight venues and six services, no Trójmiasto source', () => {
   const slask = REGION_SOURCES.slask;
   const ids = (g) => slask.filter((s) => s.group === g).map((s) => s.id);
-  assert.equal(slask.length, 11);
-  assert.equal(new Set(slask.map((s) => s.id)).size, 11);
-  assert.deepEqual(ids('slask'), ['nospr', 'teatrSlaski', 'spodek', 'operaSlaska', 'teatrRozrywki']);
+  assert.equal(slask.length, 14);
+  assert.equal(new Set(slask.map((s) => s.id)).size, 14);
+  assert.deepEqual(ids('slask'), ['nospr', 'teatrSlaski', 'spodek', 'operaSlaska', 'teatrRozrywki', 'bibliotekaKatowice', 'bibliotekaZabrze', 'bibliotekaTychy']);
   assert.deepEqual(ids('service'), ['ebilet', 'biletyna', 'eventim', 'kupbilecik', 'alebilet', 'ultramaryna']);
   assert.deepEqual(Object.keys(REGION_GROUPS.slask), ['slask', 'service']);
   // venues name their cities; the first wait (Katowice) covers NOSPR, Teatr Śląski and Spodek
   const cities = Object.fromEntries(slask.filter((s) => s.group === 'slask').map((s) => [s.id, s.cities]));
   assert.deepEqual(cities, {
     nospr: ['katowice'], teatrSlaski: ['katowice'], spodek: ['katowice'], operaSlaska: ['bytom'], teatrRozrywki: ['chorzow'],
+    bibliotekaKatowice: ['katowice'], bibliotekaZabrze: ['zabrze'], bibliotekaTychy: ['tychy'],
   });
   for (const s of slask.filter((x) => x.group === 'slask')) assert.equal(s.rank, 0, s.id);
   for (const s of slask.filter((x) => x.group === 'service')) assert.equal(s.rank, 1, s.id);

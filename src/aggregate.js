@@ -35,7 +35,12 @@ import * as spodek from './sources/spodek.js';
 import * as operaSlaska from './sources/operaSlaska.js';
 import * as teatrRozrywki from './sources/teatrRozrywki.js';
 import * as ultramaryna from './sources/ultramaryna.js';
-import { daysBetween, normTitle } from './util.js';
+import * as bibliotekaGdynia from './sources/bibliotekaGdynia.js';
+import * as bibliotekaGdansk from './sources/bibliotekaGdansk.js';
+import * as bibliotekaKatowice from './sources/bibliotekaKatowice.js';
+import * as bibliotekaZabrze from './sources/bibliotekaZabrze.js';
+import * as bibliotekaTychy from './sources/bibliotekaTychy.js';
+import { daysBetween, normTitle, STANDUP_RE } from './util.js';
 import { canonicalCity, cityKey, isNearby, regionOf, DEFAULT_REGION } from './region.js';
 
 // ---------- source registry ----------
@@ -44,21 +49,21 @@ import { canonicalCity, cityKey, isNearby, regionOf, DEFAULT_REGION } from './re
 // default city); they are read only when one of those cities is chosen.
 // Services: trojmiasto.pl (read through fetchRange) first, then the ticket sites (fetchAll(region)).
 export const SOURCE_GROUPS = {
-  gdynia: [muzyczny, miejski, gdyniaGlowna, gck, gcf, muzeumGdyni, muzeumEmigracji, gdyniaArena],
+  gdynia: [muzyczny, miejski, gdyniaGlowna, gck, gcf, muzeumGdyni, muzeumEmigracji, gdyniaArena, bibliotekaGdynia],
   // Teatr Wybrzeże gra też w Sopocie (meta.cities ['gdansk', 'sopot'])
-  gdansk: [wybrzeze, szekspirowski, operaBaltycka, filharmonia, miniatura, zak, nck, b90, staryManez],
+  gdansk: [wybrzeze, szekspirowski, operaBaltycka, filharmonia, miniatura, zak, nck, b90, staryManez, bibliotekaGdansk],
   sopot: [atelier, pgs, operaLesna, muzeumSopotu, dworekSierakowskich],
   service: [trojmiasto, ebilet, biletyna, eventim, kupbilecik, alebilet],
 };
 /**
  * groups of sources per region; Silesia reads the ticket sites with its own towns and ids.
- * Silesian venues sit in one group 'slask' and name their cities in meta.cities (katowice, bytom, chorzow);
+ * Silesian venues sit in one group 'slask' and name their cities in meta.cities (katowice, bytom, chorzow, zabrze, tychy);
  * ultramaryna.pl (a listing site) comes after the ticket sites, so a ticket card wins a duplicate.
  */
 export const REGION_GROUPS = {
   trojmiasto: SOURCE_GROUPS,
   slask: {
-    slask: [nospr, teatrSlaski, spodek, operaSlaska, teatrRozrywki],
+    slask: [nospr, teatrSlaski, spodek, operaSlaska, teatrRozrywki, bibliotekaKatowice, bibliotekaZabrze, bibliotekaTychy],
     service: [ebilet, biletyna, eventim, kupbilecik, alebilet, ultramaryna],
   },
 };
@@ -155,6 +160,8 @@ function merge(events) {
       dup.ticketUrl ||= ev.ticketUrl;
       dup.kids ||= ev.kids;
       if (dup.category === 'teatr' && ev.category === 'dzieci') dup.category = 'dzieci';
+      // a ticket site may know a show is stand-up when the venue lists it as theatre or entertainment
+      if (ev.category === 'standup' && ['teatr', 'rozrywka', 'inne'].includes(dup.category)) dup.category = 'standup';
       continue;
     }
     const item = { ...ev, sources: [ev.source], links: [link] };
@@ -286,7 +293,12 @@ export function createAggregator({
       .sort((a, b) => a.s.rank - b.s.rank)
       .flatMap(({ job }) => job.outcome.events)
       .filter(inRange)
-      .map((e) => ({ ...e, city: canonicalCity(e.city, region.id) || e.city }));
+      .map((e) => ({
+        ...e,
+        city: canonicalCity(e.city, region.id) || e.city,
+        // venues file stand-up under theatre; the title tells it apart
+        ...(STANDUP_RE.test(e.title) && { category: 'standup' }),
+      }));
     const nearby = (e) => isNearby(e.city, region.id);
     const shown = (e) => chosen.has(cityKey(e.city, region.id)) || (okolice && nearby(e));
     const merged = merge(all)

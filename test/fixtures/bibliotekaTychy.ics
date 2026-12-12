@@ -1,0 +1,447 @@
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:promocja@mbp.tychy.pl
+X-WR-TIMEZONE:Europe/Warsaw
+BEGIN:VTIMEZONE
+TZID:Europe/Warsaw
+X-LIC-LOCATION:Europe/Warsaw
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:GMT+2
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:GMT+1
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20261222T180000
+DTEND;TZID=Europe/Warsaw:20261222T200000
+RRULE:FREQ=WEEKLY;WKST=MO;UNTIL=20260818T215959Z;INTERVAL=2;BYDAY=TU
+DTSTAMP:20261212T221027Z
+UID:7jpk2pop1p3e208bvs61k7f7nv@google.com
+CREATED:20261130T121517Z
+DESCRIPTION:<span><br><span><span><span><p>Spotkanie miłośników mangi</p>Za
+ praszamy na spotkanie dla wszystkich fanów mangi\, podczas którego będziemy
+  prowadzić dyskusje na wszelkie tematy związane z japońskimi komiksami oraz
+  spędzić miło czas pośród młodzieży.<br> <br>Data:  8 i 22 grudnia / 18:00.
+ <br>Miejsce: Sala &quot\;Bajkoteka&quot\;\, Biblioteka Główna (al. Piłsudsk
+ iego 16)
+LAST-MODIFIED:20261130T121517Z
+LOCATION:Mediateka\, Marszałka Józefa Piłsudskiego 16\, 43-100 Tychy\, Pols
+ ka
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Dyskusyjny Klub Mangi dla młodzieży
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261216T170000Z
+DTEND:20261216T180000Z
+DTSTAMP:20261212T221027Z
+UID:27pq7c8cf770mfgtoblnh2ohoo@google.com
+CREATED:20261130T084121Z
+DESCRIPTION:<span dir="auto"><br>Piotr Cyrwus – polski aktor teatralny\, fi
+ lmowy i telewizyjny\, absolwent Państwowej Wyższej Szkoły Teatralnej im. Lu
+ dwika Solskiego w Krakowie\, którą ukończył w 1985 roku. Swoją karierę arty
+ styczną rozwijał na deskach wielu cenionych polskich teatrów\, m.in. Teatru
+  Polskiego w Warszawie\, Teatru im. Stefana Jaracza w Łodzi\, krakowskiego 
+ Teatru S
+LAST-MODIFIED:20261130T084121Z
+LOCATION:Mediateka\, Marszałka Józefa Piłsudskiego 16\, 43-100 Tychy\, Pols
+ ka
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Tury Kultury: Piotr Cyrwus
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261217T160000Z
+DTEND:20261217T170000Z
+DTSTAMP:20261212T221027Z
+UID:2g5lacdoskup482248pr684eob@google.com
+CREATED:20261130T084257Z
+DESCRIPTION:<span><span><span><span><span><span><p>Kiedy ostatnio robiłaś/r
+ obiłeś coś <b>dla czystej przyjemności</b>?</p><p>Lubisz rękodzieło\, fotog
+ rafię\, recykling\, dekoracje? A może nawet nie wiesz\, czym jeszcze możesz
+  się zainteresować? Nigdy nie jest zbyt późno aby to odkryć. <b>Każdy człow
+ iek rodzi się kreatywny</b> i twórczy\, jest to wpisane w naszą naturę. Nie
+ stety cz
+LAST-MODIFIED:20261130T084257Z
+LOCATION:Mediateka\, Marszałka Józefa Piłsudskiego 16\, 43-100 Tychy\, Pols
+ ka
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Regał Inspiracji: ozdoby zimowe i świąteczne
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20261015T170000
+DTEND;TZID=Europe/Warsaw:20261015T180000
+DTSTAMP:20261212T221027Z
+UID:1mpdojtf95sjsqn4qlrtgd3et7_R20230302T160000@google.com
+RECURRENCE-ID;TZID=Europe/Warsaw:20261015T170000
+CREATED:20210811T074646Z
+DESCRIPTION:<span><span dir="auto">Zapraszamy dzieci wraz z rodzicami na za
+ jęcia słowem malowane.<br>Klub Motyli Książkowych to zajęcia dla dzieci w w
+ ieku przedszkolnym i ich rodziców\, podczas których maluchy uczą się wyraża
+ ć siebie poprzez literaturę i twórcze działania\, a opiekunowie znajdują in
+ spirację do zabaw w domu. Każde spotkanie rozpoczynamy bajką – walczymy ze 
+ smokami 
+LAST-MODIFIED:20261112T084945Z
+LOCATION:Filia nr 12\, ul. Zaręby 31a
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY: Klub Motyli Książkowych - teatrzyk na 100. urodziny Kubusia Puchat
+ ka
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20261215T170000
+DTEND;TZID=Europe/Warsaw:20261215T180000
+RRULE:FREQ=WEEKLY;WKST=MO;UNTIL=20260924T215959Z;BYDAY=TU
+DTSTAMP:20261212T221027Z
+UID:0o1fvik7dijvs725dtcggbvf2p@google.com
+CREATED:20261130T082851Z
+DESCRIPTION:<span><span><p>Seans filmowy w bibliotece</p><p>Informacji o wy
+ świetlanych filmach udziela Dział Muzyczny i Książki Mówionej (tel. 32 438 
+ 04 75).</p><p>Miejsce: Biblioteka Główna\, Al. Piłsudskiego 16.</p><p>Data:
+  3\, 10\, 15 i 22 grudnia / 17:00.</p></span></span>
+LAST-MODIFIED:20261130T082852Z
+LOCATION:Mediateka\, Marszałka Józefa Piłsudskiego 16\, 43-100 Tychy\, Pols
+ ka
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Sztuka X Muzy
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20230303T180000
+DTEND;TZID=Europe/Warsaw:20230304T000000
+RRULE:FREQ=WEEKLY;BYDAY=FR
+EXDATE;TZID=Europe/Warsaw:20240503T180000
+EXDATE;TZID=Europe/Warsaw:20250502T180000
+EXDATE;TZID=Europe/Warsaw:20250815T180000
+EXDATE;TZID=Europe/Warsaw:20251226T180000
+EXDATE;TZID=Europe/Warsaw:20260501T180000
+EXDATE;TZID=Europe/Warsaw:20260904T180000
+EXDATE;TZID=Europe/Warsaw:20270101T180000
+EXDATE;TZID=Europe/Warsaw:20261225T180000
+DTSTAMP:20261212T221027Z
+UID:3ufg7g2gfi40bbfma6oeq5s0s8@google.com
+CREATED:20230228T085206Z
+DESCRIPTION:Zapraszamy na wspólne granie w gry planszowe. Gramy w gry własn
+ e i z zasobów MBP Tychy. Tłumaczymy zasady dla nowych graczy.
+LAST-MODIFIED:20261112T084957Z
+LOCATION:Mediateka\, Piłsudskiego 16\, 43-100 Tychy\, Polska
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Spotkania Planszówkowe
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20260903T170000
+DTEND;TZID=Europe/Warsaw:20260903T180000
+RRULE:FREQ=WEEKLY;BYDAY=TH
+EXDATE;TZID=Europe/Warsaw:20260903T170000
+EXDATE;TZID=Europe/Warsaw:20261231T170000
+EXDATE;TZID=Europe/Warsaw:20261224T170000
+DTSTAMP:20261212T221027Z
+UID:rvu0upgc57jegjvqcid16jmdj1@google.com
+CREATED:20210811T074615Z
+DESCRIPTION:<span><span dir="auto">Zapraszamy dzieci wraz z rodzicami na za
+ jęcia słowem malowane.<br>Klub Motyli Książkowych to zajęcia dla dzieci w w
+ ieku przedszkolnym i ich rodziców\, podczas których maluchy uczą się wyraża
+ ć siebie poprzez literaturę i twórcze działania\, a opiekunowie znajdują in
+ spirację do zabaw w domu. Każde spotkanie rozpoczynamy bajką – walczymy ze 
+ smokami 
+LAST-MODIFIED:20261112T084941Z
+LOCATION:Mediateka\, Piłsudskiego 16\, 43-100 Tychy\, Polska
+SEQUENCE:4
+STATUS:CONFIRMED
+SUMMARY: Klub Motyli Książkowych
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261216T160000Z
+DTEND:20261216T170000Z
+DTSTAMP:20261212T221027Z
+UID:6pv3a36asf27j1fjtrsp46c67d@google.com
+CREATED:20261130T122852Z
+DESCRIPTION:<span><span><p>Jeśli drzemie w Was artystyczna dusza\, zaprasza
+ my na Zabawę ze sztuką</p><p><span><span>To zajęcia\, na których wycinamy\,
+  kleimy\, malujemy\, a przy okazji poznajemy rozmaite techniki plastyczne i
+  realizujemy się twórczo. </span></span></p><p><span><span>Miejsce: </span>
+ </span><span><span>Biblioteka Główna\, al. Piłsudskiego 16.</span></span></
+ p><p><sp
+LAST-MODIFIED:20261130T122852Z
+LOCATION:Mediateka\, Marszałka Józefa Piłsudskiego 16\, 43-100 Tychy\, Pols
+ ka
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Świąteczna zabawa ze sztuką
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261230T160000Z
+DTEND:20261230T170000Z
+DTSTAMP:20261212T221027Z
+UID:1aml4kc5ch205f13j8hputqgi9@google.com
+CREATED:20261130T122338Z
+DESCRIPTION:<span><span><p>Zajęcia literacko-plastyczne na Osiemnastce</p><
+ p>Zapraszamy dzieci na bajeczne zajęcia czytelnicze.</p><p>Miejsce wydarzen
+ ia: Filia nr 18\, ul. Konfederatów Barskich 17-19.</p><p>Telefon: 32 219 50
+  66.</p><p>Data: 30 grudnia / 17:00</p></span></span>
+LAST-MODIFIED:20261130T122338Z
+LOCATION:Filia nr 18 Miejska Biblioteka Publiczna w Tychach\, Konfederatów 
+ Barskich 17\, 43-100 Tychy\, Polska
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Poduchowe czytanie
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261216T090000Z
+DTEND:20261216T110000Z
+DTSTAMP:20261212T221027Z
+UID:6hjlhr67co0mdnu7j6fa6cdopn@google.com
+CREATED:20261120T130704Z
+LAST-MODIFIED:20261120T130704Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:SP 36 kl. VI Strefa Młodzieżowa
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261217T160000Z
+DTEND:20261217T170000Z
+DTSTAMP:20261212T221027Z
+UID:4r4iu28lrgqgfoul1vn3h3rcsc@google.com
+CREATED:20261130T084424Z
+DESCRIPTION:<span dir="auto"><br>Gościem bibliotecznego cyklu spotkań „Świa
+ t na bieżąco” będzie historyk\, dziennikarz i ekspert do spraw postsowiecki
+ ego Wschodu – Marek Budzisz.<br> <br>Publikował na łamach m.in. „Życia”\, „
+ Nowego Państwa”\, „Wprost”\, „Życia Gospodarczego” oraz „Rzeczypospolitej”.
+  Był członkiem kolegium redakcyjnego „Polityki Polskiej” oraz „Kwartalnika 
+ Konserwa
+LAST-MODIFIED:20261130T084424Z
+LOCATION:Mediateka\, Marszałka Józefa Piłsudskiego 16\, 43-100 Tychy\, Pols
+ ka
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Świat na bieżąco: Marek Budzisz
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261217T160000Z
+DTEND:20261217T170000Z
+DTSTAMP:20261212T221027Z
+UID:0huasek7jonbrdrv2pedgfb0k4@google.com
+CREATED:20261130T084326Z
+DESCRIPTION:<span><span><p>Nowa książka\, spektakl\, koncert\, wystawa? Por
+ ozmawiajmy o tym\, co nas ciekawi\, wzrusza\, szokuje\, co warto polecić in
+ nym "kulturożercom".</p><p><span>Miejsce: Filia nr 18\, ul. Konfederatów Ba
+ rskich 17-19.</span></p><p>Tel.: 32 219 50 66.</p><p>Data: 17 grudnia / 17:
+ 00.</p></span></span>
+LAST-MODIFIED:20261130T084326Z
+LOCATION:Filia nr 18 Miejska Biblioteka Publiczna w Tychach\, Konfederatów 
+ Barskich 17\, 43-100 Tychy\, Polska
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Magiel Kulturalny
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20260910T160000
+DTEND;TZID=Europe/Warsaw:20260910T180000
+RRULE:FREQ=WEEKLY;WKST=MO;UNTIL=20261217T225959Z;BYDAY=TH
+DTSTAMP:20261212T221027Z
+UID:1vfpuoo46aet4l0k0cuil4sijd@google.com
+CREATED:20260824T082733Z
+DESCRIPTION:\n„Szachy nie są grą dla dyktatorów” – mówił Garri Kasparow „po
+  pierwsze\, są przejrzyste. Wszystkie ­informacje są w stu procentach dostę
+ pne\, tak więc wiesz doskonale\, co masz ty i co ma twój przeciwnik. Nie wi
+ esz\, o czym myśli\, ale jest jawne\, jakie ma do dyspozycji zasoby”.\n\n📢
+  Czwartki\n🕕 16:00\n📌 Filia nr 5\, ul. Dąbrowskiego 5\n📞 32 227 62 71
+LAST-MODIFIED:20260824T082733Z
+LOCATION:Filia nr 5 Miejska Biblioteka Publiczna w Tychach\, Gen. Henryka D
+ ąbrowskiego 5\, 43-100 Tychy\, Polska
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Amatorski Kącik Szachowy
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261216T153000Z
+DTEND:20261216T163000Z
+DTSTAMP:20261212T221027Z
+UID:2e505mf1bljc96a8dkgnfuc3mn@google.com
+CREATED:20261130T120833Z
+DESCRIPTION:<span><span><p>Czujesz w sobie artystyczną duszę? Lubisz tworzy
+ ć? Chcesz pobudzić wyobraźnię? Zapraszamy Cię na zajęcia kreatywne inspirow
+ ane książką.</p><p><span>Zapraszamy na zajęcia kreatywne dzieci od 7 lat.</
+ span></p><p><span>Miejsce: Filia nr 12\, ul. Zaręby 31a.</span></p><p><span
+ >Tel.: 32 219 73 75.</span></p><p><span>Data: 2 i 16 grudnia / 16:30</span>
+ </p></sp
+LAST-MODIFIED:20261130T120833Z
+LOCATION:Filia nr 12 Miejska Biblioteka Publiczna w Tychach\, Zaręby 31a\, 
+ 43-100 Tychy\, Polska
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Klub Zręczne Ręce
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20261222T170000
+DTEND;TZID=Europe/Warsaw:20261222T180000
+RRULE:FREQ=WEEKLY;WKST=MO;UNTIL=20260924T215959Z;BYDAY=TU
+DTSTAMP:20261212T221027Z
+UID:6dcmb1ju3n8qlqoi0kmb6ue0lc@google.com
+CREATED:20261130T082857Z
+DESCRIPTION:<span><span><p>Seans filmowy w bibliotece</p><p>Informacji o wy
+ świetlanych filmach udziela Dział Muzyczny i Książki Mówionej (tel. 32 438 
+ 04 75).</p><p>Miejsce: Biblioteka Główna\, Al. Piłsudskiego 16.</p><p>Data:
+  3\, 10\, 15 i 22 grudnia / 17:00.</p></span></span>
+LAST-MODIFIED:20261130T082858Z
+LOCATION:Mediateka\, Marszałka Józefa Piłsudskiego 16\, 43-100 Tychy\, Pols
+ ka
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Sztuka X Muzy
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20261209T161500
+DTEND;TZID=Europe/Warsaw:20261209T171500
+DTSTAMP:20261212T221027Z
+UID:hhah7j2elsd3hi1ksfkvgml0rv@google.com
+RECURRENCE-ID;TZID=Europe/Warsaw:20261209T161500
+CREATED:20221201T071603Z
+DESCRIPTION:<span dir="auto">Zapraszamy dzieci wraz z rodzicami na zajęcia 
+ słowem malowane.<br>Klub Motyli Książkowych to zajęcia dla dzieci w wieku p
+ rzedszkolnym i ich rodziców\, podczas których maluchy uczą się wyrażać sieb
+ ie poprzez literaturę i twórcze działania\, a opiekunowie znajdują inspirac
+ ję do zabaw w domu. Każde spotkanie rozpoczynamy bajką – walczymy ze smokam
+ i i ratu
+LAST-MODIFIED:20261130T121734Z
+LOCATION:Filia nr 10\, ul Przejazdowa 6
+SEQUENCE:3
+STATUS:CONFIRMED
+SUMMARY:Klub Motyli Książkowych - spotkanie specjalne
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261216T160000Z
+DTEND:20261216T170000Z
+DTSTAMP:20261212T221027Z
+UID:1ncsj8dnrsgo0ghiiga1fa41a5@google.com
+CREATED:20261130T120905Z
+DESCRIPTION:<span><span><p>Warsztaty komiksowe dla dzieci 7+</p><p>Lubisz k
+ omiksy? Chcesz spróbować własnych sił w tworzeniu historii rysunkowej? </p>
+ <p>Zapraszamy na warsztaty tworzenia komiksów w Filii nr 3\, podczas któryc
+ h każdy będzie miał okazję stworzyć swój własny unikalny komiks.</p><p>Data
+ : 2 i 16 grudnia  / 17:00</p><p>Miejsce: Filia nr 3 (ul. Batorego 9)</p><p>
+ <b>Zapis
+LAST-MODIFIED:20261130T120905Z
+LOCATION:Filia nr 3 Miejska Biblioteka Publiczna w Tychach\, Batorego 9\, 4
+ 3-100 Tychy\, Polska
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Trzeci dzień w Trójce
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20260701T161500
+DTEND;TZID=Europe/Warsaw:20260701T171500
+RRULE:FREQ=WEEKLY;BYDAY=WE
+EXDATE;TZID=Europe/Warsaw:20260902T161500
+EXDATE;TZID=Europe/Warsaw:20261111T161500
+EXDATE;TZID=Europe/Warsaw:20270106T161500
+DTSTAMP:20261212T221027Z
+UID:hhah7j2elsd3hi1ksfkvgml0rv@google.com
+CREATED:20221201T071603Z
+DESCRIPTION:<span dir="auto">Zapraszamy dzieci wraz z rodzicami na zajęcia 
+ słowem malowane.<br>Klub Motyli Książkowych to zajęcia dla dzieci w wieku p
+ rzedszkolnym i ich rodziców\, podczas których maluchy uczą się wyrażać sieb
+ ie poprzez literaturę i twórcze działania\, a opiekunowie znajdują inspirac
+ ję do zabaw w domu. Każde spotkanie rozpoczynamy bajką – walczymy ze smokam
+ i i ratu
+LAST-MODIFIED:20261130T121734Z
+LOCATION:Filia nr 10\, ul Przejazdowa 6
+SEQUENCE:3
+STATUS:CONFIRMED
+SUMMARY:Klub Motyli Książkowych
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Warsaw:20230302T170000
+DTEND;TZID=Europe/Warsaw:20230302T180000
+RRULE:FREQ=WEEKLY;BYDAY=TH
+EXDATE;TZID=Europe/Warsaw:20230608T170000
+EXDATE;TZID=Europe/Warsaw:20230706T170000
+EXDATE;TZID=Europe/Warsaw:20230713T170000
+EXDATE;TZID=Europe/Warsaw:20230720T170000
+EXDATE;TZID=Europe/Warsaw:20230727T170000
+EXDATE;TZID=Europe/Warsaw:20230803T170000
+EXDATE;TZID=Europe/Warsaw:20230810T170000
+EXDATE;TZID=Europe/Warsaw:20230817T170000
+EXDATE;TZID=Europe/Warsaw:20230824T170000
+EXDATE;TZID=Europe/Warsaw:20230831T170000
+EXDATE;TZID=Europe/Warsaw:20240613T170000
+EXDATE;TZID=Europe/Warsaw:20240808T170000
+EXDATE;TZID=Europe/Warsaw:20240815T170000
+EXDATE;TZID=Europe/Warsaw:20241226T170000
+EXDATE;TZID=Europe/Warsaw:20250501T170000
+EXDATE;TZID=Europe/Warsaw:20250619T170000
+EXDATE;TZID=Europe/Warsaw:20251225T170000
+EXDATE;TZID=Europe/Warsaw:20260101T170000
+EXDATE;TZID=Europe/Warsaw:20260604T170000
+EXDATE;TZID=Europe/Warsaw:20260903T170000
+EXDATE;TZID=Europe/Warsaw:20261224T170000
+EXDATE;TZID=Europe/Warsaw:20261231T170000
+DTSTAMP:20261212T221027Z
+UID:1mpdojtf95sjsqn4qlrtgd3et7_R20230302T160000@google.com
+CREATED:20210811T074646Z
+DESCRIPTION:<span><span dir="auto">Zapraszamy dzieci wraz z rodzicami na za
+ jęcia słowem malowane.<br>Klub Motyli Książkowych to zajęcia dla dzieci w w
+ ieku przedszkolnym i ich rodziców\, podczas których maluchy uczą się wyraża
+ ć siebie poprzez literaturę i twórcze działania\, a opiekunowie znajdują in
+ spirację do zabaw w domu. Każde spotkanie rozpoczynamy bajką – walczymy ze 
+ smokami 
+LAST-MODIFIED:20261112T084945Z
+LOCATION:Filia nr 12\, ul. Zaręby 31a
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY: Klub Motyli Książkowych
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261218T151500Z
+DTEND:20261218T161500Z
+DTSTAMP:20261212T221027Z
+UID:77f0ivucoipddv90s81me6m73k@google.com
+CREATED:20261130T122315Z
+DESCRIPTION:<span><span><p>Strzał w 10 - to pomysł na wspaniałe popołudnie 
+ dla dzieci\, którym bliska jest radość tworzenia</p><p><span>Zapraszamy na 
+ zajęcia\, na których wycinamy\, kleimy\, malujemy\, a przy okazji poznajemy
+  rozmaite techniki plastyczne i realizujemy się twórczo.<br></span></p><p>M
+ iejsce: Filia nr 10\, ul. Przejazdowa 6.</p><p>Tel.: 32 216 92 42.</p><p>Da
+ ta: 18 g
+LAST-MODIFIED:20261130T122315Z
+LOCATION:Filia nr 10 Miejska Biblioteka Publiczna w Tychach\, Przejazdowa 8
+ \, 43-100 Tychy\, Polska
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Strzał w 10! Od kartki do kokardki
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR
